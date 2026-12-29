@@ -1,0 +1,532 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+"""Legt erfundene Beispielprojekte für die Testumgebung an.
+
+Aufruf im Codespace: bash codespace.sh beispieldaten
+
+Alle Termine werden relativ zu heute berechnet, damit die Beispiele nie veralten.
+Kunden, Personen und Projekte sind frei erfunden.
+"""
+
+# Python imports
+import os
+from collections import defaultdict
+from datetime import datetime, time, timedelta
+from zoneinfo import ZoneInfo
+
+# Third party imports
+from crum import impersonate
+
+# Django imports
+from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.utils import timezone
+
+# Module imports
+from plane.db.models import (
+    DEFAULT_STATES,
+    Issue,
+    IssueAssignee,
+    IssueLabel,
+    IssueRelation,
+    IssueResourceRequirement,
+    Label,
+    Profile,
+    Project,
+    ProjectMember,
+    ProjectMilestone,
+    ResourceBlackout,
+    State,
+    User,
+    Workspace,
+    WorkspaceMember,
+    WorkspaceResource,
+)
+from plane.license.models import InstanceAdmin
+from plane.utils.issue_blocking import blocking_states, set_blockers
+from plane.utils.project_templates import capture_project_template
+
+SLUG = "beispiel"
+NAME = "Beispielbetrieb"
+ZEITZONE = "Europe/Berlin"
+# ".invalid" ist für Beispiele reserviert, dorthin kann nie eine E-Mail gehen.
+MAIL_ENDUNG = "beispiel.invalid"
+
+KOLLEGEN = [("Anna", "Muster"), ("Ben", "Beispiel"), ("Clara", "Test"), ("David", "Probe"), ("Eva", "Entwurf")]
+
+RESSOURCEN = {
+    "Lackierkabine": ("Oberfläche", "Halle 2"),
+    "Laserschneidanlage": ("Blechbearbeitung", "Halle 1"),
+    "Abkantpresse": ("Blechbearbeitung", "Halle 1"),
+}
+
+# Je Stufe: (Aufgabe, Beginn, Dauer) in Arbeitstagen ab Projektstart.
+CONTAINER = [
+    ("Projektplanung", [("Kickoff intern", 0, 1), ("Terminplan abstimmen", 1, 3), ("Klärungsliste mit Kunde", 3, 3)]),
+    (
+        "Konstruktion",
+        [
+            ("Grundrahmen konstruieren", 6, 8),
+            ("Wände und Dach konstruieren", 10, 10),
+            ("Türen und Durchführungen konstruieren", 16, 7),
+            ("Fertigungszeichnungen ableiten", 22, 6),
+            ("Kundenfreigabe einholen", 28, 3),
+        ],
+    ),
+    (
+        "Arbeitsvorbereitung",
+        [("Stücklisten prüfen", 31, 3), ("Arbeitspläne anlegen", 33, 4), ("Schachtelpläne Laser erstellen", 35, 3)],
+    ),
+    (
+        "Einkauf",
+        [
+            ("Klimagerät bestellen", 20, 3),
+            ("Stahl und Bleche bestellen", 31, 2),
+            ("Materialeingang prüfen", 45, 3),
+        ],
+    ),
+    (
+        "Fertigung",
+        [
+            ("Bleche lasern", 48, 4),
+            ("Bleche kanten", 52, 4),
+            ("Grundrahmen schweißen", 52, 7),
+            ("Wände und Dach schweißen", 57, 8),
+            ("Türen fertigen", 59, 6),
+            ("Schweißnähte verputzen", 65, 4),
+        ],
+    ),
+    (
+        "Lackieren",
+        [
+            ("Strahlen", 70, 2),
+            ("Grundieren", 72, 2),
+            ("Decklack auftragen", 74, 2),
+            ("Schichtdicke messen", 76, 1),
+        ],
+    ),
+    (
+        "Endausbau",
+        [
+            ("Dämmung einbauen", 78, 3),
+            ("Innenverkleidung montieren", 81, 4),
+            ("Klimagerät einbauen", 83, 3),
+            ("Beleuchtung und Steckdosen", 85, 3),
+            ("Schaltanlage einbringen", 87, 3),
+        ],
+    ),
+    ("Qualitätssicherung", [("Maßprüfung", 90, 1), ("Dichtheitsprüfung", 91, 1), ("Abnahme mit Kunde", 92, 2)]),
+    ("Inbetriebnahme", [("Funktionsprüfung", 94, 2), ("Protokoll erstellen", 96, 1)]),
+    ("Versand", [("Schwertransport anmelden", 86, 4), ("Verpacken und sichern", 97, 2), ("Verladen", 99, 1)]),
+]
+
+KRANKABINE = [
+    ("Projektplanung", [("Kickoff intern", 0, 1), ("Terminplan abstimmen", 1, 3)]),
+    (
+        "Konstruktion",
+        [
+            ("Kabine konstruieren", 4, 10),
+            ("Verglasung auslegen", 10, 5),
+            ("Fertigungszeichnungen ableiten", 14, 5),
+            ("Kundenfreigabe einholen", 19, 3),
+        ],
+    ),
+    ("Arbeitsvorbereitung", [("Stücklisten prüfen", 22, 2), ("Arbeitspläne anlegen", 23, 3)]),
+    ("Einkauf", [("Fahrerstuhl bestellen", 14, 2), ("Scheiben bestellen", 20, 2), ("Materialeingang prüfen", 32, 2)]),
+    (
+        "Fertigung",
+        [
+            ("Bleche lasern", 30, 2),
+            ("Bleche kanten", 32, 2),
+            ("Kabinenrahmen schweißen", 34, 6),
+            ("Tür und Fensterrahmen schweißen", 37, 5),
+        ],
+    ),
+    ("Lackieren", [("Grundieren", 43, 2), ("Decklack auftragen", 45, 2), ("Schichtdicke messen", 47, 1)]),
+    (
+        "Endausbau",
+        [
+            ("Scheiben einsetzen", 49, 3),
+            ("Dämmung und Verkleidung", 51, 4),
+            ("Fahrerstuhl und Bedienpulte", 54, 3),
+            ("Elektrik anschließen", 56, 4),
+        ],
+    ),
+    ("Qualitätssicherung", [("Endprüfung", 60, 2), ("Abnahme mit Kunde", 62, 1)]),
+    ("Inbetriebnahme", [("Funktionsprüfung", 63, 2)]),
+    ("Versand", [("Verpacken und sichern", 65, 1), ("Verladen", 66, 1)]),
+]
+
+SCHALTSCHRANK = [
+    ("Projektplanung", [("Kickoff intern", 0, 1), ("Schaltplan vom Kunden prüfen", 1, 3)]),
+    (
+        "Konstruktion",
+        [
+            ("Aufbauplan erstellen", 4, 5),
+            ("Stromlaufplan anpassen", 6, 6),
+            ("Kundenfreigabe einholen", 12, 3),
+        ],
+    ),
+    ("Arbeitsvorbereitung", [("Stücklisten prüfen", 15, 2), ("Beschriftung vorbereiten", 16, 2)]),
+    ("Einkauf", [("Komponenten bestellen", 15, 2), ("Gehäuse bestellen", 15, 1), ("Wareneingang prüfen", 24, 2)]),
+    (
+        "Fertigung",
+        [
+            ("Montageplatte bohren", 26, 2),
+            ("Schrank bestücken", 28, 4),
+            ("Verdrahten", 31, 7),
+            ("Türeinbauten montieren", 35, 3),
+        ],
+    ),
+    ("Qualitätssicherung", [("Prüfung nach DIN EN 61439", 38, 2), ("Prüfprotokoll erstellen", 40, 1)]),
+    ("Inbetriebnahme", [("Werksabnahme mit Kunde", 41, 1)]),
+    ("Versand", [("Verpacken und versenden", 42, 1)]),
+]
+
+# Diese Aufgaben belegen eine Ressource.
+BELEGT = {
+    "Strahlen": "Lackierkabine",
+    "Grundieren": "Lackierkabine",
+    "Decklack auftragen": "Lackierkabine",
+    "Bleche lasern": "Laserschneidanlage",
+    "Bleche kanten": "Abkantpresse",
+}
+
+EXTERN = {"Schwertransport anmelden", "Verladen", "Dichtheitsprüfung", "Verpacken und versenden"}
+
+# tag: Wie viele Arbeitstage das Projekt schon läuft (negativ: beginnt erst noch).
+# verzug: Um so viele Arbeitstage hinkt die Arbeit dem Plan hinterher.
+PROJEKTE = [
+    {"name": "Trafocontainer Nord", "kuerzel": "TCN", "kunde": "Musterkunde Energie", "plan": CONTAINER, "tag": 60},
+    {
+        "name": "Schaltanlagencontainer West",
+        "kuerzel": "SCW",
+        "kunde": "Beispiel Netze",
+        "plan": CONTAINER,
+        "tag": 80,
+        "verzug": 7,
+    },
+    {"name": "Batteriecontainer Süd", "kuerzel": "BCS", "kunde": "Speicher Mustertal", "plan": CONTAINER, "tag": 15},
+    {
+        "name": "Krankabine Hafen",
+        "kuerzel": "KRH",
+        "kunde": "Hafenbetrieb Probe",
+        "plan": KRANKABINE,
+        "tag": 43,
+        "blockiert": ("Decklack auftragen", "Farbton mit Kunde klären"),
+    },
+    {"name": "Krankabine Werft", "kuerzel": "KRW", "kunde": "Werft Beispiel", "plan": KRANKABINE, "tag": 62},
+    {"name": "Krankabine Stahlwerk", "kuerzel": "KRS", "kunde": "Stahlwerk Muster", "plan": KRANKABINE, "tag": -5},
+    {"name": "Schaltschrank Pumpwerk", "kuerzel": "SSP", "kunde": "Wasserwerk Probe", "plan": SCHALTSCHRANK, "tag": 30},
+    {
+        "name": "Steuerschrank Förderband",
+        "kuerzel": "SSF",
+        "kunde": "Kieswerk Beispiel",
+        "plan": SCHALTSCHRANK,
+        "tag": 8,
+        "terminkonflikt": "Schrank bestücken",
+    },
+]
+
+
+def arbeitstag(heute, abstand):
+    """Datum, das so viele Arbeitstage (Mo bis Fr) von heute entfernt ist."""
+    # Am Wochenende zählt der folgende Montag als heute.
+    tag = heute + timedelta(days=max(0, 7 - heute.weekday())) if heute.weekday() > 4 else heute
+    schritt = 1 if abstand > 0 else -1
+    for _ in range(abs(abstand)):
+        tag += timedelta(days=schritt)
+        while tag.weekday() > 4:
+            tag += timedelta(days=schritt)
+    return tag
+
+
+class Command(BaseCommand):
+    help = "Legt erfundene Beispielprojekte in der Testumgebung an"
+
+    def add_arguments(self, parser):
+        parser.add_argument("--email", help="Konto, dem die Beispiele gehören. Ohne Angabe das erste Admin-Konto.")
+        parser.add_argument("--neu", action="store_true", help="Vorhandene Beispiele löschen und frisch anlegen")
+
+    def handle(self, *args, **options):
+        # Die Variable setzt nur .devcontainer/docker-compose.yml.
+        if os.environ.get("SCHMIDBAUR_TESTUMGEBUNG") != "1":
+            raise CommandError("Beispieldaten gibt es nur in der Testumgebung. Hier wurde nichts verändert.")
+
+        konto = self.konto(options["email"])
+        with transaction.atomic(), impersonate(konto):
+            vorhanden = Workspace.all_objects.filter(slug=SLUG).first()
+            if vorhanden and not options["neu"]:
+                raise CommandError('Die Beispiele sind schon da. Frisch anlegen: "beispieldaten neu"')
+            if vorhanden:
+                # Nur der eigene Beispielbereich, nie ein selbst angelegter mit gleichem Kürzel.
+                if vorhanden.name != NAME:
+                    raise CommandError(f'Der Arbeitsbereich "{vorhanden.name}" gehört nicht zu den Beispielen.')
+                # Erst Störungen auflösen: Sonst will die Datenbank beim Löschen noch
+                # einen Verlaufseintrag für das gerade gelöschte Projekt schreiben.
+                IssueRelation.objects.filter(workspace=vorhanden, relation_type="blocked_by").update(
+                    deleted_at=timezone.now()
+                )
+                vorhanden.delete(soft=False)
+            self.anlegen(konto)
+
+        aufgaben = Issue.objects.filter(workspace__slug=SLUG).count()
+        self.stdout.write(self.style.SUCCESS(f'{len(PROJEKTE)} Projekte mit {aufgaben} Aufgaben in "{NAME}" angelegt.'))
+
+    def konto(self, email):
+        if email:
+            konto = User.objects.filter(email=email.strip().lower(), is_active=True).first()
+        else:
+            admin = InstanceAdmin.objects.filter(user__is_active=True).select_related("user").order_by("created_at")
+            konto = admin[0].user if admin else None
+        if konto is None:
+            raise CommandError("Kein passendes Konto gefunden. Zuerst unter /god-mode/ das Testkonto anlegen.")
+        return konto
+
+    def kollege(self, vorname, nachname):
+        """Erfundene Person ohne Passwort, mit der sich niemand anmelden kann."""
+        email = f"{vorname}.{nachname}@{MAIL_ENDUNG}".lower()
+        person = User.objects.filter(email=email).first()
+        if person is None:
+            person = User(
+                email=email,
+                username=email,
+                first_name=vorname,
+                last_name=nachname,
+                display_name=f"{vorname} {nachname}",
+            )
+            person.set_unusable_password()
+            person.save()
+            Profile.objects.create(user=person, is_onboarded=True, language="de")
+        return person
+
+    def anlegen(self, konto):
+        self.heute = timezone.localdate(timezone=ZoneInfo(ZEITZONE))
+        self.konto_admin = konto
+        self.bereich = Workspace.objects.create(
+            name=NAME, slug=SLUG, owner=konto, organization_size="11-50", timezone=ZEITZONE
+        )
+        self.team = [self.kollege(*person) for person in KOLLEGEN]
+        WorkspaceMember.objects.create(workspace=self.bereich, member=konto, role=20)
+        for person in self.team:
+            WorkspaceMember.objects.create(workspace=self.bereich, member=person, role=15)
+            Profile.objects.filter(user=person).update(last_workspace_id=self.bereich.id)
+        # Nach der Anmeldung direkt in den Beispielen landen, ohne Einrichtungsfragen.
+        profil, _ = Profile.objects.get_or_create(user=konto)
+        profil.last_workspace_id = self.bereich.id
+        profil.is_onboarded = True
+        profil.is_tour_completed = True
+        profil.onboarding_step = {
+            "profile_complete": True,
+            "workspace_create": True,
+            "workspace_invite": True,
+            "workspace_join": True,
+        }
+        profil.save()
+
+        self.ressourcen = {
+            name: WorkspaceResource.objects.create(workspace=self.bereich, name=name, category=kategorie, location=ort)
+            for name, (kategorie, ort) in RESSOURCEN.items()
+        }
+        self.belegung = defaultdict(set)
+
+        projekte = [self.projekt(nummer, daten) for nummer, daten in enumerate(PROJEKTE)]
+        self.wartung("Laserschneidanlage", 2, "Jährliche Wartung")
+        capture_project_template(
+            projekte[0], konto, "Container Standard", "Ablauf für Technikcontainer mit allen Stufen", is_shared=True
+        )
+
+    def projekt(self, nummer, daten):
+        leitung = self.team[nummer % len(self.team)]
+        projekt = Project.objects.create(
+            workspace=self.bereich,
+            name=daten["name"],
+            identifier=daten["kuerzel"],
+            description=f"Erfundenes Beispielprojekt für {daten['kunde']}.",
+            project_lead=leitung,
+            network=2,
+            page_view=False,
+            logo_props={"in_use": "icon", "icon": {"name": "package_2", "color": "#60646C"}},
+        )
+        ProjectMember.objects.create(project=projekt, member=self.konto_admin, role=20)
+        for person in self.team:
+            ProjectMember.objects.create(project=projekt, member=person, role=20 if person == leitung else 15)
+
+        # Dieselben Status wie bei einem von Hand angelegten Projekt.
+        State.objects.bulk_create([State(project=projekt, workspace=self.bereich, **werte) for werte in DEFAULT_STATES])
+        blocking_states(projekt)
+        status = {state.group: state for state in State.objects.filter(project=projekt, is_blocked=False)}
+        label = {
+            name: Label.objects.create(project=projekt, workspace=self.bereich, name=name, color=farbe)
+            for name, farbe in (("Intern", "#60646C"), ("Extern", "#B8790A"))
+        }
+
+        aufgaben = {}
+        reihenfolge = []
+        for stufe, schritte in daten["plan"]:
+            beginn = min(start for _, start, _ in schritte)
+            ende = max(start + dauer for _, start, dauer in schritte)
+            eltern = self.aufgabe(projekt, status, daten, stufe, beginn, ende - beginn)
+            aufgaben[stufe] = eltern
+            reihenfolge.append(eltern)
+            for name, start, dauer in schritte:
+                if name == daten.get("terminkonflikt"):
+                    start -= 4
+                kind = self.aufgabe(projekt, status, daten, name, start, dauer, eltern)
+                aufgaben[name] = kind
+                reihenfolge.append(kind)
+                person = self.team[(nummer + len(reihenfolge)) % len(self.team)]
+                if len(reihenfolge) % 6 == 0:
+                    person = self.konto_admin
+                IssueAssignee.objects.create(issue=kind, assignee=person, project=projekt, workspace=self.bereich)
+                art = label["Extern" if name in EXTERN else "Intern"]
+                IssueLabel.objects.create(issue=kind, label=art, project=projekt, workspace=self.bereich)
+                self.belegen(kind, daten, name, start, dauer)
+
+        self.abhaengigkeiten(projekt, daten["plan"], aufgaben)
+        self.meilensteine(projekt, daten, aufgaben, leitung)
+
+        if "blockiert" in daten:
+            ziel, grund = daten["blockiert"]
+            stoerung = Issue.objects.create(
+                project=projekt,
+                workspace=self.bereich,
+                name=grund,
+                state=status["started"],
+                priority="urgent",
+                start_date=arbeitstag(self.heute, -2),
+                target_date=arbeitstag(self.heute, 1),
+            )
+            IssueAssignee.objects.create(
+                issue=stoerung, assignee=self.konto_admin, project=projekt, workspace=self.bereich
+            )
+            set_blockers(aufgaben[ziel], [stoerung.id], self.konto_admin)
+            reihenfolge.append(stoerung)
+
+        # Reihenfolge wie im Ablauf, nicht nach Status sortiert.
+        for platz, eintrag in enumerate(reihenfolge, start=1):
+            Issue.objects.filter(pk=eintrag.pk).update(sort_order=platz * 10000)
+        return projekt
+
+    def aufgabe(self, projekt, status, daten, name, start, dauer, eltern=None):
+        """Status ergibt sich aus Plan und Verzug, die Termine bleiben wie geplant."""
+        erreicht = daten["tag"] - daten.get("verzug", 0)
+        ende = start + dauer - 1
+        if ende < erreicht:
+            gruppe = "completed"
+        elif start <= erreicht:
+            gruppe = "started"
+        else:
+            gruppe = "unstarted"
+        faellig = arbeitstag(self.heute, ende - daten["tag"])
+        eintrag = Issue.objects.create(
+            project=projekt,
+            workspace=self.bereich,
+            name=name,
+            state=status[gruppe],
+            parent=eltern,
+            priority="high" if gruppe == "started" and eltern else "none",
+            start_date=arbeitstag(self.heute, start - daten["tag"]),
+            target_date=faellig,
+        )
+        if gruppe == "completed":
+            Issue.objects.filter(pk=eintrag.pk).update(completed_at=self.nachmittag(faellig))
+        return eintrag
+
+    def nachmittag(self, tag):
+        return min(datetime.combine(tag, time(15), tzinfo=ZoneInfo(ZEITZONE)), timezone.now())
+
+    def belegen(self, eintrag, daten, name, start, dauer):
+        """Belegt eine Ressource, aber nie doppelt. Doppelbelegung lehnt die Datenbank ab."""
+        ressource = BELEGT.get(name)
+        if ressource is None or eintrag.state.group == "completed":
+            return
+        tage = {start + versatz - daten["tag"] for versatz in range(dauer)}
+        if tage & self.belegung[ressource]:
+            return
+        self.belegung[ressource] |= tage
+        IssueResourceRequirement.objects.create(
+            issue=eintrag,
+            resource=self.ressourcen[ressource],
+            project=eintrag.project,
+            workspace=self.bereich,
+            allocation_percent=100,
+        )
+
+    def wartung(self, ressource, dauer, grund):
+        """Sperrzeit in der ersten freien Lücke ab übernächster Woche."""
+        beginn = 10
+        while self.belegung[ressource] & set(range(beginn, beginn + dauer)):
+            beginn += 1
+        ResourceBlackout.objects.create(
+            workspace=self.bereich,
+            resource=self.ressourcen[ressource],
+            start_date=arbeitstag(self.heute, beginn),
+            target_date=arbeitstag(self.heute, beginn + dauer - 1),
+            reason=grund,
+        )
+
+    def abhaengigkeiten(self, projekt, plan, aufgaben):
+        """Ende-Anfang-Kette durch die Einzelaufgaben, soweit der Plan sie nacheinander vorsieht."""
+        schritte = sorted((schritt for _, gruppe in plan for schritt in gruppe), key=lambda schritt: schritt[1])
+        for name, start, _ in schritte:
+            vorher = [s for s in schritte if s[1] + s[2] <= start]
+            if not vorher:
+                continue
+            vorgaenger = max(vorher, key=lambda schritt: (schritt[1] + schritt[2], schritt[1]))
+            IssueRelation.objects.create(
+                project=projekt,
+                workspace=self.bereich,
+                issue=aufgaben[vorgaenger[0]],
+                related_issue=aufgaben[name],
+                relation_type="finish_to_start",
+            )
+
+    def meilensteine(self, projekt, daten, aufgaben, leitung):
+        verzug = daten.get("verzug", 0)
+        erreicht = daten["tag"] - verzug
+        plan = {name: start + dauer - 1 for _, gruppe in daten["plan"] for name, start, dauer in gruppe}
+        abnahme = next(name for name in ("Abnahme mit Kunde", "Werksabnahme mit Kunde") if name in plan)
+        punkte = [
+            ("Kundenfreigabe", plan["Kundenfreigabe einholen"], "Kundenfreigabe einholen"),
+            ("Abnahme", plan[abnahme], abnahme),
+            ("Liefertermin", max(plan.values()) + 1, daten["plan"][-1][1][-1][0]),
+        ]
+        for name, tag, aufgabe in punkte:
+            termin = arbeitstag(self.heute, tag - daten["tag"])
+            fertig = tag < erreicht
+            verlauf = [self.eintrag("created")]
+            urspruenglich = termin
+            # Beim verspäteten Projekt wurde der Liefertermin schon einmal verschoben.
+            if name == "Liefertermin" and verzug:
+                termin = arbeitstag(self.heute, tag - daten["tag"] + verzug)
+                verlauf.append(
+                    self.eintrag(
+                        "updated",
+                        reason="Material kam zu spät, mit dem Kunden abgestimmt",
+                        changes={"target_date": {"from": str(urspruenglich), "to": str(termin)}},
+                    )
+                )
+            punkt = ProjectMilestone.objects.create(
+                workspace=self.bereich,
+                project=projekt,
+                name=name,
+                target_date=termin,
+                original_target_date=urspruenglich,
+                owner=leitung,
+                completed_at=self.nachmittag(termin) if fertig else None,
+                completed_by=leitung if fertig else None,
+                history=verlauf,
+            )
+            punkt.issues.set([aufgaben[aufgabe]])
+
+    def eintrag(self, aktion, **weitere):
+        return {
+            "action": aktion,
+            "actor_id": str(self.konto_admin.id),
+            "actor_name": self.konto_admin.display_name,
+            "at": timezone.now().isoformat(),
+            **weitere,
+        }

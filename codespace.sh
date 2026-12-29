@@ -6,11 +6,14 @@
 # SchmidbaurPM im Codespace testen.
 #
 #   bash codespace.sh           bauen und starten, danach steht die Adresse da
+#   bash codespace.sh beispieldaten       Beispielprojekte anlegen
+#   bash codespace.sh beispieldaten neu   Beispielprojekte löschen und frisch anlegen
 #   bash codespace.sh stop      anhalten, die Testdaten bleiben erhalten
 #   bash codespace.sh status    zeigt, welcher Stand läuft
 #   bash codespace.sh log       Meldungen der Dienste ansehen (Ende mit Strg+C)
 #
-# Das Skript ist nur für Tests gedacht. Es löscht keine Daten.
+# Das Skript ist nur für Tests gedacht. Es löscht keine Daten, außer bei
+# "beispieldaten neu", und dann nur den Arbeitsbereich "Beispielbetrieb".
 
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -26,13 +29,19 @@ fehler() {
 
 BEFEHL=start
 LOKAL=nein
+NEU=()
 for wert in "$@"; do
   case "$wert" in
-    start | stop | status | log) BEFEHL=$wert ;;
+    start | stop | status | log | beispieldaten) BEFEHL=$wert ;;
+    neu) NEU=(--neu) ;;
     --lokal) LOKAL=ja ;;
-    *) fehler "Unbekannte Angabe \"$wert\". Möglich sind: start, stop, status, log." ;;
+    *) fehler "Unbekannte Angabe \"$wert\". Möglich sind: start, stop, status, log, beispieldaten." ;;
   esac
 done
+
+if [ ${#NEU[@]} -gt 0 ] && [ "$BEFEHL" != beispieldaten ]; then
+  fehler "\"neu\" gibt es nur zusammen mit beispieldaten."
+fi
 
 # Schutz vor einem versehentlichen Start auf dem Server.
 if [ "${CODESPACES:-}" != "true" ] && [ "$LOKAL" = nein ]; then
@@ -73,6 +82,15 @@ case "$BEFEHL" in
     stand
     echo "Adresse: $ADRESSE"
     dienste ps --format 'table {{.Service}}\t{{.Status}}'
+    exit 0
+    ;;
+  beispieldaten)
+    if ! curl -fsS -o /dev/null "http://localhost:${PORT}/api/instances/" 2>/dev/null; then
+      fehler "Die Anwendung läuft nicht. Zuerst: bash codespace.sh"
+    fi
+    dienste exec -T api python manage.py schmidbaur_beispieldaten "${NEU[@]}" ||
+      fehler "Es wurde nichts angelegt. Der Grund steht darüber."
+    echo "Ansehen: $ADRESSE/beispiel/"
     exit 0
     ;;
   log)
@@ -143,4 +161,5 @@ echo "Adresse: $ADRESSE"
 if [ -z "$EINGERICHTET" ]; then
   echo
   echo "Erster Start: Zuerst $ADRESSE/god-mode/ öffnen und das Testkonto anlegen."
+  echo "Danach hier im Terminal: bash codespace.sh beispieldaten"
 fi

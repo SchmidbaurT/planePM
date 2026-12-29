@@ -13,6 +13,8 @@ x-api: &api
     - ../apps/api:/code
   environment: &api-env
     DEBUG: "0"
+    # Nur hiermit legt "beispieldaten" etwas an. Nie auf dem Server setzen.
+    SCHMIDBAUR_TESTUMGEBUNG: "1"
     SECRET_KEY: ${SECRET_KEY:?Bitte ueber codespace.sh starten}
     LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Bitte ueber codespace.sh starten}
     DATABASE_URL: postgresql://plane:plane@plane-db:5432/plane
@@ -28,7 +30,9 @@ x-api: &api
     ADMIN_BASE_URL: ${ADRESSE}
     SPACE_BASE_URL: ${ADRESSE}
     LIVE_BASE_URL: ${ADRESSE}
-    CORS_ALLOWED_ORIGINS: ${ADRESSE}
+    # GitHub leitet Anfragen im Codespace als "localhost" weiter. Ohne diese
+    # beiden Einträge scheitert die Anmeldung mit "CSRF Verification Failed".
+    CORS_ALLOWED_ORIGINS: ${ADRESSE},https://localhost:8080,http://localhost:8080
     # Dateiablage
     USE_MINIO: "1"
     AWS_REGION: ""
