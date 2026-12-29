@@ -13,6 +13,8 @@ x-api: &api
     - ../apps/api:/code
   environment: &api-env
     DEBUG: "0"
+    # Nur hiermit legt "beispieldaten" etwas an. Nie auf dem Server setzen.
+    SCHMIDBAUR_TESTUMGEBUNG: "1"
     SECRET_KEY: ${SECRET_KEY:?Bitte ueber codespace.sh starten}
     LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Bitte ueber codespace.sh starten}
     DATABASE_URL: postgresql://plane:plane@plane-db:5432/plane

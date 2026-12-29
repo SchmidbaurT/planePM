@@ -9,8 +9,28 @@ Der Codespace ist eine reine Testumgebung mit eigener, leerer Datenbank. Er hat 
 3. Im Terminal unten eingeben: `bash codespace.sh`
 4. Wenn "Fertig" erscheint, die angezeigte Adresse öffnen.
 5. Nur beim ersten Mal: zuerst die Adresse mit `/god-mode/` am Ende öffnen und ein Testkonto anlegen.
+6. Beispielprojekte anlegen: `bash codespace.sh beispieldaten`
 
 Die Adresse ist nur für dein GitHub-Konto sichtbar.
+
+## Beispielprojekte
+
+Der Befehl legt den Arbeitsbereich "Beispielbetrieb" mit acht erfundenen Projekten an. Alle Termine richten sich nach dem heutigen Tag.
+
+| Projekt                           | Das lässt sich damit prüfen                                    |
+| --------------------------------- | -------------------------------------------------------------- |
+| Trafocontainer Nord (TCN)         | Normaler Ablauf, mitten in der Fertigung                       |
+| Schaltanlagencontainer West (SCW) | Verzug, überfällige Aufgaben, einmal verschobener Liefertermin |
+| Batteriecontainer Süd (BCS)       | Frühe Phase, Konstruktion läuft                                |
+| Krankabine Hafen (KRH)            | Störung: Lackieren ist blockiert, weil der Farbton fehlt       |
+| Krankabine Werft (KRW)            | Fast fertig, Abnahme steht an                                  |
+| Krankabine Stahlwerk (KRS)        | Noch nicht gestartet                                           |
+| Schaltschrank Pumpwerk (SSP)      | Kurzes Projekt ohne Lackierung                                 |
+| Steuerschrank Förderband (SSF)    | Terminkonflikt zwischen zwei Aufgaben                          |
+
+Dazu kommen drei Ressourcen mit Belegung, Meilensteine und die Projektvorlage "Container Standard".
+
+Alles zurücksetzen: `bash codespace.sh beispieldaten neu`. Das löscht nur den "Beispielbetrieb", selbst angelegte Bereiche bleiben.
 
 ## Neuen Stand holen
 
