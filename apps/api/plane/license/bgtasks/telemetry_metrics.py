@@ -70,6 +70,12 @@ def _collect_and_push_metrics() -> None:
     Uses OTEL metrics SDK to push gauge metrics directly to the collector,
     replacing the previous span-based tracing approach.
     """
+    # SchmidbaurPM never reports usage to the makers of Plane. This also covers
+    # installations that were set up while the checkbox was still ticked.
+    if os.environ.get("ALLOW_USAGE_REPORTS") != "1":
+        logger.debug("Usage reports are switched off")
+        return
+
     # Check if the instance is registered
     instance = Instance.objects.first()
 

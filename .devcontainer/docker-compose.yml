@@ -15,6 +15,8 @@ x-api: &api
     DEBUG: "0"
     # Nur hiermit legt "beispieldaten" etwas an. Nie auf dem Server setzen.
     SCHMIDBAUR_TESTUMGEBUNG: "1"
+    # Wer sich neu registriert, kommt als Gast in diesen Bereich.
+    NAME_LOGIN_WORKSPACE: beispiel
     SECRET_KEY: ${SECRET_KEY:?Bitte ueber codespace.sh starten}
     LIVE_SERVER_SECRET_KEY: ${LIVE_SERVER_SECRET_KEY:?Bitte ueber codespace.sh starten}
     DATABASE_URL: postgresql://plane:plane@plane-db:5432/plane
