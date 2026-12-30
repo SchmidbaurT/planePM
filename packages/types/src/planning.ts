@@ -95,6 +95,8 @@ export type TTimelineRelation = {
   date_conflict: boolean;
   is_assessable: boolean;
   is_blocking: boolean;
+  /** Neither of the two is done or cancelled */
+  is_active: boolean;
 };
 
 export type TPortfolioTimelineRow = Pick<TPortfolioProject, "id" | "name" | "start_date" | "target_date"> & {

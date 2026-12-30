@@ -18,6 +18,7 @@ import { findTotalDaysInRange, generateWorkItemLink } from "@plane/utils";
 import { SIDEBAR_WIDTH } from "@/components/gantt-chart/constants";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 import { PhaseBadge } from "@/components/phases/phase-badge";
+import { DateConflictSign } from "@/components/schedule/date-conflict";
 import { getShownProgress } from "@/helpers/issue-progress";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -154,6 +155,9 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
   const projectIdentifier = getProjectIdentifierById(issueDetails?.project_id);
   const phase = getPhaseById(issueDetails?.phase_id);
 
+  // A closed row also stands for the work items below it
+  const isClosed = !!hierarchy && !hierarchy.expanded.has(issueId) && (issueDetails?.sub_issues_count ?? 0) > 0;
+
   const handleIssuePeekOverview = (e: any) => {
     e.stopPropagation(true);
     e.preventDefault();
@@ -208,6 +212,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
           </Tooltip>
         </div>
       </ControlLink>
+      {!isEpic && <DateConflictSign projectId={issueDetails?.project_id} issueId={issueId} isClosed={isClosed} />}
     </div>
   );
 });

@@ -7,6 +7,7 @@
 import { API_BASE_URL } from "@plane/constants";
 import { sortBy } from "lodash-es";
 import type {
+  TDateChangeMode,
   TPortfolioDetail,
   TPortfolioResponse,
   TProjectOverviewPreferences,
@@ -96,6 +97,16 @@ class PlanningService extends APIService {
       } while (cursor !== null);
     }
     return [...result.values()];
+  }
+  async settings(workspace: string, projectId: string): Promise<{ date_change: TDateChangeMode }> {
+    return (await this.get(`${this.root(workspace)}/projects/${projectId}/planning-settings/`)).data;
+  }
+  async saveSettings(
+    workspace: string,
+    projectId: string,
+    data: { date_change: TDateChangeMode }
+  ): Promise<{ date_change: TDateChangeMode }> {
+    return (await this.patch(`${this.root(workspace)}/projects/${projectId}/planning-settings/`, data)).data;
   }
   async preferences(workspace: string): Promise<TProjectOverviewPreferences> {
     return (await this.get(`${this.root(workspace)}/project-overview-preferences/`)).data;

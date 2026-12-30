@@ -16,6 +16,7 @@ from rest_framework.response import Response
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import IssueRelation, ProjectMember, ProjectMilestone, Workspace, WorkspaceMember
+from plane.schmidbaur.models import MilestoneExtension
 from plane.utils.portfolio import visible_issues, visible_projects
 
 
@@ -36,19 +37,23 @@ def milestone_data(milestone):
         else None
     )
     linked = list(milestone.issues.all())
+    extension = getattr(milestone, "extension", None)
+    last_day = (extension and extension.end_date) or milestone.target_date
     return {
         "id": str(milestone.id),
         "project_id": str(milestone.project_id),
         "name": milestone.name,
         "description": milestone.description,
+        "kind": extension.kind if extension else MilestoneExtension.Kind.STANDARD,
         "target_date": milestone.target_date,
+        "end_date": extension.end_date if extension else None,
         "original_target_date": milestone.original_target_date,
         "owner_id": str(milestone.owner_id),
         "owner_name": milestone.owner.display_name,
         "completed_at": milestone.completed_at,
         "completed_by": str(milestone.completed_by_id) if milestone.completed_by_id else None,
-        "status": "reached" if completed_date else "overdue" if milestone.target_date < today else "open",
-        "is_late": bool(completed_date and completed_date > milestone.target_date),
+        "status": "reached" if completed_date else "overdue" if last_day < today else "open",
+        "is_late": bool(completed_date and completed_date > last_day),
         "issue_ids": [str(item.id) for item in linked],
         "issues": [{"id": str(item.id), "name": item.name} for item in linked],
         "history": milestone.history,
@@ -56,10 +61,36 @@ def milestone_data(milestone):
     }
 
 
+def save_kind(milestone, data):
+    """Takes the values that are kept in our own table out of data and returns what has changed."""
+    extension = MilestoneExtension.objects.filter(milestone=milestone).first() or MilestoneExtension(
+        milestone=milestone
+    )
+    before = {"kind": str(extension.kind), "end_date": extension.end_date}
+    extension.kind = str(data.pop("kind", extension.kind))
+    extension.end_date = data.pop("end_date", extension.end_date)
+    if extension.kind not in (MilestoneExtension.Kind.COMMISSIONING, MilestoneExtension.Kind.VISIT):
+        extension.end_date = None
+    first_day = data.get("target_date", milestone.target_date)
+    if extension.end_date and extension.end_date < first_day:
+        raise ValidationError({"end_date": "The last day cannot be before the first one."})
+    if extension.end_date == first_day:
+        extension.end_date = None
+    after = {"kind": extension.kind, "end_date": extension.end_date}
+    if after != before:
+        extension.save()
+        milestone.extension = extension
+    return {
+        key: {"from": str(before[key] or ""), "to": str(after[key] or "")} for key in after if after[key] != before[key]
+    }
+
+
 class MilestoneInput(serializers.Serializer):
     name = serializers.CharField(max_length=255)
     description = serializers.CharField(allow_blank=True, required=False, max_length=20000)
+    kind = serializers.ChoiceField(choices=MilestoneExtension.Kind.choices, required=False)
     target_date = serializers.DateField()
+    end_date = serializers.DateField(required=False, allow_null=True)
     owner_id = serializers.UUIDField()
     issue_ids = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=1000)
     reason = serializers.CharField(required=False, allow_blank=True, max_length=2000)
@@ -110,7 +141,7 @@ class ProjectMilestonesEndpoint(BaseAPIView):
         milestones = (
             milestone_queryset(workspace, request.user)
             .filter(project=project)
-            .select_related("project", "owner")
+            .select_related("project", "owner", "extension")
             .prefetch_related("issues")
         )
         if milestone_id:
@@ -151,6 +182,7 @@ class ProjectMilestonesEndpoint(BaseAPIView):
         data.pop("reason", None)
         data.pop("reached", None)
         data.pop("expected_updated_at", None)
+        own = {key: data.pop(key) for key in ("kind", "end_date") if key in data}
         milestone = ProjectMilestone.objects.create(
             workspace=workspace,
             project=project,
@@ -166,6 +198,7 @@ class ProjectMilestonesEndpoint(BaseAPIView):
             **data,
         )
         milestone.issues.set(issue_ids)
+        save_kind(milestone, own)
         return Response(milestone_data(milestone), status=201)
 
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
@@ -190,7 +223,7 @@ class ProjectMilestonesEndpoint(BaseAPIView):
             raise ValidationError({"reason": "A reason is required for changing the deadline or reopening."})
         if milestone.completed_at and data and not reopening:
             raise ValidationError("Reopen a reached milestone before editing its plan.")
-        changes = {}
+        changes = save_kind(milestone, data)
         issue_ids = data.pop("issue_ids", None)
         if issue_ids is not None and set(milestone.issues.values_list("id", flat=True)) != set(issue_ids):
             changes["issue_ids"] = {
@@ -321,7 +354,7 @@ class UserWorkPlanEndpoint(BaseAPIView):
         milestones = (
             milestone_queryset(workspace, request.user)
             .filter(owner_id=user_id, completed_at__isnull=True)
-            .select_related("project", "owner")
+            .select_related("project", "owner", "extension")
             .prefetch_related("issues")
         )
         try:

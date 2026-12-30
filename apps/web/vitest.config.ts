@@ -16,6 +16,7 @@ export default defineConfig({
   },
   test: {
     include: [
+      "helpers/deadline.test.ts",
       "helpers/german-texts.test.ts",
       "helpers/issue-progress.test.ts",
       "helpers/phase.test.ts",

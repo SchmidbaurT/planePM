@@ -4,11 +4,28 @@
 
 from django.urls import path
 
-from plane.schmidbaur.views import DefaultPhasesEndpoint, PhaseEndpoint, PhaseOrderEndpoint, PhasesEndpoint
+from plane.schmidbaur.views import (
+    ConvertBlockersEndpoint,
+    DefaultPhasesEndpoint,
+    PhaseEndpoint,
+    PhaseOrderEndpoint,
+    PhasesEndpoint,
+    PlanningSettingsEndpoint,
+)
 
 urlpatterns = [
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),
     path("workspaces/<str:slug>/phases/order/", PhaseOrderEndpoint.as_view(), name="phase-order"),
     path("workspaces/<str:slug>/phases/defaults/", DefaultPhasesEndpoint.as_view(), name="default-phases"),
     path("workspaces/<str:slug>/phases/<uuid:phase_id>/", PhaseEndpoint.as_view(), name="phase"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/planning-settings/",
+        PlanningSettingsEndpoint.as_view(),
+        name="planning-settings",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/convert-blockers/",
+        ConvertBlockersEndpoint.as_view(),
+        name="convert-blockers",
+    ),
 ]

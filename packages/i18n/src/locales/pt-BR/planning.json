@@ -91,7 +91,7 @@
     "changed_reload": "Este marco foi alterado. Recarregue-o antes de aplicar alterações.",
     "blocked_state": "Bloqueado",
     "blocking_active": "Resolva ou remova os itens de trabalho bloqueadores antes de alterar este status.",
-    "clear_blockers": "Remover o último bloqueio e devolver este item de trabalho ao backlog.",
+    "clear_blockers": "Remover o último bloqueio e devolver este item de trabalho ao estado anterior.",
     "project_overview": "Visão geral dos projetos",
     "phase": "Fase",
     "phases": "Fases"

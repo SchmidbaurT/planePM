@@ -19,15 +19,18 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { getKindLabel, hasLastDay, MILESTONE_KINDS } from "@/helpers/deadline";
 import { localStateName } from "@/helpers/state-name";
+import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 import { milestoneService } from "@/services/project/milestone.service";
 import type {
+  TMilestoneKind,
   TProjectMilestone,
   TMilestoneWorkItemOption,
   TMilestoneWorkItemPage,
@@ -266,7 +269,9 @@ const MilestoneEditor = observer(function MilestoneEditor({
   );
   const [name, setName] = useState(milestone?.name ?? "");
   const [description, setDescription] = useState(milestone?.description ?? "");
+  const [kind, setKind] = useState<TMilestoneKind>(milestone?.kind ?? "standard");
   const [date, setDate] = useState(milestone?.target_date ?? "");
+  const [lastDay, setLastDay] = useState(milestone?.end_date ?? "");
   const [owner, setOwner] = useState(milestone?.owner_id ?? user?.id ?? "");
   const [reason, setReason] = useState("");
   const [issueIds, setIssueIds] = useState<string[]>(milestone?.issue_ids ?? []);
@@ -277,7 +282,16 @@ const MilestoneEditor = observer(function MilestoneEditor({
     setBusy(true);
     setError(undefined);
     try {
-      const payload = { name, description, target_date: date, owner_id: owner, reason, issue_ids: issueIds };
+      const payload = {
+        name,
+        description,
+        kind,
+        target_date: date,
+        end_date: hasLastDay(kind) && lastDay > date ? lastDay : null,
+        owner_id: owner,
+        reason,
+        issue_ids: issueIds,
+      };
       if (milestone)
         await milestoneService.update(workspace, project, milestone.id, {
           ...payload,
@@ -314,6 +328,26 @@ const MilestoneEditor = observer(function MilestoneEditor({
               }}
             >
               <label className="flex flex-col gap-1 text-13">
+                {localText("Kind")}
+                <select
+                  className={planningInputClass}
+                  value={kind}
+                  onChange={(event) => {
+                    const next = event.target.value as TMilestoneKind;
+                    // The name is usually the same, so it is only typed when it is not
+                    if (!name.trim() || name === getKindLabel(kind))
+                      setName(next === "standard" ? "" : getKindLabel(next));
+                    setKind(next);
+                  }}
+                >
+                  {MILESTONE_KINDS.map((value) => (
+                    <option key={value} value={value}>
+                      {getKindLabel(value)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="flex flex-col gap-1 text-13">
                 {t("name")}
                 <input
                   className={planningInputClass}
@@ -344,6 +378,18 @@ const MilestoneEditor = observer(function MilestoneEditor({
                     onChange={(event) => setDate(event.target.value)}
                   />
                 </label>
+                {hasLastDay(kind) && (
+                  <label className="flex flex-col gap-1 text-13">
+                    {localText("Last day (optional)")}
+                    <input
+                      type="date"
+                      className={planningInputClass}
+                      min={date}
+                      value={lastDay}
+                      onChange={(event) => setLastDay(event.target.value)}
+                    />
+                  </label>
+                )}
                 <label className="flex flex-col gap-1 text-13">
                   {t("planning.milestone_owner")}
                   <select
@@ -513,12 +559,15 @@ export const MilestoneManager = observer(function MilestoneManager({
                         <div className="flex flex-wrap items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <h3 className="flex items-center gap-2 text-14 font-medium break-words">
-                              <Diamond size={16} className="shrink-0" />
+                              <MilestoneKindIcon kind={milestone.kind} size={16} />
                               {milestone.name}
                             </h3>
                             <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-12 text-secondary">
                               <time dateTime={milestone.target_date}>
-                                {new Date(`${milestone.target_date}T12:00:00`).toLocaleDateString()}
+                                {[milestone.target_date, milestone.end_date]
+                                  .filter(Boolean)
+                                  .map((day) => new Date(`${day}T12:00:00`).toLocaleDateString())
+                                  .join(" – ")}
                               </time>
                               <span>{milestone.owner_name}</span>
                               <MilestoneStatus milestone={milestone} />
@@ -624,23 +673,31 @@ export const MilestoneManager = observer(function MilestoneManager({
                                     {Object.entries(entry.changes).map(([key, change]) => (
                                       <div key={key} className="break-words">
                                         <dt className="inline">
-                                          {t(
-                                            key === "target_date"
-                                              ? "planning.milestone_due"
-                                              : key === "owner_id"
-                                                ? "planning.milestone_owner"
-                                                : key === "issue_ids"
-                                                  ? "work_items"
-                                                  : key === "status"
-                                                    ? "state"
-                                                    : key === "name"
-                                                      ? "name"
-                                                      : "description"
-                                          )}
+                                          {key === "kind"
+                                            ? localText("Kind")
+                                            : key === "end_date"
+                                              ? localText("Last day")
+                                              : t(
+                                                  key === "target_date"
+                                                    ? "planning.milestone_due"
+                                                    : key === "owner_id"
+                                                      ? "planning.milestone_owner"
+                                                      : key === "issue_ids"
+                                                        ? "work_items"
+                                                        : key === "status"
+                                                          ? "state"
+                                                          : key === "name"
+                                                            ? "name"
+                                                            : "description"
+                                                )}
                                           :{" "}
                                         </dt>
                                         <dd className="inline">
-                                          {String(change.from)} / {String(change.to)}
+                                          {[change.from, change.to]
+                                            .map((value) =>
+                                              key === "kind" ? getKindLabel(value as TMilestoneKind) : String(value)
+                                            )
+                                            .join(" / ")}
                                         </dd>
                                       </div>
                                     ))}
@@ -779,7 +836,9 @@ export const MilestoneTimelineMarker = observer(function MilestoneTimelineMarker
   milestone,
   onOpen,
 }: {
-  milestone: Pick<TProjectMilestone, "name" | "target_date" | "owner_name" | "status" | "is_late">;
+  milestone: Pick<TProjectMilestone, "name" | "target_date" | "owner_name" | "status" | "is_late"> & {
+    kind?: TMilestoneKind;
+  };
   onOpen: () => void;
 }) {
   const { getPositionFromDateOnGantt, currentViewData } = useTimeLineChartStore();

@@ -12,7 +12,10 @@ import { MilestoneManager } from "./milestones";
 import { milestoneService } from "@/services/project/milestone.service";
 import type { TProjectMilestone } from "@/services/project/milestone.service";
 
-vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("@plane/i18n", () => ({
+  localText: (text: string) => text,
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("@/hooks/store/user", () => ({
   useUser: () => ({ data: { id: "owner", display_name: "Owner" } }),
   useUserPermissions: () => ({ allowPermissions: () => true }),
@@ -35,7 +38,9 @@ const milestone: TProjectMilestone = {
   project_id: "project",
   name: "Acceptance",
   description: "Customer confirms",
+  kind: "standard",
   target_date: "2026-10-15",
+  end_date: null,
   original_target_date: "2026-10-15",
   owner_id: "owner",
   owner_name: "Owner",
@@ -81,6 +86,26 @@ describe("milestone interactions", () => {
         "workspace",
         "project",
         expect.objectContaining({ name: "Delivery", target_date: "2026-11-01", owner_id: "owner" })
+      )
+    );
+  });
+  it("names a delivery by itself and gives only a longer visit a last day", async () => {
+    renderManager();
+    fireEvent.click(screen.getByRole("button", { name: "planning.milestones" }));
+    fireEvent.click(await screen.findByRole("button", { name: "planning.new_milestone" }));
+    const kind = screen.getByLabelText("Kind");
+    fireEvent.change(kind, { target: { value: "delivery" } });
+    expect((screen.getByLabelText("name") as HTMLInputElement).value).toBe("Delivery date");
+    expect(screen.queryByLabelText("Last day (optional)")).toBeNull();
+    fireEvent.change(kind, { target: { value: "commissioning" } });
+    fireEvent.change(screen.getByLabelText("planning.milestone_due"), { target: { value: "2026-11-01" } });
+    fireEvent.change(screen.getByLabelText("Last day (optional)"), { target: { value: "2026-11-03" } });
+    fireEvent.click(screen.getByRole("button", { name: "save" }));
+    await waitFor(() =>
+      expect(milestoneService.create).toHaveBeenCalledWith(
+        "workspace",
+        "project",
+        expect.objectContaining({ name: "Commissioning", kind: "commissioning", end_date: "2026-11-03" })
       )
     );
   });

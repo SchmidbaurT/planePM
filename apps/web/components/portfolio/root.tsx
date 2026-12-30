@@ -167,7 +167,6 @@ const ProjectTimeline = observer(function ProjectTimeline({
           <TimelineDependencies
             workspace={workspace}
             projectIds={projects.map((project) => project.id)}
-            issueIds={Object.keys(issueMap)}
             rowIds={rows.map((row) => row.id)}
             getIssue={(id) => issueMap[id]}
           />

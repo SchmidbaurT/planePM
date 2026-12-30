@@ -66,27 +66,6 @@ export function getExpandedHierarchyIds(
   return queue;
 }
 
-export function getTimelineConnectionPath(
-  source: { x: number; y: number },
-  target: { x: number; y: number },
-  options: { laneX?: number; rowHeight?: number } = {}
-): string | undefined {
-  if (![source.x, source.y, target.x, target.y].every(Number.isFinite)) return undefined;
-  if (source.x === target.x && source.y === target.y) return undefined;
-  const sourceExit = Math.max(source.x + 14, options.laneX ?? 0);
-  const targetEntry = target.x - 14;
-  if (targetEntry >= sourceExit) {
-    const middle = (sourceExit + targetEntry) / 2;
-    return `M ${source.x} ${source.y} H ${middle} V ${target.y} H ${target.x}`;
-  }
-  const corridor = options.rowHeight
-    ? target.y + ((source.y > target.y ? 1 : -1) * options.rowHeight) / 2
-    : source.y === target.y
-      ? source.y + 18
-      : (source.y + target.y) / 2;
-  return `M ${source.x} ${source.y} H ${sourceExit} V ${corridor} H ${targetEntry} V ${target.y} H ${target.x}`;
-}
-
 export function getResourceConflict(error: unknown): { code: string; date?: string; resource_id?: string } | undefined {
   if (!error || typeof error !== "object") return undefined;
   const outer = error as Record<string, unknown>;

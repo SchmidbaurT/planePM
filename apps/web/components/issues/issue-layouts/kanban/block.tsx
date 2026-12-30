@@ -36,6 +36,7 @@ import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-red
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local components
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { DateConflictSign } from "@/components/schedule/date-conflict";
 import { IssueProperties } from "../properties/all-properties";
 import { WorkItemParentLabel } from "../parent-label";
 
@@ -127,11 +128,14 @@ const KanbanIssueDetailsBlock = observer(function KanbanIssueDetailsBlock(props:
         </div>
       </div>
 
-      <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
-        <div className="w-full text-body-sm-medium break-words text-primary">
-          <span>{issue.name}</span>
-        </div>
-      </Tooltip>
+      <div className="flex items-start gap-1.5">
+        <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
+          <div className="min-w-0 flex-1 text-body-sm-medium break-words text-primary">
+            <span>{issue.name}</span>
+          </div>
+        </Tooltip>
+        {!isEpic && <DateConflictSign projectId={issue.project_id} issueId={issue.id} />}
+      </div>
 
       <WorkItemParentLabel parentId={issue.parent_id} />
 

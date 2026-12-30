@@ -4,7 +4,7 @@
 
 from rest_framework import serializers
 
-from plane.schmidbaur.models import Phase
+from plane.schmidbaur.models import Phase, ProjectExtension
 
 
 class PhaseSerializer(serializers.ModelSerializer):
@@ -32,3 +32,10 @@ class PhaseSerializer(serializers.ModelSerializer):
 
     def validate_color(self, value):
         return value.upper()
+
+
+class PlanningSettingsSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ProjectExtension
+        fields = ["date_change"]
+        extra_kwargs = {"date_change": {"required": True}}

@@ -39,6 +39,8 @@ type GanttChartRootProps = {
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   itemCount?: number;
   dependencyOverlay?: React.ReactNode;
+  /** Lines for fixed dates, across all rows */
+  deadlineOverlay?: React.ReactNode;
 };
 
 export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChartRootProps) {
@@ -69,6 +71,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
     extraRows,
     itemCount,
     dependencyOverlay,
+    deadlineOverlay,
   } = props;
 
   const { setBlockIds } = useTimeLineChartStore();
@@ -107,6 +110,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
       extraRows={extraRows}
       itemCount={itemCount}
       dependencyOverlay={dependencyOverlay}
+      deadlineOverlay={deadlineOverlay}
     />
   );
 });

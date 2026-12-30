@@ -24,8 +24,10 @@ import {
 } from "@/helpers/timeline-position";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
+import useLocalStorage from "@/hooks/use-local-storage";
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 import { TimelineDependencyViewContext } from "../contexts";
+import type { TDependencyMode } from "../contexts";
 //
 import { SIDEBAR_WIDTH } from "../constants";
 import { currentViewDataWithView } from "../data";
@@ -59,6 +61,7 @@ type ChartViewRootProps = {
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   itemCount?: number;
   dependencyOverlay?: React.ReactNode;
+  deadlineOverlay?: React.ReactNode;
 };
 
 const timelineViewHelpers = {
@@ -121,14 +124,16 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     extraRows,
     itemCount,
     dependencyOverlay,
+    deadlineOverlay,
   } = props;
   // states
   const [itemsContainerWidth, setItemsContainerWidth] = useState(0);
   const [fullScreenMode, setFullScreenMode] = useState(false);
-  const [showDependencies, setShowDependencies] = useState(true);
-  const [dependencyMode, setDependencyMode] = useState<"all" | "focus" | "conflicts">("all");
-  const [focusId, setFocusId] = useState("");
-  const dependencyView = useMemo(() => ({ mode: dependencyMode, focusId, setFocusId }), [dependencyMode, focusId]);
+  const { storedValue: dependencyMode, setValue: setDependencyMode } = useLocalStorage<TDependencyMode>(
+    "timeline-dependencies",
+    "all"
+  );
+  const dependencyView = useMemo(() => ({ mode: dependencyMode ?? "all" }), [dependencyMode]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollLeftBeforeFullScreenToggle = useRef<number | null>(null);
   // the page address identifies the timeline, each project keeps its own position
@@ -144,7 +149,6 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     updateCurrentViewData,
     updateRenderView,
     updateAllBlocksOnChartChangeWhileDragging,
-    getBlockById,
   } = chart;
   const { data } = useUserProfile();
   const startOfWeek = data?.start_of_the_week;
@@ -323,21 +327,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
           loaderTitle={loaderTitle}
           showToday={showToday}
           itemCount={itemCount}
-          dependencyControl={
-            dependencyOverlay
-              ? {
-                  enabled: showDependencies,
-                  toggle: () => setShowDependencies((value) => !value),
-                  mode: dependencyMode,
-                  setMode: setDependencyMode,
-                  focusId,
-                  setFocusId,
-                  options: blockIds
-                    .map((id) => ({ id, name: getBlockById(id)?.data?.name }))
-                    .filter((item): item is { id: string; name: string } => !!item.name),
-                }
-              : undefined
-          }
+          dependencyControl={dependencyOverlay ? { mode: dependencyView.mode, setMode: setDependencyMode } : undefined}
         />
         <GanttChartMainContent
           blockIds={blockIds}
@@ -362,7 +352,8 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
           updateBlockDates={updateBlockDates}
           isEpic={isEpic}
           extraRows={extraRows}
-          dependencyOverlay={showDependencies ? dependencyOverlay : undefined}
+          dependencyOverlay={dependencyOverlay}
+          deadlineOverlay={deadlineOverlay}
         />
       </div>
     </TimelineDependencyViewContext.Provider>

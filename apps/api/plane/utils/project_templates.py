@@ -45,7 +45,7 @@ from plane.db.models import (
     IssueType,
 )
 from plane.db.models.issue_type import ProjectIssueType
-from plane.schmidbaur.models import IssueExtension, Phase
+from plane.schmidbaur.models import IssueExtension, MilestoneExtension, Phase, ProjectExtension
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
 from plane.utils.html_processor import strip_tags
 
@@ -206,18 +206,23 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         "modules": _rows(Module.objects.filter(project=project, archived_at__isnull=True), SNAPSHOT_FIELDS["modules"]),
         "cycles": _rows(Cycle.objects.filter(project=project, archived_at__isnull=True), SNAPSHOT_FIELDS["cycles"]),
         "pages": _rows(Page.objects.filter(pk__in=page_ids), SNAPSHOT_FIELDS["pages"]),
+        "date_change": ProjectExtension.objects.filter(project=project).values_list("date_change", flat=True).first(),
         "milestones": [
             {
                 "id": str(item.id),
                 "name": item.name,
                 "description": item.description,
                 "target_date": item.target_date,
+                "kind": item.extension.kind if hasattr(item, "extension") else "standard",
+                "end_date": item.extension.end_date if hasattr(item, "extension") else None,
                 "owner_id": str(item.owner_id),
                 "issue_ids": [
                     str(value) for value in item.issues.filter(id__in=issues.values("id")).values_list("id", flat=True)
                 ],
             }
-            for item in ProjectMilestone.objects.filter(project=project).prefetch_related("issues")
+            for item in ProjectMilestone.objects.filter(project=project)
+            .select_related("extension")
+            .prefetch_related("issues")
         ],
         "assignees": list(IssueAssignee.objects.filter(issue__in=issues).values("issue_id", "assignee_id")),
         "issue_labels": list(IssueLabel.objects.filter(issue__in=issues).values("issue_id", "label_id")),
@@ -280,7 +285,7 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         for item in snapshot["cycles"]
         if item["end_date"]
     )
-    calendar_ends.extend(item["target_date"] for item in snapshot["milestones"])
+    calendar_ends.extend(item["end_date"] or item["target_date"] for item in snapshot["milestones"])
     snapshot["base_date"] = min(calendar_starts or calendar_ends) if calendar_starts or calendar_ends else None
     if len(json.dumps(snapshot).encode()) > 10 * 1024 * 1024:
         raise ValidationError("Template content exceeds 10 MB.")
@@ -559,6 +564,8 @@ def instantiate_project_template(
             member_id=person_id,
             defaults={"workspace_id": project.workspace_id, "role": 20 if person_id == str(user.id) else 15},
         )
+    if snapshot.get("date_change"):
+        ProjectExtension.objects.create(project=project, date_change=snapshot["date_change"])
     for item in snapshot.get("milestones", []):
         deadline = shifted(item["target_date"])
         milestone = ProjectMilestone.objects.create(
@@ -572,5 +579,11 @@ def instantiate_project_template(
             **project_audit,
         )
         milestone.issues.set([id_map[value] for value in item["issue_ids"] if value in id_map])
+        if item.get("kind", "standard") != "standard":
+            MilestoneExtension.objects.create(
+                milestone=milestone,
+                kind=item["kind"],
+                end_date=shifted(item["end_date"]) if item.get("end_date") else None,
+            )
     validate_resource_workspace(project.workspace_id)
     return project

@@ -19,6 +19,8 @@ import type {
   TIssueServiceType,
   TIssuesResponse,
   TIssueSubIssues,
+  TScheduleRequest,
+  TScheduleResult,
 } from "@plane/types";
 // services
 import { trackIssueWrite } from "@/helpers/issue-writes";
@@ -293,16 +295,26 @@ export class IssueService extends APIService {
       });
   }
 
-  async updateIssueDates(
-    workspaceSlug: string,
-    projectId: string,
-    updates: { id: string; start_date?: string; target_date?: string }[]
-  ): Promise<void> {
-    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/issue-dates/`, { updates })
-      .then((response) => response?.data)
-      .catch((error) => {
-        throw error?.response?.data;
-      });
+  /** Saves new dates and what follows from them. The answer says so when nothing has been saved yet. */
+  async changeDates(workspaceSlug: string, projectId: string, request: TScheduleRequest): Promise<TScheduleResult> {
+    const url = `/api/workspaces/${workspaceSlug}/projects/${projectId}/issue-dates/`;
+    return trackIssueWrite(async () => {
+      try {
+        const response = await super.post(url, request);
+        const result: TScheduleResult = response.data;
+        if (result.saved) this.refreshPlanning(url);
+        return result;
+      } catch (error) {
+        throw (error as { response?: { data?: unknown } })?.response?.data;
+      }
+    });
+  }
+
+  /** Turns "blocked by" into a planned order. The work items get back the state they had before. */
+  async convertBlockers(workspaceSlug: string, projectId: string, relationIds: string[]): Promise<void> {
+    await this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/convert-blockers/`, {
+      relation_ids: relationIds,
+    });
   }
 
   async subIssues(

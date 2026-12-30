@@ -4,30 +4,53 @@
  * See the LICENSE file for details.
  */
 
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { SWRConfig } from "swr";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { TTimelineRelation } from "@plane/types";
 import { TimelineDependencies } from "./dependencies";
 import { TimelineDependencyViewContext } from "./contexts";
+import type { TDependencyMode } from "./contexts";
 import { planningService } from "@/services/planning.service";
 
-vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
-vi.mock("@/hooks/store/user", () => ({ useUser: () => ({ data: { id: "user" } }) }));
+const chart = vi.hoisted(() => ({
+  activeBlockId: null as string | null,
+  bars: {} as Record<string, { marginLeft: number; width: number }>,
+}));
+const change = vi.hoisted(() => vi.fn());
+const convert = vi.hoisted(() => vi.fn());
+
+vi.mock("@plane/i18n", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  localText: (text: string, params: Record<string, string | number> = {}) =>
+    text.replaceAll(/\{(\w+)\}/g, (_, key: string) => String(params[key])),
+}));
+vi.mock("@/hooks/store/user", () => ({
+  useUser: () => ({ data: { id: "user" } }),
+  useUserPermissions: () => ({ allowPermissions: () => true }),
+}));
+vi.mock("@/hooks/store/use-schedule", () => ({ useSchedule: () => ({ change }) }));
 vi.mock("@/hooks/use-timeline-chart", () => ({
   useTimeLineChartStore: () => ({
-    getBlockById: (id: string) => ({
-      start_date: "2026-10-01",
-      target_date: "2026-10-10",
-      position: { marginLeft: id === "source" ? 100 : 200, width: 50 },
-    }),
+    activeBlockId: chart.activeBlockId,
+    currentViewData: { data: { dayWidth: 10 } },
+    // One day is 10 wide, the chart begins on the 1st of October
+    getPositionFromDateOnGantt: (date: string) => (Number(date.slice(8, 10)) - 1) * 10,
+    getBlockById: (id: string) =>
+      chart.bars[id] && { start_date: "2026-10-01", target_date: "2026-10-31", position: chart.bars[id] },
   }),
 }));
 vi.mock("@/services/planning.service", () => ({ planningService: { relations: vi.fn() } }));
+vi.mock("@/services/issue", () => ({
+  IssueService: class {
+    convertBlockers = convert;
+  },
+}));
+
 const relation: TTimelineRelation = {
   id: "edge",
-  relation_type: "blocked_by",
+  relation_type: "finish_to_start",
   source_id: "source",
   source_name: "Material",
   source_project_id: "project",
@@ -38,92 +61,114 @@ const relation: TTimelineRelation = {
   target_date: "2026-10-05",
   date_conflict: true,
   is_assessable: true,
-  is_blocking: true,
+  is_blocking: false,
+  is_active: true,
 };
+const planned: TTimelineRelation = { ...relation, target_date: "2026-10-11", date_conflict: false };
+
 beforeEach(() => {
+  vi.clearAllMocks();
+  chart.activeBlockId = null;
+  chart.bars = { source: { marginLeft: 0, width: 100 }, target: { marginLeft: 40, width: 50 } };
   vi.mocked(planningService.relations).mockResolvedValue([relation]);
 });
-function renderEdges(
-  rows = ["source", "target"],
-  view: { mode: "all" | "focus" | "conflicts"; focusId: string } = { mode: "all", focusId: "" }
-) {
-  return render(
+
+function renderLines(rowIds = ["source", "target"], mode: TDependencyMode = "all") {
+  const { container } = render(
     <MemoryRouter>
       <SWRConfig value={{ provider: () => new Map() }}>
         {/* oxlint-disable-next-line react/jsx-no-constructed-context-values -- rendered once per test */}
-        <TimelineDependencyViewContext.Provider value={{ ...view, setFocusId: () => undefined }}>
+        <TimelineDependencyViewContext.Provider value={{ mode }}>
           <TimelineDependencies
             workspace="workspace"
-            issueIds={["source", "target"]}
-            rowIds={rows}
-            getIssue={() => undefined}
+            projectIds={["project"]}
+            rowIds={rowIds}
+            getIssue={(id) => ({ parent_id: { source: "first", target: "second", other: "second" }[id] })}
           />
         </TimelineDependencyViewContext.Provider>
       </SWRConfig>
     </MemoryRouter>
   );
+  return () => [...container.querySelectorAll("path[data-relation-id]")].map((path) => path.getAttribute("data-group"));
 }
-describe("visible timeline relationships", () => {
-  it("draws a directed conflict and opens actual connected tasks", async () => {
-    const { container } = renderEdges();
-    const edge = await screen.findByRole("button", { name: /Material.*Assembly/ });
-    const path = container.querySelector("path[data-relation-id='edge']");
-    expect(path?.getAttribute("data-conflict")).toBe("true");
-    expect(path?.getAttribute("marker-end")).toBeTruthy();
-    fireEvent.click(edge);
-    expect(await screen.findByRole("link", { name: "Material" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Assembly" })).toBeTruthy();
-    expect(screen.getByText("planning.date_conflict")).toBeTruthy();
-  });
-  it("keeps internal collapsed project relationships reachable without self arrows", async () => {
-    const { container } = renderEdges(["project"]);
-    await screen.findByRole("button", { name: /Material.*Assembly/ });
-    expect(container.querySelector("path[data-relation-id='edge']")).toBeNull();
-    expect(container.querySelector("rect")?.getAttribute("fill")).toBe("transparent");
-    expect(container.querySelector("rect")?.getAttribute("stroke")).toBe("none");
-    expect(container.querySelector("text")?.getAttribute("font-size")).toBe("10");
-    fireEvent.keyDown(screen.getByRole("button", { name: /Material.*Assembly/ }), { key: "Enter" });
-    expect(screen.getByRole("complementary", { name: "planning.dependencies" })).toBeTruthy();
-  });
-  it("keeps contextual relationships out of the scheduling chart", async () => {
-    vi.mocked(planningService.relations).mockResolvedValueOnce([
-      { ...relation, relation_type: "relates_to", date_conflict: false, is_assessable: false, is_blocking: false },
-    ]);
-    const { container } = renderEdges();
-    await screen.findByTestId("timeline-dependencies");
-    expect(container.querySelector("path[data-relation-id='edge']")).toBeNull();
-  });
-  it("filters planned dependencies in the conflict view", async () => {
-    vi.mocked(planningService.relations).mockResolvedValueOnce([
-      { ...relation, relation_type: "finish_to_start", date_conflict: false, is_blocking: false },
-    ]);
-    const { container } = renderEdges(undefined, { mode: "conflicts", focusId: "" });
-    await waitFor(() => expect(screen.getByLabelText("planning.connection_status")).toBeTruthy());
-    expect(container.querySelector("path[data-relation-id='edge']")).toBeNull();
-    expect(screen.getByRole("button", { name: "planning.planned_dependencies: 1" })).toBeTruthy();
-  });
-  it("shows only connections belonging to the focused task", async () => {
-    const { container } = renderEdges(undefined, { mode: "focus", focusId: "unrelated" });
-    await waitFor(() => expect(screen.getByLabelText("planning.connection_status")).toBeTruthy());
-    expect(container.querySelector("path[data-relation-id='edge']")).toBeNull();
-  });
-  it("labels finish-start explicitly and uses a side inspector", async () => {
-    vi.mocked(planningService.relations).mockResolvedValueOnce([{ ...relation, relation_type: "finish_to_start" }]);
-    renderEdges();
-    fireEvent.click(await screen.findByRole("button", { name: /Material.*planning.finish_start.*Assembly/ }));
-    expect(screen.getByRole("complementary", { name: "planning.dependencies" })).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "close" }));
+
+describe("lines in the timeline", () => {
+  it("draws a conflict and explains it on click", async () => {
+    const lines = renderLines();
+    fireEvent.click(await screen.findByRole("button", { name: /Assembly.*starts 5 days before the end of.*Material/ }));
+    expect(lines()).toEqual(["conflict"]);
+    const panel = screen.getByRole("complementary", { name: "planning.dependencies" });
+    expect(within(panel).getByRole("link", { name: "Material" })).toBeTruthy();
+    expect(within(panel).getByRole("link", { name: "Assembly" })).toBeTruthy();
+    fireEvent.click(within(panel).getByRole("button", { name: "close" }));
     expect(screen.queryByRole("complementary")).toBeNull();
   });
-  it("aggregates collapsed links into one count and prioritizes the conflict", async () => {
-    vi.mocked(planningService.relations).mockResolvedValueOnce([
-      { ...relation, id: "normal", date_conflict: false, is_blocking: false },
-      { ...relation, id: "conflict" },
+  it("shows a conflict already while the bar is being dragged", async () => {
+    vi.mocked(planningService.relations).mockResolvedValue([planned]);
+    const lines = renderLines();
+    await screen.findByRole("button", { name: "Overview" });
+    expect(lines()).toEqual(["conflict"]);
+  });
+  it("leaves out relations that say nothing about the order", async () => {
+    vi.mocked(planningService.relations).mockResolvedValue([{ ...relation, relation_type: "relates_to" }]);
+    const lines = renderLines();
+    await waitFor(() => expect(planningService.relations).toHaveBeenCalled());
+    expect(lines()).toEqual([]);
+    expect(screen.queryByRole("button", { name: "Overview" })).toBeNull();
+  });
+  it("draws one line for several dependencies below closed rows, the conflict decides", async () => {
+    chart.bars = { first: { marginLeft: 0, width: 200 }, second: { marginLeft: 0, width: 300 } };
+    vi.mocked(planningService.relations).mockResolvedValue([
+      planned,
+      { ...relation, id: "worse", target_id: "other", target_name: "Test" },
     ]);
-    const { container } = renderEdges(["project"]);
-    await screen.findByRole("button", { name: /Material.*planning.date_conflict/ });
-    expect(container.querySelectorAll("rect")).toHaveLength(1);
-    expect(screen.getByText("2")).toBeTruthy();
+    const lines = renderLines(["first", "second"]);
+    await screen.findByRole("button", { name: "1 date conflict" });
+    expect(lines()).toEqual(["conflict"]);
+  });
+  it("draws nothing within one closed row, but still counts it", async () => {
+    chart.bars = { project: { marginLeft: 0, width: 200 } };
+    const lines = renderLines(["project"]);
+    await screen.findByRole("button", { name: "1 date conflict" });
+    expect(lines()).toEqual([]);
+  });
+  it.each([
+    ["none", null, []],
+    ["hover", null, []],
+    ["hover", "target", ["planned"]],
+    ["conflicts", null, []],
+    ["all", null, ["planned"]],
+  ] as const)("mode %s with the mouse on %s", async (mode, active, expected) => {
+    chart.activeBlockId = active;
+    chart.bars.target = { marginLeft: 100, width: 50 };
+    vi.mocked(planningService.relations).mockResolvedValue([planned]);
+    const lines = renderLines(undefined, mode);
+    await screen.findByRole("button", { name: "Overview" });
+    expect(lines()).toEqual(expected);
+  });
+});
+
+describe("overview of the dependencies", () => {
+  it("lets the dates be adjusted, starting from the predecessor", async () => {
+    renderLines();
+    fireEvent.click(await screen.findByRole("button", { name: "1 date conflict" }));
+    fireEvent.click(screen.getByRole("button", { name: "Adjust dates" }));
+    await waitFor(() => expect(change).toHaveBeenCalledWith("workspace", "project", [{ id: "source" }]));
+  });
+  it("does not offer it across projects, nothing is moved there", async () => {
+    vi.mocked(planningService.relations).mockResolvedValue([{ ...relation, source_project_id: "elsewhere" }]);
+    renderLines();
+    fireEvent.click(await screen.findByRole("button", { name: "1 date conflict" }));
+    expect(screen.queryByRole("button", { name: "Adjust dates" })).toBeNull();
+  });
+  it("turns a blocker into an order", async () => {
+    vi.mocked(planningService.relations).mockResolvedValue([
+      { ...relation, relation_type: "blocked_by", is_blocking: true },
+    ]);
+    renderLines();
+    fireEvent.click(await screen.findByRole("button", { name: "1 blocked" }));
+    expect(screen.getByText("No date conflicts. The order is right.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Only an order" }));
+    await waitFor(() => expect(convert).toHaveBeenCalledWith("workspace", "project", ["edge"]));
   });
 });

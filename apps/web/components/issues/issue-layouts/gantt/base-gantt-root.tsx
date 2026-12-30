@@ -17,12 +17,13 @@ import { renderFormattedDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { TimeLineTypeContext } from "@/components/gantt-chart/contexts";
 import { GanttChartRoot } from "@/components/gantt-chart/root";
+import { MilestoneKindIcon, TimelineDeadlines } from "@/components/gantt-chart/deadlines";
 import { TimelineDependencies } from "@/components/gantt-chart/dependencies";
 import { IssueGanttSidebar } from "@/components/gantt-chart/sidebar/issues/sidebar";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
-import { getExpandedHierarchyIds, getHierarchyRows } from "@/helpers/planning";
+import { getExpandedHierarchyIds, getHierarchyRows, getResourceConflict } from "@/helpers/planning";
 import { MilestoneTimelineToolbar, MilestoneTimelineMarker, useMilestones } from "@/components/project/milestones";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
@@ -155,11 +156,13 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
         target_date?: string;
       }[]
     ) =>
-      issues.updateIssueDates(workspaceSlug.toString(), updates, projectId.toString()).catch(() => {
+      issues.updateIssueDates(workspaceSlug.toString(), updates, projectId.toString()).catch((error: unknown) => {
         setToast({
           type: "error",
           title: t("toast.error"),
-          message: localText("Error while updating work item dates, Please try again Later"),
+          message: getResourceConflict(error)
+            ? t("planning.conflict")
+            : localText("Error while updating work item dates, Please try again Later"),
         });
       }),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- unchanged from Plane
@@ -207,11 +210,14 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
                     !isEpic && (
                       <TimelineDependencies
                         workspace={workspaceSlug.toString()}
-                        issueIds={ids}
+                        projectIds={projectId ? [projectId.toString()] : []}
                         rowIds={issuesIds}
                         getIssue={getIssueById}
                       />
                     )
+                  }
+                  deadlineOverlay={
+                    milestones && <TimelineDeadlines milestones={milestones} onOpen={setSelectedMilestone} />
                   }
                   blockUpdateHandler={updateIssueBlockStructure}
                   blockToRender={(data: TIssue) => <IssueGanttBlock issueId={data.id} isEpic={isEpic} />}
@@ -239,9 +245,16 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
                         onClick={() => setSelectedMilestone(milestone.id)}
                         title={`${milestone.name} · ${milestone.owner_name} · ${renderFormattedDate(milestone.target_date)}`}
                       >
-                        <span className="block truncate font-medium">{milestone.name}</span>
+                        <span className="flex items-center gap-1.5 font-medium">
+                          <MilestoneKindIcon kind={milestone.kind} className="text-tertiary" />
+                          <span className="truncate">{milestone.name}</span>
+                        </span>
                         <span className="block truncate text-10 text-secondary">
-                          {milestone.owner_name} · {renderFormattedDate(milestone.target_date)}
+                          {milestone.owner_name} ·{" "}
+                          {[milestone.target_date, milestone.end_date]
+                            .filter(Boolean)
+                            .map((date) => renderFormattedDate(date))
+                            .join(" – ")}
                         </span>
                       </button>
                     ),
