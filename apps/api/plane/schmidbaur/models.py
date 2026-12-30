@@ -4,6 +4,7 @@
 
 import uuid
 
+from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 from django.db.models.functions import Lower
@@ -102,3 +103,33 @@ class MilestoneExtension(models.Model):
 
     class Meta:
         db_table = "schmidbaur_milestone_extensions"
+
+
+class ProjectPhase(models.Model):
+    """What a project plans for one of the phases of its workspace.
+
+    A phase without a row is needed and has no dates yet, no code may rely on the row being there.
+    """
+
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    project = models.ForeignKey(
+        "db.Project", on_delete=models.CASCADE, related_name="planned_phases", db_constraint=False
+    )
+    phase = models.ForeignKey(Phase, on_delete=models.CASCADE, related_name="plans", db_constraint=False)
+    # The agreed period. The dates of the work items show what has become of it.
+    start_date = models.DateField(null=True, blank=True)
+    end_date = models.DateField(null=True, blank=True)
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_constraint=False,
+    )
+    is_needed = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_project_phases"
+        constraints = [models.UniqueConstraint(fields=["project", "phase"], name="schmidbaur_project_phase_unique")]

@@ -46,6 +46,7 @@ export class IssueService extends APIService {
         [
           "portfolio",
           "portfolio-detail",
+          "project-plan",
           "timeline-relations",
           "work-plan",
           "milestones",

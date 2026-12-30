@@ -37,16 +37,22 @@ import type { GanttStoreType } from "./base-gantt-root";
 type Props = {
   issueId: string;
   isEpic?: boolean;
+  /** Instead of the colour of the state */
+  color?: string;
 };
 
 export const IssueTimelineHierarchyContext = createContext<{
   expanded: Set<string>;
   depths: Record<string, number>;
   toggle: (id: string) => void;
+  /** Where not every sub-work item is shown below its parent */
+  hasChildren?: (id: string) => boolean;
+  /** Where the rows are already below their phase */
+  isByPhase?: boolean;
 } | null>(null);
 
 export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
-  const { issueId, isEpic } = props;
+  const { issueId, isEpic, color } = props;
   // router
   const { workspaceSlug: routerWorkspaceSlug } = useParams();
   const workspaceSlug = routerWorkspaceSlug?.toString();
@@ -69,7 +75,7 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
 
   const progress = getShownProgress(issueDetails, stateDetails);
 
-  const { blockStyle } = getBlockViewDetails(issueDetails, stateDetails?.color ?? "");
+  const { blockStyle } = getBlockViewDetails(issueDetails, color ?? stateDetails?.color ?? "");
 
   const handleIssuePeekOverview = () => handleRedirection(workspaceSlug, issueDetails, isMobile);
 
@@ -100,7 +106,7 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
                 style={{
                   width: `${progress}%`,
                   opacity: 0.4,
-                  backgroundColor: stateDetails?.is_blocked ? undefined : stateDetails?.color,
+                  backgroundColor: stateDetails?.is_blocked ? undefined : (color ?? stateDetails?.color),
                 }}
               />
             )}
@@ -156,7 +162,8 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
   const phase = getPhaseById(issueDetails?.phase_id);
 
   // A closed row also stands for the work items below it
-  const isClosed = !!hierarchy && !hierarchy.expanded.has(issueId) && (issueDetails?.sub_issues_count ?? 0) > 0;
+  const hasChildren = hierarchy?.hasChildren?.(issueId) ?? (issueDetails?.sub_issues_count ?? 0) > 0;
+  const isClosed = !!hierarchy && !hierarchy.expanded.has(issueId) && hasChildren;
 
   const handleIssuePeekOverview = (e: any) => {
     e.stopPropagation(true);
@@ -175,7 +182,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
 
   return (
     <div className="flex min-w-0 items-center gap-1" style={{ paddingLeft: (hierarchy?.depths[issueId] ?? 0) * 16 }}>
-      {hierarchy && !isEpic && (issueDetails?.sub_issues_count ?? 0) > 0 ? (
+      {hierarchy && !isEpic && hasChildren ? (
         <button
           type="button"
           className="flex size-6 shrink-0 items-center justify-center rounded-sm hover:bg-layer-1"
@@ -206,7 +213,9 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
               displayProperties={issuesFilter?.issueFilters?.displayProperties}
             />
           )}
-          {phase && (issuesFilter?.issueFilters?.displayProperties?.phase ?? true) && <PhaseBadge phase={phase} />}
+          {phase && !hierarchy?.isByPhase && (issuesFilter?.issueFilters?.displayProperties?.phase ?? true) && (
+            <PhaseBadge phase={phase} />
+          )}
           <Tooltip label={issueDetails?.name ?? ""} layout="stacked" disabled={isMobile}>
             <span className="flex-grow truncate text-body-xs-medium">{issueDetails?.name}</span>
           </Tooltip>

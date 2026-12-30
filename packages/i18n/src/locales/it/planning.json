@@ -94,6 +94,7 @@
     "clear_blockers": "Rimuovere l’ultimo blocco e riportare questo elemento di lavoro allo stato precedente.",
     "project_overview": "Panoramica dei progetti",
     "phase": "Fase",
-    "phases": "Fasi"
+    "phases": "Fasi",
+    "project_plan": "Piano del progetto"
   }
 }

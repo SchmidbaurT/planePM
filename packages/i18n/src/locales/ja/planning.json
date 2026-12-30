@@ -94,6 +94,7 @@
     "clear_blockers": "最後のブロックを解除し、この作業項目を以前のステータスに戻します。",
     "project_overview": "プロジェクト概要",
     "phase": "フェーズ",
-    "phases": "フェーズ"
+    "phases": "フェーズ",
+    "project_plan": "プロジェクト計画"
   }
 }

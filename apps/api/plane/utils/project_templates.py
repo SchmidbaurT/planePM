@@ -45,7 +45,7 @@ from plane.db.models import (
     IssueType,
 )
 from plane.db.models.issue_type import ProjectIssueType
-from plane.schmidbaur.models import IssueExtension, MilestoneExtension, Phase, ProjectExtension
+from plane.schmidbaur.models import IssueExtension, MilestoneExtension, Phase, ProjectExtension, ProjectPhase
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
 from plane.utils.html_processor import strip_tags
 
@@ -207,6 +207,9 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         "cycles": _rows(Cycle.objects.filter(project=project, archived_at__isnull=True), SNAPSHOT_FIELDS["cycles"]),
         "pages": _rows(Page.objects.filter(pk__in=page_ids), SNAPSHOT_FIELDS["pages"]),
         "date_change": ProjectExtension.objects.filter(project=project).values_list("date_change", flat=True).first(),
+        "planned_phases": _rows(
+            ProjectPhase.objects.filter(project=project), ["phase_id", "start_date", "end_date", "is_needed"]
+        ),
         "milestones": [
             {
                 "id": str(item.id),
@@ -285,6 +288,8 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         for item in snapshot["cycles"]
         if item["end_date"]
     )
+    calendar_starts.extend(item["start_date"] for item in snapshot["planned_phases"] if item["start_date"])
+    calendar_ends.extend(item["end_date"] for item in snapshot["planned_phases"] if item["end_date"])
     calendar_ends.extend(item["end_date"] or item["target_date"] for item in snapshot["milestones"])
     snapshot["base_date"] = min(calendar_starts or calendar_ends) if calendar_starts or calendar_ends else None
     if len(json.dumps(snapshot).encode()) > 10 * 1024 * 1024:
@@ -502,6 +507,20 @@ def instantiate_project_template(
             if item["phase_id"] in phase_ids
         ],
         batch_size=500,
+    )
+    # Who is responsible is decided anew in every project
+    ProjectPhase.objects.bulk_create(
+        [
+            ProjectPhase(
+                project=project,
+                phase_id=item["phase_id"],
+                start_date=shifted(item["start_date"]),
+                end_date=shifted(item["end_date"]),
+                is_needed=item["is_needed"],
+            )
+            for item in snapshot.get("planned_phases", [])
+            if item["phase_id"] in phase_ids
+        ]
     )
     global_label_ids = {
         item["label_id"]

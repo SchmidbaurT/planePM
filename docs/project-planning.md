@@ -22,6 +22,16 @@ Project timelines support expandable tasks and subtasks. Workspace timelines sup
 
 Calendar and Kanban cards keep their actual date and state placement and expose a parent link. They do not render a second nested copy. Hierarchy changes affect presentation, not task counts, dates, assignees, or resource reservations.
 
+## Project plan
+
+**Project plan** shows a project by its phases, in the order the workspace has set, each with the work items that belong to it. Everything about a phase is derived: its bar runs from the first to the last day of its work items, its progress is weighted by duration, and its state is one of _nothing begun_, _in progress_, _late_, or _completed_. A phase is late when its agreed or planned end has passed, or when it should have begun and has not. Cancelled work items do not count. Work items without a phase follow in a group of their own, so none can be missing. The plan ignores the filters of the lists.
+
+A project can agree on a period and a responsible person for each phase. The agreed period is a thin line below the bar; the deviation of the end is given in working days (Monday to Friday, public holidays are not considered yet). **Record as agreed** takes over the current dates for all phases at once. Phases that a project does without can be left out as long as they contain no work items.
+
+Bars of work items can be moved like in the timeline, with the same question about what follows. The bar of a phase cannot be moved, as it only sums up. Dragging a row to another phase moves the work item and its subtasks there and leaves the dates alone. Guests can look but not change anything.
+
+Agreed periods are part of project templates and are shifted like all other dates; the responsible persons are not copied.
+
 ## Timeline connections
 
 The **Dependencies** selector offers all scheduling dependencies, those of the row under the mouse, conflicts and blockers only, or none; the choice is kept in the browser. Contextual links and duplicates remain in task details rather than cluttering the timeline.

@@ -94,6 +94,7 @@
     "clear_blockers": "Eliminare ultim blocaj și revenire a acestui element de lucru la starea anterioară.",
     "project_overview": "Prezentare generală a proiectelor",
     "phase": "Etapă",
-    "phases": "Etape"
+    "phases": "Etape",
+    "project_plan": "Planul proiectului"
   }
 }

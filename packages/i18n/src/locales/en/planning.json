@@ -94,6 +94,7 @@
     "clear_blockers": "Remove the last blocker and return this work item to its previous state.",
     "project_overview": "Project overview",
     "phase": "Phase",
-    "phases": "Phases"
+    "phases": "Phases",
+    "project_plan": "Project plan"
   }
 }

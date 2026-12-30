@@ -9,6 +9,7 @@ from plane.schmidbaur.views import (
     DefaultPhasesEndpoint,
     PhaseEndpoint,
     PhaseOrderEndpoint,
+    PhasePlanEndpoint,
     PhasesEndpoint,
     PlanningSettingsEndpoint,
 )
@@ -18,6 +19,9 @@ urlpatterns = [
     path("workspaces/<str:slug>/phases/order/", PhaseOrderEndpoint.as_view(), name="phase-order"),
     path("workspaces/<str:slug>/phases/defaults/", DefaultPhasesEndpoint.as_view(), name="default-phases"),
     path("workspaces/<str:slug>/phases/<uuid:phase_id>/", PhaseEndpoint.as_view(), name="phase"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/phase-plan/", PhasePlanEndpoint.as_view(), name="phase-plan"
+    ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/planning-settings/",
         PlanningSettingsEndpoint.as_view(),

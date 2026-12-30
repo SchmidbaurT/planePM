@@ -106,7 +106,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
       autoScrollForElements({
         element,
         getAllowedAxis: () => "vertical",
-        canScroll: ({ source }) => source.data.dragInstanceId === "GANTT_REORDER",
+        canScroll: ({ source }) => ["GANTT_REORDER", "PLAN_ISSUE"].includes(String(source.data.dragInstanceId)),
       })
     );
     // oxlint-disable-next-line eslint-plugin-react-hooks/exhaustive-deps
@@ -257,9 +257,8 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
                         {row.chart}
                       </div>
                     ))}
-                    {extraRows.length > 0 && (
-                      <div style={{ height: (blockIds.length + extraRows.length) * BLOCK_HEIGHT }} />
-                    )}
+                    {/* The rows above are moved down by these, without them the scrolling would end too early */}
+                    <div style={{ height: extraRows.length * BLOCK_HEIGHT }} />
                   </div>
                 )}
               </div>

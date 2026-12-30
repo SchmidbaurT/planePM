@@ -9,9 +9,9 @@ from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Issue, IssueRelation, Project, Workspace
-from plane.schmidbaur.models import IssueExtension, Phase, ProjectExtension
-from plane.schmidbaur.serializers import PhaseSerializer, PlanningSettingsSerializer
+from plane.db.models import Issue, IssueRelation, Project, ProjectMember, Workspace
+from plane.schmidbaur.models import IssueExtension, Phase, ProjectExtension, ProjectPhase
+from plane.schmidbaur.serializers import PhaseSerializer, PlanningSettingsSerializer, ProjectPhaseSerializer
 from plane.utils.issue_blocking import set_blockers
 from plane.utils.phases import create_default_phases
 from plane.utils.portfolio import visible_issues
@@ -147,3 +147,45 @@ class ConvertBlockersEndpoint(BaseAPIView):
                     },
                 )
         return Response({"converted": len(relations)})
+
+
+class PhasePlanEndpoint(BaseAPIView):
+    """The agreed period of each phase in a project, who is responsible, and whether it is needed at all."""
+
+    def plan_response(self, project_id):
+        return Response(ProjectPhaseSerializer(ProjectPhase.objects.filter(project_id=project_id), many=True).data)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id):
+        return self.plan_response(get_object_or_404(Project, workspace__slug=slug, pk=project_id).pk)
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @transaction.atomic
+    def patch(self, request, slug, project_id):
+        """Takes several phases at once, all of them are saved or none."""
+        project = get_object_or_404(
+            Project.objects.select_for_update(of=("self",)), workspace__slug=slug, pk=project_id
+        )
+        serializer = ProjectPhaseSerializer(data=request.data, many=True, partial=True)
+        serializer.is_valid(raise_exception=True)
+        changes = {item.get("phase_id"): item for item in serializer.validated_data}
+        if len(changes) != len(serializer.validated_data) or (
+            Phase.objects.filter(workspace_id=project.workspace_id, id__in=changes).count() != len(changes)
+        ):
+            raise serializers.ValidationError({"code": "PHASE_UNAVAILABLE"})
+        plans = {plan.phase_id: plan for plan in ProjectPhase.objects.filter(project=project, phase_id__in=changes)}
+        for phase_id, change in changes.items():
+            plan = plans.get(phase_id) or ProjectPhase(project=project, phase_id=phase_id)
+            for field, value in change.items():
+                setattr(plan, field, value)
+            if plan.start_date and plan.end_date and plan.start_date > plan.end_date:
+                raise serializers.ValidationError({"code": "PERIOD_INVALID"})
+            if (
+                change.get("owner_id")
+                and not ProjectMember.objects.filter(
+                    project=project, member_id=change["owner_id"], is_active=True, role__gte=ROLE.MEMBER.value
+                ).exists()
+            ):
+                raise serializers.ValidationError({"code": "OWNER_UNAVAILABLE"})
+            plan.save()
+        return self.plan_response(project_id)

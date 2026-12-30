@@ -94,6 +94,7 @@
     "clear_blockers": "Son engeli kaldır ve bu iş öğesini önceki durumuna geri döndür.",
     "project_overview": "Proje genel bakışı",
     "phase": "Aşama",
-    "phases": "Aşamalar"
+    "phases": "Aşamalar",
+    "project_plan": "Proje planı"
   }
 }

@@ -6,6 +6,7 @@
 
 import { useMemo, useCallback } from "react";
 // plane imports
+import { TimelineOutline } from "@makeplane/propel/icons";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import {
   CyclesOutline,
@@ -49,6 +50,16 @@ export const useNavigationItems = ({
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: true,
         sortOrder: 1,
+      },
+      {
+        i18n_key: "planning.project_plan",
+        key: "project_plan",
+        name: "Project plan",
+        href: `/${workspaceSlug}/projects/${projectId}/plan`,
+        icon: TimelineOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: true,
+        sortOrder: 1.5,
       },
       {
         i18n_key: "sidebar.cycles",

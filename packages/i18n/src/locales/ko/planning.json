@@ -94,6 +94,7 @@
     "clear_blockers": "마지막 차단을 제거하고 이 작업 항목을 이전 상태로 되돌립니다.",
     "project_overview": "프로젝트 개요",
     "phase": "단계",
-    "phases": "단계"
+    "phases": "단계",
+    "project_plan": "프로젝트 계획"
   }
 }

@@ -4,7 +4,7 @@
 
 from rest_framework import serializers
 
-from plane.schmidbaur.models import Phase, ProjectExtension
+from plane.schmidbaur.models import Phase, ProjectExtension, ProjectPhase
 
 
 class PhaseSerializer(serializers.ModelSerializer):
@@ -39,3 +39,14 @@ class PlanningSettingsSerializer(serializers.ModelSerializer):
         model = ProjectExtension
         fields = ["date_change"]
         extra_kwargs = {"date_change": {"required": True}}
+
+
+class ProjectPhaseSerializer(serializers.ModelSerializer):
+    phase_id = serializers.UUIDField()
+    owner_id = serializers.UUIDField(allow_null=True, required=False)
+
+    class Meta:
+        model = ProjectPhase
+        fields = ["phase_id", "start_date", "end_date", "owner_id", "is_needed"]
+        # The project comes from the address, so the view makes sure that there is one row per phase
+        validators = []

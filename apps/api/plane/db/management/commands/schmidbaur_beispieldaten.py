@@ -45,7 +45,7 @@ from plane.db.models import (
     WorkspaceResource,
 )
 from plane.license.models import InstanceAdmin
-from plane.schmidbaur.models import IssueExtension, MilestoneExtension
+from plane.schmidbaur.models import IssueExtension, MilestoneExtension, ProjectPhase
 from plane.utils.phases import create_default_phases
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
@@ -199,9 +199,17 @@ BELEGT = {
 EXTERN = {"Schwertransport anmelden", "Verladen", "Dichtheitsprüfung", "Verpacken und versenden"}
 
 # tag: Wie viele Arbeitstage das Projekt schon läuft (negativ: beginnt erst noch).
+# soll_frueher: Um so viele Arbeitstage war das Ende der Stufe ursprünglich früher vereinbart.
 # verzug: Um so viele Arbeitstage hinkt die Arbeit dem Plan hinterher.
 PROJEKTE = [
-    {"name": "Trafocontainer Nord", "kuerzel": "TCN", "kunde": "Musterkunde Energie", "plan": CONTAINER, "tag": 60},
+    {
+        "name": "Trafocontainer Nord",
+        "kuerzel": "TCN",
+        "kunde": "Musterkunde Energie",
+        "plan": CONTAINER,
+        "tag": 60,
+        "soll_frueher": {"Fertigung": 2, "Lackieren": 1},
+    },
     {
         "name": "Schaltanlagencontainer West",
         "kuerzel": "SCW",
@@ -210,7 +218,16 @@ PROJEKTE = [
         "tag": 80,
         "verzug": 7,
     },
-    {"name": "Batteriecontainer Süd", "kuerzel": "BCS", "kunde": "Speicher Mustertal", "plan": CONTAINER, "tag": 15},
+    {
+        "name": "Batteriecontainer Süd",
+        "kuerzel": "BCS",
+        "kunde": "Speicher Mustertal",
+        "plan": CONTAINER,
+        "tag": 15,
+        "soll_frueher": {"Konstruktion": 3},
+        # Nur Stufen, keine zusätzliche Aufgabe je Stufe. So sieht der Projektplan am klarsten aus.
+        "sammelaufgaben": False,
+    },
     {
         "name": "Krankabine Hafen",
         "kuerzel": "KRH",
@@ -372,10 +389,12 @@ class Command(BaseCommand):
         for stufe, schritte in daten["plan"]:
             beginn = min(start for _, start, _ in schritte)
             ende = max(start + dauer for _, start, dauer in schritte)
-            eltern = self.aufgabe(projekt, status, daten, stufe, beginn, ende - beginn)
-            IssueExtension.objects.create(issue=eltern, phase=self.stufen[stufe])
-            aufgaben[stufe] = eltern
-            reihenfolge.append(eltern)
+            eltern = None
+            if daten.get("sammelaufgaben", True):
+                eltern = self.aufgabe(projekt, status, daten, stufe, beginn, ende - beginn, ist_sammel=True)
+                IssueExtension.objects.create(issue=eltern, phase=self.stufen[stufe])
+                aufgaben[stufe] = eltern
+                reihenfolge.append(eltern)
             for name, start, dauer in schritte:
                 if name == daten.get("terminkonflikt"):
                     start -= 4
@@ -391,6 +410,7 @@ class Command(BaseCommand):
                 IssueLabel.objects.create(issue=kind, label=art, project=projekt, workspace=self.bereich)
                 self.belegen(kind, daten, name, start, dauer)
 
+        self.stufenplan(projekt, daten, leitung)
         self.abhaengigkeiten(projekt, daten["plan"], aufgaben)
         self.meilensteine(projekt, daten, aufgaben, leitung)
 
@@ -416,7 +436,7 @@ class Command(BaseCommand):
             Issue.objects.filter(pk=eintrag.pk).update(sort_order=platz * 10000)
         return projekt
 
-    def aufgabe(self, projekt, status, daten, name, start, dauer, eltern=None):
+    def aufgabe(self, projekt, status, daten, name, start, dauer, eltern=None, ist_sammel=False):
         """Status ergibt sich aus Plan und Verzug, die Termine bleiben wie geplant."""
         erreicht = daten["tag"] - daten.get("verzug", 0)
         ende = start + dauer - 1
@@ -433,11 +453,11 @@ class Command(BaseCommand):
             name=name,
             state=status[gruppe],
             parent=eltern,
-            priority="high" if gruppe == "started" and eltern else "none",
+            priority="high" if gruppe == "started" and not ist_sammel else "none",
             start_date=arbeitstag(self.heute, start - daten["tag"]),
             target_date=faellig,
         )
-        if gruppe == "started" and eltern:
+        if gruppe == "started" and not ist_sammel:
             # Etwa so weit, wie Tage vergangen sind. Übergeordnete Aufgaben berechnen ihren Stand selbst.
             stand = 5 * max(1, min(19, round(20 * (erreicht - start + 0.5) / dauer)))
             IssueExtension.objects.create(issue=eintrag, progress=stand)
@@ -477,6 +497,24 @@ class Command(BaseCommand):
             target_date=arbeitstag(self.heute, beginn + dauer - 1),
             reason=grund,
         )
+
+    def stufenplan(self, projekt, daten, leitung):
+        """Soll-Zeitraum je Stufe. Wo etwas anders geplant war, weichen die Aufgaben heute davon ab."""
+        plan = dict(daten["plan"])
+        for nummer, (stufe, phase) in enumerate(self.stufen.items()):
+            schritte = plan.get(stufe)
+            if not schritte:
+                ProjectPhase.objects.create(project=projekt, phase=phase, is_needed=False)
+                continue
+            beginn = min(start for _, start, _ in schritte) - daten["tag"]
+            ende = max(start + dauer - 1 for _, start, dauer in schritte) - daten["tag"]
+            ProjectPhase.objects.create(
+                project=projekt,
+                phase=phase,
+                start_date=arbeitstag(self.heute, beginn),
+                end_date=arbeitstag(self.heute, ende - daten.get("soll_frueher", {}).get(stufe, 0)),
+                owner=self.team[nummer % len(self.team)] if nummer else leitung,
+            )
 
     def abhaengigkeiten(self, projekt, plan, aufgaben):
         """Ende-Anfang-Kette durch die Einzelaufgaben, soweit der Plan sie nacheinander vorsieht."""

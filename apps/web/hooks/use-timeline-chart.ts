@@ -29,6 +29,9 @@ export const getTimelineStore = (
   if (timelineType === GANTT_TIMELINE_TYPE.GROUPED) {
     return timelineStore.groupedTimeLineStore;
   }
+  if (timelineType === GANTT_TIMELINE_TYPE.PLAN) {
+    return timelineStore.planTimeLineStore;
+  }
   throw new Error(`Unknown timeline type: ${timelineType}`);
 };
 
