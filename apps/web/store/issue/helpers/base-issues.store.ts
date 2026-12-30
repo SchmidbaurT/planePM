@@ -65,8 +65,11 @@ export interface IBaseIssuesStore {
   //actions
   removeIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
   clear(shouldClearPaginationOptions?: boolean): void;
+  refreshIssues: (fetch: (options: IssuePaginationOptions) => Promise<unknown>) => Promise<boolean>;
+  cancelRefresh: () => void;
   // helper methods
   getIssueIds: (groupId?: string, subGroupId?: string) => string[] | undefined;
+  getLoadedIssueCount: (groupId?: string, subGroupId?: string) => number;
   issuesSortWithOrderBy(issueIds: string[], key: Partial<TIssueOrderByOptions>): string[];
   getPaginationData(groupId: string | undefined, subGroupId: string | undefined): TPaginationData | undefined;
   getIssueLoader(groupId?: string, subGroupId?: string): TLoader;
@@ -195,6 +198,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   issueFilterStore;
   // API Abort controller
   controller: AbortController;
+  // background refresh: the list stays on the screen until the new data is there
+  private isRefreshing = false;
+  private isKeepingList = false;
 
   constructor(
     _rootStore: IIssueRootStore,
@@ -306,36 +312,48 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     return displayFilters?.layout === "kanban" ? displayFilters?.sub_group_by : undefined;
   }
 
-  getIssueIds = (groupId?: string, subGroupId?: string) => {
+  /** Every loaded work item of a group, sub work items included. */
+  private getLoadedIssueIds(groupId?: string, subGroupId?: string): string[] | undefined {
     const groupedIssueIds = this.groupedIssueIds;
 
     if (!groupedIssueIds) return undefined;
 
-    const selectRows = (ids: string[]) => {
-      const layout = this.issueFilterStore.issueFilters?.displayFilters?.layout;
-      if (layout !== EIssueLayoutTypes.LIST && layout !== EIssueLayoutTypes.SPREADSHEET) return ids;
-      const visibleIds = Object.values(groupedIssueIds).flatMap((group) =>
-        Array.isArray(group) ? group : Object.values(group).flat()
-      );
-      const issueMap = Object.fromEntries(visibleIds.map((id) => [id, this.rootIssueStore.issues.getIssueById(id)]));
-      const roots = new Set(getHierarchyRootIds(visibleIds, issueMap));
-      return ids.filter((id) => roots.has(id));
-    };
-
     const allIssues = groupedIssueIds[ALL_ISSUES] ?? [];
     if (!this.groupBy && !this.subGroupBy && allIssues && Array.isArray(allIssues)) {
-      return selectRows(allIssues);
+      return allIssues;
     }
 
     if (this.groupBy && groupId && groupedIssueIds?.[groupId] && Array.isArray(groupedIssueIds[groupId])) {
-      return selectRows(groupedIssueIds[groupId] ?? []);
+      return groupedIssueIds[groupId] ?? [];
     }
 
     if (this.groupBy && this.subGroupBy && groupId && subGroupId) {
-      return selectRows((groupedIssueIds as TSubGroupedIssues)[groupId]?.[subGroupId] ?? []);
+      return (groupedIssueIds as TSubGroupedIssues)[groupId]?.[subGroupId] ?? [];
     }
 
     return undefined;
+  }
+
+  getLoadedIssueCount = (groupId?: string, subGroupId?: string) =>
+    this.getLoadedIssueIds(groupId, subGroupId)?.length ?? 0;
+
+  /** The rows of a group. List and table show sub work items below their parent, so they are left out there. */
+  getIssueIds = (groupId?: string, subGroupId?: string) => {
+    const ids = this.getLoadedIssueIds(groupId, subGroupId);
+    const layout = this.issueFilterStore.issueFilters?.displayFilters?.layout;
+    if (
+      !ids ||
+      !this.groupedIssueIds ||
+      (layout !== EIssueLayoutTypes.LIST && layout !== EIssueLayoutTypes.SPREADSHEET)
+    )
+      return ids;
+
+    const visibleIds = Object.values(this.groupedIssueIds).flatMap((group) =>
+      Array.isArray(group) ? group : Object.values(group).flat()
+    );
+    const issueMap = Object.fromEntries(visibleIds.map((id) => [id, this.rootIssueStore.issues.getIssueById(id)]));
+    const roots = new Set(getHierarchyRootIds(visibleIds, issueMap));
+    return ids.filter((id) => roots.has(id));
   };
 
   // The Issue Property corresponding to the order by value
@@ -396,6 +414,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * @param subGroupId
    */
   setLoader(loaderValue: TLoader, groupId?: string, subGroupId?: string) {
+    if (this.isKeepingList) return;
     runInAction(() => {
       set(this.loader, getGroupKey(groupId, subGroupId), loaderValue);
     });
@@ -447,8 +466,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * @returns next page cursor or undefined
    */
   getNextCursor = (groupId: string | undefined, subGroupId: string | undefined): string | undefined => {
-    const groupedIssues = this.getIssueIds(groupId, subGroupId) ?? [];
-    const currentIssueCount = groupedIssues.length;
+    const currentIssueCount = this.getLoadedIssueCount(groupId, subGroupId);
 
     if (!this.paginationOptions) return;
 
@@ -1173,6 +1191,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * Method called to clear out the current store
    */
   clear(shouldClearPaginationOptions = true) {
+    if (this.isKeepingList) {
+      this.renewController();
+      return;
+    }
     runInAction(() => {
       this.groupedIssueIds = undefined;
       this.issuePaginationData = {};
@@ -1181,9 +1203,59 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.paginationOptions = undefined;
       }
     });
+    this.renewController();
+  }
+
+  private renewController() {
     this.controller.abort();
     this.controller = new AbortController();
   }
+
+  /**
+   * Loads everything the list currently shows again, without emptying it first.
+   * Scroll position, open rows and further pages stay as they are.
+   * @param fetch the fetchIssues call of the list, with the pagination options to use
+   * @returns false if there is no loaded list or another request is running
+   */
+  refreshIssues = async (fetch: (options: IssuePaginationOptions) => Promise<unknown>): Promise<boolean> => {
+    const options = this.paginationOptions;
+    if (!options || !this.groupedIssueIds || this.isRefreshing || Object.values(this.loader).some(Boolean))
+      return false;
+
+    const { perPageCount } = options;
+    const loadedCount = Math.max(
+      0,
+      ...Object.values(this.groupedIssueIds)
+        .flatMap((group): string[][] => (Array.isArray(group) ? [group] : Object.values(group)))
+        .map((ids) => ids.length)
+    );
+    // Whole pages only, the next page is counted from here. The API returns at most 1000 per request.
+    const pages = Math.min(Math.ceil(loadedCount / perPageCount), Math.floor(1000 / perPageCount));
+
+    this.isRefreshing = true;
+    try {
+      // fetchIssues calls setLoader and clear before its first await
+      this.isKeepingList = true;
+      let request: Promise<unknown>;
+      try {
+        request = fetch({ ...options, perPageCount: perPageCount * Math.max(1, pages) });
+      } finally {
+        this.isKeepingList = false;
+      }
+      await request;
+      runInAction(() => {
+        this.paginationOptions = options;
+      });
+      return true;
+    } finally {
+      this.isRefreshing = false;
+    }
+  };
+
+  /** Stops a running background refresh. The list keeps what it has. */
+  cancelRefresh = () => {
+    if (this.isRefreshing) this.renewController();
+  };
 
   /**
    * Method called to add issue id to list.

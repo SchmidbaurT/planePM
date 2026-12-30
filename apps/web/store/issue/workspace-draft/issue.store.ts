@@ -76,6 +76,7 @@ export interface IWorkspaceDraftIssues {
   viewFlags: ViewFlags;
   groupedIssueIds: TGroupedIssues | TSubGroupedIssues | undefined;
   getIssueIds: (groupId?: string, subGroupId?: string) => string[] | undefined;
+  getLoadedIssueCount: (groupId?: string, subGroupId?: string) => number;
   getPaginationData(groupId: string | undefined, subGroupId: string | undefined): TPaginationData | undefined;
   getIssueLoader(groupId?: string, subGroupId?: string): TLoader;
   getGroupIssueCount: (
@@ -237,7 +238,7 @@ export class WorkspaceDraftIssues implements IWorkspaceDraftIssues {
           const newIssueIds = issueIds.filter((issueId) => !existingIssueIds.includes(issueId));
           this.addIssue(results);
           // issue map update
-          update(this.issueMapIds, [workspaceSlug], (existingIssueIds = []) => [...newIssueIds, ...existingIssueIds]);
+          update(this.issueMapIds, [workspaceSlug], (issueMapIds = []) => [...newIssueIds, ...issueMapIds]);
           this.loader = undefined;
         } else {
           this.loader = "empty-state";
@@ -392,6 +393,7 @@ export class WorkspaceDraftIssues implements IWorkspaceDraftIssues {
   viewFlags: ViewFlags = { enableQuickAdd: false, enableIssueCreation: false, enableInlineEditing: false };
   groupedIssueIds: TGroupedIssues | TSubGroupedIssues | undefined = undefined;
   getIssueIds = (_groupId?: string, _subGroupId?: string) => undefined;
+  getLoadedIssueCount = (_groupId?: string, _subGroupId?: string) => 0;
   getPaginationData = (_groupId: string | undefined, _subGroupId: string | undefined) => undefined;
   getIssueLoader = (_groupId?: string, _subGroupId?: string) => "loaded" as TLoader;
   getGroupIssueCount = (

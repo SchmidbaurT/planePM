@@ -7,7 +7,6 @@
 import { observer } from "mobx-react";
 import { useEffect } from "react";
 import { useParams } from "next/navigation";
-import { useIssuesActions } from "@/hooks/use-issues-actions";
 // plane imports
 import { EIssueLayoutTypes } from "@plane/types";
 // components
@@ -17,11 +16,19 @@ import { GanttLayoutLoader } from "@/components/ui/loader/layouts/gantt-layout-l
 import { KanbanLayoutLoader } from "@/components/ui/loader/layouts/kanban-layout-loader";
 import { ListLayoutLoader } from "@/components/ui/loader/layouts/list-layout-loader";
 import { SpreadsheetLayoutLoader } from "@/components/ui/loader/layouts/spreadsheet-layout-loader";
+// helpers
+import { hasPendingIssueWrites, onIssueWrite } from "@/helpers/issue-writes";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
+import { useIssuesActions } from "@/hooks/use-issues-actions";
 // local imports
 import { IssueLayoutEmptyState } from "./empty-states";
+
+/** Several changes in a row lead to one refresh. */
+const REFRESH_DELAY = 300;
+const REFRESH_RETRY = 1000;
+const FOCUS_REFRESH_INTERVAL = 60 * 1000;
 
 function ActiveLoader(props: { layout: EIssueLayoutTypes }) {
   const { layout } = props;
@@ -53,22 +60,58 @@ export const IssueLayoutHOC = observer(function IssueLayoutHOC(props: Props) {
   const { issues } = useIssues(storeType);
   const { fetchIssues } = useIssuesActions(storeType);
   const { workspaceSlug, viewId, profileViewId } = useParams();
+
+  // Keeps the list up to date in the background: after a change and when the window gets the focus again.
   useEffect(() => {
-    const refresh = (event: Event) => {
-      if (event.type === "focus" || (event as CustomEvent<{ workspace: string }>).detail.workspace === workspaceSlug)
-        void fetchIssues(
-          "mutation",
-          { canGroup: layout !== EIssueLayoutTypes.GANTT, perPageCount: 100 },
-          (viewId ?? profileViewId)?.toString()
-        ).catch(() => undefined);
+    // drafts are not a list that others can change
+    if (!("refreshIssues" in issues)) return;
+    const id = (viewId ?? profileViewId)?.toString();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let isStale = false;
+    let lastRefresh = Date.now();
+
+    const schedule = (delay: number) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => void refresh(), delay);
     };
-    window.addEventListener("plane:issues-changed", refresh);
-    window.addEventListener("focus", refresh);
+    const refresh = async () => {
+      if (!isStale || hasPendingIssueWrites()) return;
+      isStale = false;
+      try {
+        if (await issues.refreshIssues((options) => fetchIssues("mutation", options, id))) {
+          lastRefresh = Date.now();
+          return;
+        }
+        schedule(REFRESH_RETRY);
+      } catch {
+        // Stopped by a new change, which schedules the next refresh, or offline. Then the next focus tries again.
+      }
+      isStale = true;
+    };
+
+    const handleChange = (event: Event) => {
+      if ((event as CustomEvent<{ workspace: string }>).detail.workspace !== workspaceSlug) return;
+      isStale = true;
+      schedule(REFRESH_DELAY);
+    };
+    const handleFocus = () => {
+      if (!isStale && Date.now() - lastRefresh < FOCUS_REFRESH_INTERVAL) return;
+      isStale = true;
+      schedule(0);
+    };
+    const stopWatchingWrites = onIssueWrite((phase) => {
+      if (phase === "start") issues.cancelRefresh();
+      else if (isStale) schedule(REFRESH_DELAY);
+    });
+    window.addEventListener("plane:issues-changed", handleChange);
+    window.addEventListener("focus", handleFocus);
     return () => {
-      window.removeEventListener("plane:issues-changed", refresh);
-      window.removeEventListener("focus", refresh);
+      clearTimeout(timer);
+      stopWatchingWrites();
+      window.removeEventListener("plane:issues-changed", handleChange);
+      window.removeEventListener("focus", handleFocus);
     };
-  }, [fetchIssues, workspaceSlug, viewId, profileViewId, layout]);
+  }, [issues, fetchIssues, workspaceSlug, viewId, profileViewId]);
 
   const issueCount = issues.getGroupIssueCount(undefined, undefined, false);
 
