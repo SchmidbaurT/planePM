@@ -5,9 +5,10 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
+import type { TMilestoneIssue, TMilestoneKind, TMilestoneReason, TMilestoneState } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
-export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";
+export type { TMilestoneKind, TMilestoneReason, TMilestoneState } from "@plane/types";
 
 export type TProjectMilestone = {
   id: string;
@@ -36,22 +37,6 @@ export type TProjectMilestone = {
     reason?: string;
     changes?: Record<string, { from: string | string[]; to: string | string[] }>;
   }[];
-};
-/** At risk: open and in time, but its work items do not fit any more */
-export type TMilestoneState = TProjectMilestone["status"] | "at_risk";
-export type TMilestoneIssue = {
-  id: string;
-  name: string;
-  identifier: string;
-  project_id: string;
-  target_date: string | null;
-};
-export type TMilestoneReason = {
-  /** late: ends after the milestone. dependency: starts before what it waits for is done */
-  kind: "late" | "dependency";
-  issue: TMilestoneIssue;
-  days?: number;
-  waits_for?: TMilestoneIssue;
 };
 export type TWorkspaceMilestone = Omit<TProjectMilestone, "history" | "description" | "issues"> & {
   state: TMilestoneState;

@@ -128,6 +128,24 @@ def project_progress(issues):
     return {row["project_id"]: (row["value"], row["weight"]) for row in rows}
 
 
+def phase_progress(issues):
+    """The same per project and phase, over what is at the top level of its phase. Keys are (project, phase)."""
+    weight = Func(F("start_date"), F("target_date"), function="schmidbaur_progress_weight", output_field=IntegerField())
+    value = Func(F("pk"), function="schmidbaur_issue_progress", output_field=DecimalField())
+    rows = (
+        issues.filter(extension__phase__isnull=False)
+        .filter(Q(parent__isnull=True) | ~Q(parent__extension__phase=F("extension__phase")))
+        .filter(COUNTED)
+        .order_by()
+        .values("project_id", "extension__phase_id")
+        .annotate(
+            weight=Sum(weight),
+            value=Sum(ExpressionWrapper(weight * value, output_field=DecimalField())) / Sum(weight),
+        )
+    )
+    return {(row["project_id"], row["extension__phase_id"]): (row["value"], row["weight"]) for row in rows}
+
+
 def total_percent(parts):
     """The percentage shown for several (progress, weight) pairs, None if there are none."""
     weight = sum(weight for _, weight in parts)

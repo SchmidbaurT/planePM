@@ -24,6 +24,7 @@ import { IssueGanttSidebar } from "@/components/gantt-chart/sidebar/issues/sideb
 import { useIssues } from "@/hooks/store/use-issues";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { getExpandedHierarchyIds, getHierarchyRows, getResourceConflict } from "@/helpers/planning";
+import { MilestoneKindFilter, useShownMilestones } from "@/components/milestones/kind-filter";
 import { getMilestoneRows } from "@/components/project/milestone-rows";
 import { MilestoneTimelineToolbar, useMilestones } from "@/components/project/milestones";
 import { useUserPermissions } from "@/hooks/store/user";
@@ -74,6 +75,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
   }, [pathname, expanded]);
   const [selectedMilestone, setSelectedMilestone] = useState<string>();
   const { data: milestones } = useMilestones(workspaceSlug.toString(), isEpic ? undefined : projectId?.toString());
+  const { isShown } = useShownMilestones(workspaceSlug?.toString() ?? "");
   const { fetchIssues, fetchNextIssues, updateIssue, quickAddIssue } = useIssuesActions(storeType);
   const { initGantt } = useTimeLineChart(GANTT_TIMELINE_TYPE.ISSUE);
   // store hooks
@@ -237,7 +239,8 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
                   showAllBlocks
                   enableDependency
                   isEpic={isEpic}
-                  extraRows={getMilestoneRows(milestones, setSelectedMilestone)}
+                  headerControl={!isEpic && <MilestoneKindFilter workspaceSlug={workspaceSlug.toString()} />}
+                  extraRows={getMilestoneRows(milestones?.filter(isShown), setSelectedMilestone)}
                 />
               )}
             </div>

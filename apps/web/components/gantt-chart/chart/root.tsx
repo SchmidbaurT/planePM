@@ -62,6 +62,7 @@ type ChartViewRootProps = {
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   itemCount?: number;
   dependencyOverlay?: React.ReactNode;
+  headerControl?: React.ReactNode;
   deadlineOverlay?: React.ReactNode;
 };
 
@@ -126,6 +127,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     extraRows,
     itemCount,
     dependencyOverlay,
+    headerControl,
     deadlineOverlay,
   } = props;
   // states
@@ -334,6 +336,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
           loaderTitle={loaderTitle}
           showToday={showToday}
           itemCount={itemCount}
+          headerControl={headerControl}
           dependencyControl={dependencyOverlay ? { mode: dependencyView.mode, setMode: setDependencyMode } : undefined}
         />
         <GanttChartMainContent

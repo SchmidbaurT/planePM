@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { ReactNode } from "react";
 import { observer } from "mobx-react";
 import { Button } from "@makeplane/propel/components/button";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -31,6 +32,8 @@ type Props = {
   toggleFullScreenMode: () => void;
   showToday: boolean;
   itemCount?: number;
+  /** Further settings of the page the chart is on */
+  headerControl?: ReactNode;
   dependencyControl?: { mode: TDependencyMode; setMode: (mode: TDependencyMode) => void };
 };
 
@@ -70,6 +73,7 @@ export const GanttChartHeader = observer(function GanttChartHeader(props: Props)
         </label>
       )}
       <div id="timeline-dependency-summary" />
+      {props.headerControl}
       <div className="ml-auto">
         <div className="ml-auto text-caption-sm-medium text-tertiary">
           {blockIds ? `${itemCount ?? blockIds.length} ${loaderTitle}` : t("common.loading")}

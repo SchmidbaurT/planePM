@@ -13,7 +13,9 @@ export type TProjectOverviewPreferences = {
   enabled_widgets?: TPlanningWidget[];
   widget_order?: TPlanningWidget[];
   columns?: TPlanningColumn[];
-  sort?: "name" | "-name" | "overdue" | "progress";
+  sort?: "delivery" | "name" | "-name" | "overdue" | "progress";
+  /** The kinds of milestones that timelines show, all of them if it is missing */
+  milestone_kinds?: TMilestoneKind[];
   gantt_zoom?: "week" | "month" | "quarter";
   filters?: Record<string, string>;
 };
@@ -72,14 +74,63 @@ export type TPortfolioProject = {
   pending_resources: number;
   resource_ids: string[];
   period_source: "none" | "issues" | "modules" | "mixed";
-  milestones?: {
-    id: string;
-    name: string;
-    target_date: string;
-    owner_name: string;
-    status: "open" | "overdue" | "reached";
-    is_late: boolean;
-  }[];
+  /** In order of their dates */
+  milestones: TPortfolioMilestone[];
+  /** In the order of the phases, only those with tasks */
+  phases: TPortfolioPhase[];
+  /** The first phase with something left to do */
+  current_phase_id: string | null;
+  next_delivery: TPortfolioMilestone | null;
+  health: TProjectHealth;
+};
+export type TPortfolioPhase = {
+  phase_id: string;
+  start_date: string | null;
+  end_date: string | null;
+  progress: number | null;
+};
+export type TProjectHealth = {
+  /** null while there is nothing to judge */
+  level: "red" | "yellow" | "green" | "done" | null;
+  reasons: (
+    | { kind: "milestone_overdue" | "milestone_at_risk"; name: string; reason: TMilestoneReason | null }
+    | { kind: "tasks_overdue" | "tasks_blocked"; count: number }
+  )[];
+};
+export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";
+/** At risk: open and in time, but its work items do not fit any more */
+export type TMilestoneState = "open" | "at_risk" | "overdue" | "reached";
+export type TMilestoneIssue = {
+  id: string;
+  name: string;
+  identifier: string;
+  project_id: string;
+  target_date: string | null;
+};
+export type TMilestoneReason = {
+  /** late: ends after the milestone. dependency: starts before what it waits for is done */
+  kind: "late" | "dependency";
+  issue: TMilestoneIssue;
+  days?: number;
+  waits_for?: TMilestoneIssue;
+};
+export type TPortfolioMilestone = {
+  id: string;
+  project_id: string;
+  name: string;
+  kind: TMilestoneKind;
+  target_date: string;
+  /** Last day when it takes more than one */
+  end_date: string | null;
+  original_target_date: string;
+  completed_at: string | null;
+  owner_name: string;
+  status: "open" | "overdue" | "reached";
+  is_late: boolean;
+  state: TMilestoneState;
+  /** Only the first few, reason_count is the number of all */
+  reasons: TMilestoneReason[];
+  reason_count: number;
 };
 export type TTimelineRelation = {
   id: string;
@@ -153,6 +204,7 @@ export type TPortfolioDetail = {
     parent_id?: string | null;
     sub_issues_count?: number;
     is_blocked?: boolean;
+    phase_id?: string | null;
   }[];
   next_cursor: string | null;
 };
