@@ -18,6 +18,18 @@ import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 
+type TTaskReason = Extract<TProjectHealth["reasons"][number], { issues: unknown }>;
+
+export const describeTaskReason = ({ kind, count }: TTaskReason): string => {
+  if (kind === "tasks_overdue")
+    return count === 1 ? localText("1 task is overdue") : localText("{count} tasks are overdue", { count });
+  if (kind === "tasks_conflict")
+    return count === 1
+      ? localText("1 task starts before its predecessor is done")
+      : localText("{count} tasks start before their predecessors are done", { count });
+  return count === 1 ? localText("1 task is blocked") : localText("{count} tasks are blocked", { count });
+};
+
 const describeHealth = ({ level, reasons }: TProjectHealth): string => {
   if (level === "done") return localText("Everything is done");
   if (level === "green") return localText("Everything is on schedule");
@@ -27,17 +39,7 @@ const describeHealth = ({ level, reasons }: TProjectHealth): string => {
         return item.kind === "milestone_overdue"
           ? localText("“{name}” is overdue", { name: item.name })
           : `${localText("“{name}” is at risk", { name: item.name })}: ${item.reason ? describeReason(item.reason) : ""}`;
-      if (item.kind === "tasks_overdue")
-        return item.count === 1
-          ? localText("1 task is overdue")
-          : localText("{count} tasks are overdue", { count: item.count });
-      if (item.kind === "tasks_conflict")
-        return item.count === 1
-          ? localText("1 task starts before its predecessor is done")
-          : localText("{count} tasks start before their predecessors are done", { count: item.count });
-      return item.count === 1
-        ? localText("1 task is blocked")
-        : localText("{count} tasks are blocked", { count: item.count });
+      return describeTaskReason(item);
     })
     .join("\n");
 };

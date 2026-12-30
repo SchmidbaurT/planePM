@@ -8,16 +8,33 @@ import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
 // plane imports
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { THomeWidgetKeys, THomeWidgetProps } from "@plane/types";
+import { cn } from "@plane/utils";
 // hooks
 import { useHome } from "@/hooks/store/use-home";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { StickiesWidget } from "../stickies/widget";
+import { MyPhaseWidget } from "./planning/my-phase";
+import { MyWorkWidget } from "./planning/my-work";
+import { AttentionWidget, ProjectOverviewWidget, UpcomingDatesWidget } from "./planning/projects";
 import { HomeLoader, NoProjectsEmptyState, RecentActivityWidget } from "./widgets";
 import { DashboardQuickLinks } from "./widgets/links";
 import { ManageWidgetsModal } from "./widgets/manage";
+
+/** Our own widgets have their titles in German and English only, like the rest of the planning */
+export const getWidgetTitle = (key: THomeWidgetKeys, t: (key: string, params?: Record<string, unknown>) => string) => {
+  const own: Partial<Record<THomeWidgetKeys, string>> = {
+    my_work: "My tasks",
+    attention: "Needs attention",
+    project_overview: "Projects at a glance",
+    upcoming_dates: "Next dates",
+    my_phase: "My phase",
+  };
+  const title = own[key];
+  return title ? localText(title) : t(HOME_WIDGETS_LIST[key]?.title, { count: 1 });
+};
 
 export const HOME_WIDGETS_LIST: {
   [key in THomeWidgetKeys]: {
@@ -26,6 +43,11 @@ export const HOME_WIDGETS_LIST: {
     title: string;
   };
 } = {
+  my_work: { component: MyWorkWidget, fullWidth: false, title: "" },
+  attention: { component: AttentionWidget, fullWidth: false, title: "" },
+  project_overview: { component: ProjectOverviewWidget, fullWidth: false, title: "" },
+  upcoming_dates: { component: UpcomingDatesWidget, fullWidth: false, title: "" },
+  my_phase: { component: MyPhaseWidget, fullWidth: false, title: "" },
   quick_links: {
     component: DashboardQuickLinks,
     fullWidth: false,
@@ -38,7 +60,7 @@ export const HOME_WIDGETS_LIST: {
   },
   my_stickies: {
     component: StickiesWidget,
-    fullWidth: false,
+    fullWidth: true,
     title: "stickies.title",
   },
   new_at_plane: {
@@ -79,12 +101,20 @@ export const DashboardWidgets = observer(function DashboardWidgets() {
       {!isWikiApp && <NoProjectsEmptyState />}
 
       {isAnyWidgetEnabled ? (
-        <div className="flex flex-col gap-12 pt-3 pb-4">
+        <div className="grid grid-cols-1 items-start gap-x-8 gap-y-8 pt-3 pb-4 xl:grid-cols-2">
           {orderedWidgets.map((key) => {
             const WidgetComponent = HOME_WIDGETS_LIST[key]?.component;
             const isEnabled = widgetsMap[key]?.is_enabled;
             if (!WidgetComponent || !isEnabled) return null;
-            return <WidgetComponent key={key} workspaceSlug={workspaceSlug.toString()} />;
+            return (
+              // A widget that shows nothing leaves no gap
+              <div
+                key={key}
+                className={cn("min-w-0 empty:hidden", { "xl:col-span-2": HOME_WIDGETS_LIST[key].fullWidth })}
+              >
+                <WidgetComponent workspaceSlug={workspaceSlug.toString()} />
+              </div>
+            );
           })}
         </div>
       ) : (

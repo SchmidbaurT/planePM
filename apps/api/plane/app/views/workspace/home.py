@@ -26,36 +26,22 @@ class WorkspaceHomePreferenceViewSet(BaseAPIView):
 
         get_preference = WorkspaceHomePreference.objects.filter(user=request.user, workspace_id=workspace.id)
 
-        create_preference_keys = []
-
-        keys = [
+        known = dict(get_preference.values_list("key", "sort_order"))
+        missing = [
             key
-            for key, _ in WorkspaceHomePreference.HomeWidgetKeys.choices
-            if key not in ["quick_tutorial", "new_at_plane"]
+            for key in WorkspaceHomePreference.HomeWidgetKeys.values
+            if key not in known and key not in ["quick_tutorial", "new_at_plane"]
         ]
-
-        sort_order_counter = 1
-
-        for preference in keys:
-            if preference not in get_preference.values_list("key", flat=True):
-                create_preference_keys.append(preference)
-
-                sort_order = 1000 - sort_order_counter
-
-                preference = WorkspaceHomePreference.objects.bulk_create(
-                    [
-                        WorkspaceHomePreference(
-                            key=key,
-                            user=request.user,
-                            workspace=workspace,
-                            sort_order=sort_order,
-                        )
-                        for key in create_preference_keys
-                    ],
-                    batch_size=10,
-                    ignore_conflicts=True,
-                )
-                sort_order_counter += 1
+        # What is new goes to the top, whatever someone has arranged stays as it is
+        first = max(known.values(), default=0) + len(missing)
+        WorkspaceHomePreference.objects.bulk_create(
+            [
+                WorkspaceHomePreference(key=key, user=request.user, workspace=workspace, sort_order=first - position)
+                for position, key in enumerate(missing)
+            ],
+            batch_size=10,
+            ignore_conflicts=True,
+        )
 
         preference = WorkspaceHomePreference.objects.filter(user=request.user, workspace_id=workspace.id)
 

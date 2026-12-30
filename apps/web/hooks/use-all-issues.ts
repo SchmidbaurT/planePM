@@ -8,6 +8,7 @@ import { useContext, useEffect, useRef } from "react";
 import useSWR from "swr";
 import type { TIssue } from "@plane/types";
 import { onIssueWrite } from "@/helpers/issue-writes";
+import { useWorkspaceIssueProperties } from "@/hooks/use-workspace-issue-properties";
 import { StoreContext } from "@/lib/store-context";
 import { IssueService } from "@/services/issue";
 import { WorkspaceService } from "@/services/workspace.service";
@@ -65,13 +66,25 @@ export const useAllIssues = (workspaceSlug: string, projectId: string) =>
     issueService.getIssues(workspaceSlug, projectId, { ...params, sub_issue: true, order_by: "sort_order" })
   );
 
-/** What is still to do in a phase, from every project the user is a member of. */
-export const usePhaseIssues = (workspaceSlug: string, phaseId: string) =>
-  useLoadedIssues(["project-plan", workspaceSlug, "phase", phaseId], (params) =>
+type TFilter = { phase: string } | { assignees: string };
+
+const useOpenIssues = (workspaceSlug: string, filter: TFilter) => {
+  // The labels of all projects and the like, for when one of the work items is opened
+  useWorkspaceIssueProperties(workspaceSlug);
+  return useLoadedIssues(["project-plan", workspaceSlug, ...Object.entries(filter).flat()], (params) =>
     workspaceService.getViewIssues(workspaceSlug, {
       ...params,
-      phase: phaseId,
+      ...filter,
       state_group: "backlog,unstarted,started",
       order_by: "target_date",
     })
   );
+};
+
+/** What is still to do in a phase, from every project the user is a member of. */
+export const usePhaseIssues = (workspaceSlug: string, phaseId: string) =>
+  useOpenIssues(workspaceSlug, { phase: phaseId });
+
+/** What is still to do for a person, from every project the user is a member of. */
+export const useAssignedIssues = (workspaceSlug: string, userId: string) =>
+  useOpenIssues(workspaceSlug, { assignees: userId });

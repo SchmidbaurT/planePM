@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- unchanged from Plane */
+
 import React, { useEffect, useRef, useState } from "react";
 import { combine } from "@atlaskit/pragmatic-drag-and-drop/combine";
 import type {
@@ -28,7 +30,7 @@ import { DropIndicator } from "@plane/blocks/common";
 import { cn } from "@plane/utils";
 // hooks
 import { useHome } from "@/hooks/store/use-home";
-import { HOME_WIDGETS_LIST } from "../../home-dashboard-widgets";
+import { getWidgetTitle } from "../../home-dashboard-widgets";
 import { WidgetItemDragHandle } from "./widget-item-drag-handle";
 import { getCanDrop, getInstructionFromPayload } from "./widget.helpers";
 
@@ -53,7 +55,7 @@ export const WidgetItem = observer(function WidgetItem(props: Props) {
   const { t } = useTranslation();
   // derived values
   const widget = widgetsMap[widgetId];
-  const widgetTitle = HOME_WIDGETS_LIST[widget.key]?.title;
+  const widgetTitle = getWidgetTitle(widget.key, t);
 
   // drag and drop
   useEffect(() => {
@@ -135,7 +137,7 @@ export const WidgetItem = observer(function WidgetItem(props: Props) {
       >
         <div className="flex items-center">
           <WidgetItemDragHandle sort_order={widget.sort_order} isDragging={isDragging} />
-          <div>{t(widgetTitle, { count: 1 })}</div>
+          <div>{widgetTitle}</div>
         </div>
         <Switch
           size="sm"
