@@ -93,8 +93,13 @@ export type TProjectHealth = {
   /** null while there is nothing to judge */
   level: "red" | "yellow" | "green" | "done" | null;
   reasons: (
-    | { kind: "milestone_overdue" | "milestone_at_risk"; name: string; reason: TMilestoneReason | null }
-    | { kind: "tasks_overdue" | "tasks_blocked"; count: number }
+    | { kind: "milestone_overdue" | "milestone_at_risk"; id: string; name: string; reason: TMilestoneReason | null }
+    | {
+        kind: "tasks_overdue" | "tasks_conflict" | "tasks_blocked";
+        count: number;
+        /** Only the first few */
+        issues: { id: string; name: string }[];
+      }
   )[];
 };
 export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";

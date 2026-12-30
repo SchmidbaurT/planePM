@@ -49,7 +49,7 @@ Agreed periods are part of project templates and are shifted like all other date
 Next to the name are the current phase, the first project number, and the days until the delivery. The **current phase** is the first one with an open work item, as that is what the others wait for. The traffic light always has a reason, which is its tooltip:
 
 - **Red**: a milestone is overdue, or a delivery is at risk.
-- **Yellow**: another milestone is at risk, or work items are overdue or blocked. Parents are not counted.
+- **Yellow**: another milestone is at risk, or work items are overdue, blocked, or start before the work item they wait for is done. Parents are not counted.
 - **Green**: none of this. A tick means that everything is done.
 
 Milestones are drawn in the row of their project. **Milestones** in the header of the timelines sets which kinds are shown. The choice is kept per user and also counts for the timeline and the plan of a single project, where the lines for fixed dates always stay. Settings saved before are still valid.

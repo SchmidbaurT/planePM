@@ -6,7 +6,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from plane.db.models import Issue, ProjectMember, ProjectMilestone, State
+from plane.db.models import Issue, IssueRelation, ProjectMember, ProjectMilestone, State
 from plane.schmidbaur.models import Customer, IssueExtension, MilestoneExtension, Phase, ProjectExtension
 from plane.tests.factories import ProjectFactory
 
@@ -90,7 +90,8 @@ def test_the_traffic_light_has_a_reason(get, make_project, phases):
     project = make_project("Late", "LAT", 5)
     issue = add_issue(project, phases[0], -9, -2)
     [row] = get()
-    assert row["health"] == {"level": "yellow", "reasons": [{"kind": "tasks_overdue", "count": 1}]}
+    named = {"count": 1, "issues": [{"id": str(issue.id), "name": issue.name}]}
+    assert row["health"] == {"level": "yellow", "reasons": [{"kind": "tasks_overdue", **named}]}
 
     # A delivery that cannot be met is worse
     issue.target_date = TODAY + timedelta(days=8)
@@ -107,6 +108,20 @@ def test_the_traffic_light_has_a_reason(get, make_project, phases):
     [row] = get()
     assert row["health"] == {"level": "done", "reasons": []}
     assert (row["current_phase_id"], row["next_delivery"]) == (None, None)
+
+
+def test_broken_dependencies_and_blocked_tasks_are_yellow(get, make_project, phases):
+    project = make_project("Conflict", "CNF")
+    before, after = add_issue(project, phases[0], 1, 9), add_issue(project, phases[0], 5, 12)
+    IssueRelation.objects.create(project=project, issue=before, related_issue=after, relation_type="finish_to_start")
+    before.state = State.objects.create(project=project, name="Stop", group="started", color="#888", is_blocked=True)
+    before.save()
+    [row] = get()
+    assert row["health"]["level"] == "yellow"
+    assert [(item["kind"], item["issues"][0]["id"]) for item in row["health"]["reasons"]] == [
+        ("tasks_conflict", str(after.id)),
+        ("tasks_blocked", str(before.id)),
+    ]
 
 
 def test_sort_filter_and_search(get, workspace, make_project, phases):

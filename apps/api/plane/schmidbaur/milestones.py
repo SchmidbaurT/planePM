@@ -73,7 +73,7 @@ def milestone_rows(workspace, user, project_ids=None):
     }
     belongs = {item.id: _with_children(linked[item.id] or [], issues) for item in milestones}
     is_open = {issue_id for issue_id, issue in issues.items() if issue["state__group"] not in CLOSED}
-    waits_for = _broken_dependencies(set().union(*belongs.values()) & is_open, issues, is_open)
+    waits_for = broken_dependencies(set().union(*belongs.values()) & is_open, issues, is_open)
 
     rows = []
     for milestone in milestones:
@@ -111,7 +111,7 @@ def milestone_rows(workspace, user, project_ids=None):
     return rows
 
 
-def _broken_dependencies(targets, issues, is_open):
+def broken_dependencies(targets, issues, is_open):
     """What each of the work items waits for although the dates do not allow it."""
     found = defaultdict(list)
     relations = IssueRelation.objects.filter(

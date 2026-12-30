@@ -117,7 +117,7 @@ vi.mock("@/services/planning.service", () => ({
           current_phase_id: "production",
           phases: [{ phase_id: "production", start_date: "2026-10-01", end_date: "2026-10-14", progress: 50 }],
           next_delivery: null,
-          health: { level: "yellow", reasons: [{ kind: "tasks_overdue", count: 3 }] },
+          health: { level: "yellow", reasons: [{ kind: "tasks_overdue", count: 3, issues: [] }] },
           milestones: [
             {
               id: "acceptance",

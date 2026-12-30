@@ -142,7 +142,7 @@ def portfolio_filters(params):
     }
 
 
-def _project_health(row, late_count, blocked_count):
+def _project_health(row, tasks):
     """A traffic light for a project, always with the reasons for it."""
     reasons, level = [], "green"
     for milestone in row["milestones"]:
@@ -152,14 +152,17 @@ def _project_health(row, late_count, blocked_count):
             reasons.append(
                 {
                     "kind": f"milestone_{milestone['state']}",
+                    "id": milestone["id"],
                     "name": milestone["name"],
                     "reason": milestone["reasons"][0] if milestone["state"] == "at_risk" else None,
                 }
             )
-    for kind, count in (("tasks_overdue", late_count), ("tasks_blocked", blocked_count)):
-        if count:
+    for kind, issues in tasks.items():
+        if issues:
             level = "yellow" if level == "green" else level
-            reasons.append({"kind": kind, "count": count})
+            # Three are enough to know what it is about
+            named = [{"id": issue["id"], "name": issue["name"]} for issue in issues[:3]]
+            reasons.append({"kind": kind, "count": len(issues), "issues": named})
     if row["total"] and row["total"] == row["completed"] and not reasons:
         level = "done"
     return {"level": level if row["total"] or reasons else None, "reasons": reasons[:5]}
@@ -167,7 +170,7 @@ def _project_health(row, late_count, blocked_count):
 
 def build_portfolio(workspace, user, params):
     from plane.db.models import IssueAssignee, IssueRelation, IssueResourceRequirement, Module, ProjectMember
-    from plane.schmidbaur.milestones import milestone_rows
+    from plane.schmidbaur.milestones import broken_dependencies, milestone_rows
     from plane.schmidbaur.models import Phase
 
     filters = portfolio_filters(params)
@@ -249,7 +252,9 @@ def build_portfolio(workspace, user, params):
 
     today = timezone.localdate()
     parents = {item["parent_id"] for item in issues.values() if item["state__group"] != "completed"}
-    late, blocked = defaultdict(int), defaultdict(int)
+    tasks = defaultdict(lambda: {"tasks_overdue": [], "tasks_conflict": [], "tasks_blocked": []})
+    open_issues = {item["id"] for item in issues.values() if item["state__group"] != "completed"}
+    conflicts = broken_dependencies(open_issues, issues, open_issues)
     periods = defaultdict(lambda: {"dates": [], "open": 0})
     for item in issues.values():
         row = summaries[item["project_id"]]
@@ -261,8 +266,12 @@ def build_portfolio(workspace, user, params):
         add_period(row, item, "issues")
         is_open = item["state__group"] != "completed"
         if is_open and item["id"] not in parents:
-            late[row["id"]] += item["target_date"] is not None and item["target_date"] < today
-            blocked[row["id"]] += bool(item["state__is_blocked"])
+            if item["target_date"] and item["target_date"] < today:
+                tasks[row["id"]]["tasks_overdue"].append(item)
+            if item["state__is_blocked"]:
+                tasks[row["id"]]["tasks_blocked"].append(item)
+        if item["id"] in conflicts:
+            tasks[row["id"]]["tasks_conflict"].append(item)
         if item["extension__phase_id"]:
             period = periods[(row["id"], item["extension__phase_id"])]
             period["dates"] += [day for day in (item["start_date"], item["target_date"]) if day]
@@ -390,7 +399,7 @@ def build_portfolio(workspace, user, params):
         row["next_delivery"] = next(
             (item for item in row["milestones"] if item["kind"] == "delivery" and item["state"] != "reached"), None
         )
-        row["health"] = _project_health(row, late[row["id"]], blocked[row["id"]])
+        row["health"] = _project_health(row, tasks[row["id"]])
         dates = endpoints[row["id"]]
         row.update(
             start_date=min(dates) if dates else None,

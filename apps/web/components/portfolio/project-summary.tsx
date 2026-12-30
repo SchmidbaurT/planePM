@@ -31,6 +31,10 @@ const describeHealth = ({ level, reasons }: TProjectHealth): string => {
         return item.count === 1
           ? localText("1 task is overdue")
           : localText("{count} tasks are overdue", { count: item.count });
+      if (item.kind === "tasks_conflict")
+        return item.count === 1
+          ? localText("1 task starts before its predecessor is done")
+          : localText("{count} tasks start before their predecessors are done", { count: item.count });
       return item.count === 1
         ? localText("1 task is blocked")
         : localText("{count} tasks are blocked", { count: item.count });
