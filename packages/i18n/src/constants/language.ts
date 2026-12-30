@@ -8,6 +8,9 @@ import type { TLanguage, ILanguageOption } from "../types";
 
 export const FALLBACK_LANGUAGE: TLanguage = "en";
 
+/** Shown before anyone has signed in. Afterwards the language of the profile applies. */
+export const DEFAULT_LANGUAGE: TLanguage = "de";
+
 export const SUPPORTED_LANGUAGES: ILanguageOption[] = [
   { label: "English", value: "en" },
   { label: "Français", value: "fr" },

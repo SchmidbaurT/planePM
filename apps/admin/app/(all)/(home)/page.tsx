@@ -8,12 +8,11 @@ import { observer } from "mobx-react";
 // components
 import { LogoSpinner } from "@/components/common/logo-spinner";
 import { InstanceFailureView } from "@/components/instance/failure";
-import { InstanceSetupForm } from "@/components/instance/setup-form";
+import { InstanceNameForm } from "@/components/instance/name-form";
 // hooks
 import { useInstance } from "@/hooks/store";
 // components
 import type { Route } from "./+types/page";
-import { InstanceSignInForm } from "./sign-in-form";
 
 function HomePage() {
   // store hooks
@@ -35,11 +34,11 @@ function HomePage() {
 
   // if instance is fetched and setup is not done, show setup form
   if (instance && !instance?.is_setup_done) {
-    return <InstanceSetupForm />;
+    return <InstanceNameForm isSetup />;
   }
 
   // if instance is fetched and setup is done, show sign in form
-  return <InstanceSignInForm />;
+  return <InstanceNameForm isSetup={false} />;
 }
 
 export default observer(HomePage);

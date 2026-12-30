@@ -27,6 +27,7 @@ import { useInstance } from "@/hooks/store/use-instance";
 import { TermsAndConditions } from "../terms-and-conditions";
 import { AuthHeader, AuthHeaderBase } from "./auth-header";
 import { AuthFormRoot } from "./form-root";
+import { NameLogin } from "./name-login";
 
 type TAuthRoot = {
   authMode: EAuthModes;
@@ -116,6 +117,18 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
     );
   }
 
+  // People sign in with their name. Only email invitations, and installations
+  // without passwords, still need the steps that start with the email address.
+  if (config?.is_email_password_enabled && !invitation_id) {
+    return (
+      <AuthContainer>
+        <NameLogin mode={currentAuthMode} isSMTPConfigured={config.is_smtp_configured}>
+          {isOAuthEnabled && <OAuthOptions options={oAuthOptions} showDivider />}
+        </NameLogin>
+      </AuthContainer>
+    );
+  }
+
   return (
     <AuthContainer>
       {errorInfo && errorInfo?.type === EErrorAlertType.BANNER_ALERT && (
@@ -147,10 +160,10 @@ export const AuthRoot = observer(function AuthRoot(props: TAuthRoot) {
           authStep={authStep}
           authMode={authMode}
           email={email}
-          setEmail={(email) => setEmail(email)}
-          setAuthMode={(authMode) => setAuthMode(authMode)}
-          setAuthStep={(authStep) => setAuthStep(authStep)}
-          setErrorInfo={(errorInfo) => setErrorInfo(errorInfo)}
+          setEmail={setEmail}
+          setAuthMode={setAuthMode}
+          setAuthStep={setAuthStep}
+          setErrorInfo={setErrorInfo}
           currentAuthMode={currentAuthMode}
         />
       )}

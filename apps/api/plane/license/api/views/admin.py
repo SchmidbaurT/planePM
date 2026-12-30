@@ -5,7 +5,6 @@
 # Python imports
 from urllib.parse import urlencode, urljoin
 import uuid
-from zxcvbn import zxcvbn
 
 # Django imports
 from django.http import HttpResponseRedirect
@@ -33,7 +32,10 @@ from plane.license.models import Instance, InstanceAdmin
 from plane.db.models import User, Profile
 from plane.utils.cache import cache_response, invalidate_cache
 from plane.authentication.utils.login import user_login
+from plane.authentication.rate_limit import authentication_throttle_allows
 from plane.authentication.utils.host import base_host, user_ip
+from plane.authentication.utils.name_login import clean_name, find_users, placeholder_email, set_up_person
+from plane.authentication.utils.password import is_password_acceptable
 from plane.authentication.adapter.error import (
     AUTHENTICATION_ERROR_CODES,
     AuthenticationException,
@@ -125,8 +127,16 @@ class InstanceAdminSignUpEndpoint(View):
         password = request.POST.get("password", False)
         first_name = request.POST.get("first_name", False)
         last_name = request.POST.get("last_name", "")
-        company_name = request.POST.get("company_name", "")
-        is_telemetry_enabled = request.POST.get("is_telemetry_enabled", True)
+        company_name = request.POST.get("company_name", "") or "Schmidbaur"
+        # SchmidbaurPM never reports usage, whatever a request asks for.
+        is_telemetry_enabled = False
+
+        # The setup form asks for first name, last name and password only.
+        by_name = not email
+        if by_name:
+            first_name, last_name = clean_name(first_name), clean_name(last_name)
+            if first_name and last_name:
+                email = placeholder_email(first_name, last_name)
 
         # return error if the email and password is not present
         if not email or not password or not first_name:
@@ -192,8 +202,7 @@ class InstanceAdminSignUpEndpoint(View):
             )
             return HttpResponseRedirect(url)
         else:
-            results = zxcvbn(password)
-            if results["score"] < 3:
+            if not is_password_acceptable(password):
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_TOO_WEAK"],
                     error_message="PASSWORD_TOO_WEAK",
@@ -259,6 +268,9 @@ class InstanceAdminSignUpEndpoint(View):
                 instance.is_telemetry_enabled = is_telemetry_enabled
                 instance.save()
 
+                if by_name:
+                    set_up_person(user, first_name, last_name, join_workspace=False)
+
             # get tokens for user (outside the transaction — session writes must
             # not be held under the DB lock)
             user_login(request=request, user=user, is_admin=True)
@@ -271,6 +283,16 @@ class InstanceAdminSignInEndpoint(View):
 
     @invalidate_cache(path="/api/instances/", user=False)
     def post(self, request):
+        # Same limit as every other sign-in form. Matters more now that short
+        # passwords are allowed.
+        if not authentication_throttle_allows(request):
+            exc = AuthenticationException(
+                error_code=AUTHENTICATION_ERROR_CODES["RATE_LIMIT_EXCEEDED"],
+                error_message="RATE_LIMIT_EXCEEDED",
+            )
+            url = urljoin(base_host(request=request, is_admin=True), "?" + urlencode(exc.get_error_dict()))
+            return HttpResponseRedirect(url)
+
         # Check instance first
         instance = Instance.objects.first()
         if instance is None:
@@ -288,12 +310,32 @@ class InstanceAdminSignInEndpoint(View):
         email = request.POST.get("email", False)
         password = request.POST.get("password", False)
 
+        # The form sends a name. Unknown or ambiguous names and wrong passwords
+        # get the same answer, without the email address of the account.
+        first_name, last_name = request.POST.get("first_name", ""), request.POST.get("last_name", "")
+        name = request.POST.get("name", "").strip()
+        typed = {"name": name[:255]} if name else {"first_name": first_name[:80], "last_name": last_name[:80]}
+        name = name or f"{first_name} {last_name}".strip()
+        if name and not email:
+            people = find_users(name)
+            if len(people) != 1 or not password or not people[0].check_password(password):
+                exc = AuthenticationException(
+                    error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
+                    error_message="ADMIN_AUTHENTICATION_FAILED",
+                    payload=typed,
+                )
+                url = urljoin(base_host(request=request, is_admin=True), "?" + urlencode(exc.get_error_dict()))
+                return HttpResponseRedirect(url)
+            email = people[0].email
+        elif email:
+            typed = {"email": email}
+
         # return error if the email and password is not present
         if not email or not password:
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["REQUIRED_ADMIN_EMAIL_PASSWORD"],
                 error_message="REQUIRED_ADMIN_EMAIL_PASSWORD",
-                payload={"email": email},
+                payload=typed,
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -309,7 +351,7 @@ class InstanceAdminSignInEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["INVALID_ADMIN_EMAIL"],
                 error_message="INVALID_ADMIN_EMAIL",
-                payload={"email": email},
+                payload=typed,
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -325,7 +367,7 @@ class InstanceAdminSignInEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_USER_DOES_NOT_EXIST"],
                 error_message="ADMIN_USER_DOES_NOT_EXIST",
-                payload={"email": email},
+                payload=typed,
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -344,7 +386,7 @@ class InstanceAdminSignInEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
-                payload={"email": email},
+                payload=typed,
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -369,7 +411,7 @@ class InstanceAdminSignInEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
-                payload={"email": email},
+                payload=typed,
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
@@ -382,7 +424,7 @@ class InstanceAdminSignInEndpoint(View):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                 error_message="ADMIN_AUTHENTICATION_FAILED",
-                payload={"email": email},
+                payload=typed,
             )
             url = urljoin(
                 base_host(request=request, is_admin=True),
