@@ -21,6 +21,7 @@ import type {
   TIssueSubIssues,
 } from "@plane/types";
 // services
+import { trackIssueWrite } from "@/helpers/issue-writes";
 import { APIService } from "@/services/api.service";
 
 export class IssueService extends APIService {
@@ -54,21 +55,27 @@ export class IssueService extends APIService {
   }
 
   override async post(url: string, data = {}, config: AxiosRequestConfig = {}) {
-    const response = await super.post(url, data, config);
-    this.refreshPlanning(url);
-    return response;
+    return trackIssueWrite(async () => {
+      const response = await super.post(url, data, config);
+      this.refreshPlanning(url);
+      return response;
+    });
   }
 
   override async patch(url: string, data = {}, config: AxiosRequestConfig = {}) {
-    const response = await super.patch(url, data, config);
-    this.refreshPlanning(url);
-    return response;
+    return trackIssueWrite(async () => {
+      const response = await super.patch(url, data, config);
+      this.refreshPlanning(url);
+      return response;
+    });
   }
 
   override async delete(url: string, data?: object, config: AxiosRequestConfig = {}) {
-    const response = await super.delete(url, data, config);
-    this.refreshPlanning(url);
-    return response;
+    return trackIssueWrite(async () => {
+      const response = await super.delete(url, data, config);
+      this.refreshPlanning(url);
+      return response;
+    });
   }
 
   async createIssue(workspaceSlug: string, projectId: string, data: Partial<TIssue>): Promise<TIssue> {

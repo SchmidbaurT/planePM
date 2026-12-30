@@ -65,6 +65,8 @@ export interface IBaseIssuesStore {
   //actions
   removeIssue: (workspaceSlug: string, projectId: string, issueId: string) => Promise<void>;
   clear(shouldClearPaginationOptions?: boolean): void;
+  refreshIssues: (fetch: (options: IssuePaginationOptions) => Promise<unknown>) => Promise<boolean>;
+  cancelRefresh: () => void;
   // helper methods
   getIssueIds: (groupId?: string, subGroupId?: string) => string[] | undefined;
   issuesSortWithOrderBy(issueIds: string[], key: Partial<TIssueOrderByOptions>): string[];
@@ -195,6 +197,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   issueFilterStore;
   // API Abort controller
   controller: AbortController;
+  // background refresh: the list stays on the screen until the new data is there
+  private isRefreshing = false;
+  private isKeepingList = false;
 
   constructor(
     _rootStore: IIssueRootStore,
@@ -396,6 +401,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * @param subGroupId
    */
   setLoader(loaderValue: TLoader, groupId?: string, subGroupId?: string) {
+    if (this.isKeepingList) return;
     runInAction(() => {
       set(this.loader, getGroupKey(groupId, subGroupId), loaderValue);
     });
@@ -1173,6 +1179,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * Method called to clear out the current store
    */
   clear(shouldClearPaginationOptions = true) {
+    if (this.isKeepingList) {
+      this.renewController();
+      return;
+    }
     runInAction(() => {
       this.groupedIssueIds = undefined;
       this.issuePaginationData = {};
@@ -1181,9 +1191,59 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.paginationOptions = undefined;
       }
     });
+    this.renewController();
+  }
+
+  private renewController() {
     this.controller.abort();
     this.controller = new AbortController();
   }
+
+  /**
+   * Loads everything the list currently shows again, without emptying it first.
+   * Scroll position, open rows and further pages stay as they are.
+   * @param fetch the fetchIssues call of the list, with the pagination options to use
+   * @returns false if there is no loaded list or another request is running
+   */
+  refreshIssues = async (fetch: (options: IssuePaginationOptions) => Promise<unknown>): Promise<boolean> => {
+    const options = this.paginationOptions;
+    if (!options || !this.groupedIssueIds || this.isRefreshing || Object.values(this.loader).some(Boolean))
+      return false;
+
+    const { perPageCount } = options;
+    const loadedCount = Math.max(
+      0,
+      ...Object.values(this.groupedIssueIds)
+        .flatMap((group): string[][] => (Array.isArray(group) ? [group] : Object.values(group)))
+        .map((ids) => ids.length)
+    );
+    // Whole pages only, the next page is counted from here. The API returns at most 1000 per request.
+    const pages = Math.min(Math.ceil(loadedCount / perPageCount), Math.floor(1000 / perPageCount));
+
+    this.isRefreshing = true;
+    try {
+      // fetchIssues calls setLoader and clear before its first await
+      this.isKeepingList = true;
+      let request: Promise<unknown>;
+      try {
+        request = fetch({ ...options, perPageCount: perPageCount * Math.max(1, pages) });
+      } finally {
+        this.isKeepingList = false;
+      }
+      await request;
+      runInAction(() => {
+        this.paginationOptions = options;
+      });
+      return true;
+    } finally {
+      this.isRefreshing = false;
+    }
+  };
+
+  /** Stops a running background refresh. The list keeps what it has. */
+  cancelRefresh = () => {
+    if (this.isRefreshing) this.renewController();
+  };
 
   /**
    * Method called to add issue id to list.

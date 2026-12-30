@@ -8,11 +8,18 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
-  resolve: { alias: { "@": fileURLToPath(new URL("./", import.meta.url)) } },
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./", import.meta.url)),
+      "next/navigation": fileURLToPath(new URL("./app/compat/next/navigation.ts", import.meta.url)),
+    },
+  },
   test: {
     include: [
       "helpers/planning.test.ts",
       "helpers/timeline-dependencies.test.ts",
+      "helpers/timeline-position.test.ts",
+      "components/issues/issue-layouts/issue-layout-HOC.test.tsx",
       "components/resources/**/*.test.tsx",
       "components/portfolio/**/*.test.tsx",
       "components/gantt-chart/**/*.test.tsx",

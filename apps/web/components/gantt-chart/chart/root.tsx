@@ -4,8 +4,9 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react";
+import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
 // plane imports
 // components
@@ -13,6 +14,14 @@ import type { ChartDataType, IBlockUpdateData, IBlockUpdateDependencyData, TGant
 import { cn } from "@plane/utils";
 import { GanttChartHeader, GanttChartMainContent } from "@/components/gantt-chart";
 // helpers
+import type { TTimelinePosition } from "@/helpers/timeline-position";
+import {
+  getCenter,
+  getScrollLeft,
+  loadTimelinePosition,
+  saveTimelinePosition,
+  toLocalDate,
+} from "@/helpers/timeline-position";
 // hooks
 import { useUserProfile } from "@/hooks/store/user";
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
@@ -58,6 +67,21 @@ const timelineViewHelpers = {
   quarter: quarterView,
 };
 
+const getSidebarWidth = () => document.getElementById("gantt-sidebar")?.getBoundingClientRect().width ?? SIDEBAR_WIDTH;
+
+const handleScrollToPosition = (currentState: ChartDataType, position: Omit<TTimelinePosition, "view">) => {
+  const scrollContainer = document.querySelector("#gantt-container");
+  if (!scrollContainer) return;
+  const { startDate, dayWidth } = currentState.data;
+  const { clientWidth } = scrollContainer;
+  scrollContainer.scrollLeft = getScrollLeft(startDate, position, {
+    clientWidth,
+    sidebarWidth: getSidebarWidth(),
+    dayWidth,
+  });
+  scrollContainer.scrollTop = position.scrollTop;
+};
+
 export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRootProps) {
   const {
     border,
@@ -96,6 +120,9 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
   const dependencyView = useMemo(() => ({ mode: dependencyMode, focusId, setFocusId }), [dependencyMode, focusId]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const scrollLeftBeforeFullScreenToggle = useRef<number | null>(null);
+  // the page address identifies the timeline, each project keeps its own position
+  const positionKey = usePathname();
+  const isPositioned = useRef(false);
   // hooks
   const {
     currentView,
@@ -110,14 +137,29 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
   const { data } = useUserProfile();
   const startOfWeek = data?.start_of_the_week;
 
-  const updateCurrentViewRenderPayload = (side: null | "left" | "right", view: TGanttViews, targetDate?: Date) => {
+  const updateCurrentViewRenderPayload = (
+    side: null | "left" | "right",
+    view: TGanttViews,
+    targetDate?: Date,
+    position?: Omit<TTimelinePosition, "view">
+  ) => {
     const selectedCurrentView: TGanttViews = view;
-    const selectedCurrentViewData: ChartDataType | undefined =
+    let selectedCurrentViewData: ChartDataType | undefined =
       selectedCurrentView && selectedCurrentView === currentViewData?.key
         ? currentViewData
         : currentViewDataWithView(view);
 
     if (selectedCurrentViewData === undefined) return;
+
+    // a new chart is built around the wanted day, otherwise around today
+    if (side === null)
+      selectedCurrentViewData = {
+        ...selectedCurrentViewData,
+        data: {
+          ...selectedCurrentViewData.data,
+          currentDate: position ? toLocalDate(position.date) : new Date(),
+        },
+      };
 
     const currentViewHelpers = timelineViewHelpers[selectedCurrentView];
     const currentRender = currentViewHelpers.generateChart(selectedCurrentViewData, side, targetDate, startOfWeek);
@@ -146,8 +188,11 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
         updateRenderView(currentRender.payload);
         setItemsContainerWidth(currentRender.scrollWidth);
         if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
+        isPositioned.current = false;
         scrollTimer.current = setTimeout(() => {
-          handleScrollToCurrentSelectedDate(currentRender.state, currentRender.state.data.currentDate);
+          if (position) handleScrollToPosition(currentRender.state, position);
+          else handleScrollToCurrentSelectedDate(currentRender.state, currentRender.state.data.currentDate);
+          isPositioned.current = true;
           scrollTimer.current = null;
         }, 50);
       }
@@ -158,6 +203,22 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
 
   const handleToday = () => updateCurrentViewRenderPayload(null, currentView);
 
+  const getPosition = () => {
+    const scrollContainer = document.querySelector("#gantt-container");
+    if (!scrollContainer || !currentViewData || !isPositioned.current) return undefined;
+    const { scrollLeft, scrollTop, clientWidth } = scrollContainer;
+    const { startDate, dayWidth } = currentViewData.data;
+    return {
+      ...getCenter(startDate, { scrollLeft, clientWidth, sidebarWidth: getSidebarWidth(), dayWidth }),
+      scrollTop,
+    };
+  };
+
+  // the day in the middle stays where it is, only the scale changes
+  const handleChartView = (view: TGanttViews) => {
+    updateCurrentViewRenderPayload(null, view, undefined, getPosition());
+  };
+
   const toggleFullScreenMode = () => {
     const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement | null;
     scrollLeftBeforeFullScreenToggle.current = scrollContainer?.scrollLeft ?? null;
@@ -167,12 +228,33 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
 
   // handling the scroll positioning from left and right
   useEffect(() => {
-    updateCurrentViewRenderPayload(null, initialView ?? currentView);
+    const position = loadTimelinePosition(positionKey);
+    updateCurrentViewRenderPayload(null, initialView ?? position?.view ?? currentView, undefined, position);
     return () => {
       if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialView]);
+  }, [initialView, positionKey]);
+
+  const rememberPosition = useEffectEvent(() => {
+    const position = getPosition();
+    if (position) saveTimelinePosition(positionKey, { ...position, view: currentView });
+  });
+
+  useEffect(() => {
+    const scrollContainer = document.querySelector("#gantt-container");
+    if (!scrollContainer) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const handleScroll = () => {
+      clearTimeout(timer);
+      timer = setTimeout(rememberPosition, 150);
+    };
+    scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      clearTimeout(timer);
+      scrollContainer.removeEventListener("scroll", handleScroll);
+    };
+  }, [fullScreenMode]);
 
   useLayoutEffect(() => {
     const scrollLeft = scrollLeftBeforeFullScreenToggle.current;
@@ -204,7 +286,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     if (!scrollContainer) return;
 
     const clientVisibleWidth: number = scrollContainer?.clientWidth;
-    const sidebarWidth = document.getElementById("gantt-sidebar")?.getBoundingClientRect().width ?? SIDEBAR_WIDTH;
+    const sidebarWidth = getSidebarWidth();
     let scrollWidth: number = 0;
     let daysDifference: number = 0;
     daysDifference = getNumberOfDaysBetweenTwoDates(currentState.data.startDate, date);
@@ -231,7 +313,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
           blockIds={blockIds}
           fullScreenMode={fullScreenMode}
           toggleFullScreenMode={toggleFullScreenMode}
-          handleChartView={(key) => updateCurrentViewRenderPayload(null, key)}
+          handleChartView={handleChartView}
           handleToday={handleToday}
           loaderTitle={loaderTitle}
           showToday={showToday}

@@ -6,7 +6,7 @@
 
 import React, { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
 import { observer } from "mobx-react";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
 // plane imports
 import { ALL_ISSUES, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
@@ -47,6 +47,8 @@ export type GanttStoreType =
   | EIssuesStoreType.PROJECT_VIEW
   | EIssuesStoreType.EPIC;
 
+const expandedRows = new Map<string, Set<string>>();
+
 export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRoot) {
   const { viewId, isCompletedCycle = false, isEpic = false } = props;
   const { t } = useTranslation();
@@ -59,7 +61,14 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
     issue: { getIssueById },
     subIssues,
   } = useIssueDetail();
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  // open rows are still open when coming back from a work item
+  const pathname = usePathname();
+  const [expanded, setExpanded] = useState<Set<string>>(
+    () => new Set([...(expandedRows.get(pathname) ?? [])].filter((id) => subIssues.subIssuesByIssueId(id)))
+  );
+  useEffect(() => {
+    expandedRows.set(pathname, expanded);
+  }, [pathname, expanded]);
   const [selectedMilestone, setSelectedMilestone] = useState<string>();
   const { data: milestones } = useMilestones(workspaceSlug.toString(), isEpic ? undefined : projectId?.toString());
   const { fetchIssues, fetchNextIssues, updateIssue, quickAddIssue } = useIssuesActions(storeType);
