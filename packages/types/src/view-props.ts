@@ -54,7 +54,9 @@ export type TIssueOrderByOptions =
   | "attachment_count"
   | "-attachment_count"
   | "sub_issues_count"
-  | "-sub_issues_count";
+  | "-sub_issues_count"
+  | "progress"
+  | "-progress";
 
 export type TIssueGroupingFilters = "active" | "backlog";
 
@@ -95,6 +97,7 @@ export type TCalendarLayouts = "month" | "week";
  */
 export const WORK_ITEM_FILTER_PROPERTY_KEYS = [
   "state_group",
+  "progress_group",
   "priority",
   "start_date",
   "target_date",
@@ -167,6 +170,7 @@ export interface IIssueDisplayProperties {
   priority?: boolean;
   state?: boolean;
   sub_issue_count?: boolean;
+  progress?: boolean;
   link?: boolean;
   attachment_count?: boolean;
   estimate?: boolean;

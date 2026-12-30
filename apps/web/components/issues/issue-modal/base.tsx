@@ -6,7 +6,7 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { isEqual, xor } from "lodash-es";
+import { isEqual, omit, xor } from "lodash-es";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // Plane imports
@@ -369,7 +369,9 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
 
     try {
       if (beforeFormSubmit) await beforeFormSubmit();
-      if (!data?.id) response = await handleCreateIssue(payload, is_draft_issue);
+      // A copy starts at 0 %, the progress belongs to the original
+      if (!data?.id)
+        response = await handleCreateIssue(omit(payload, ["progress", "is_progress_calculated"]), is_draft_issue);
       else response = await handleUpdateIssue(payload);
     } finally {
       if (response != undefined && onSubmit) await onSubmit(response);

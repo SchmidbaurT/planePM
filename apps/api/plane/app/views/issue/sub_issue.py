@@ -37,6 +37,7 @@ from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
 from plane.utils.order_queryset import order_issue_queryset
+from plane.utils.progress import with_progress
 
 
 class SubIssuesEndpoint(BaseAPIView):
@@ -151,6 +152,7 @@ class SubIssuesEndpoint(BaseAPIView):
             )
             .annotate(state_group=F("state__group"))
         )
+        sub_issues = with_progress(sub_issues)
 
         # Restrict guests without full feature access to sub-issues they created,
         # mirroring IssueViewSet.list.
@@ -190,6 +192,8 @@ class SubIssuesEndpoint(BaseAPIView):
                 "label_ids",
                 "assignee_ids",
                 "sub_issues_count",
+                "progress",
+                "is_progress_calculated",
                 "created_at",
                 "updated_at",
                 "created_by",
@@ -274,6 +278,7 @@ class SubIssuesEndpoint(BaseAPIView):
         updated_sub_issues = Issue.issue_objects.filter(
             id__in=scoped_sub_issue_ids, workspace__slug=slug, project_id=project_id
         ).annotate(state_group=F("state__group"))
+        updated_sub_issues = with_progress(updated_sub_issues)
 
         # Track the issue
         _ = [

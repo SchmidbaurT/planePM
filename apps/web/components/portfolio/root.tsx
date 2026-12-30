@@ -40,6 +40,7 @@ import {
   planningInputClass,
   planningWidgets,
 } from "@/components/project/view-controls";
+import { formatProgressOrDash } from "@/helpers/issue-progress";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useProjectOverviewPreferences } from "@/hooks/use-project-overview-preferences";
@@ -66,7 +67,7 @@ const ProjectTimeline = observer(function ProjectTimeline({
   zoom: "week" | "month" | "quarter";
   workspace: string;
 }) {
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [details, setDetails] = useState<Record<string, TPortfolioDetail>>({});
   const [loading, setLoading] = useState<Set<string>>(new Set());
@@ -220,7 +221,7 @@ const ProjectTimeline = observer(function ProjectTimeline({
                   </button>
                 )}
                 <span className="shrink-0 text-11 text-tertiary">
-                  {row.kind === "project" ? (row.progress === null ? "-" : `${row.progress}%`) : ""}
+                  {row.kind === "project" ? formatProgressOrDash(row.progress, currentLocale) : ""}
                 </span>
               </div>
             ))}
@@ -391,7 +392,7 @@ function ProjectDetail({
 
 export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false }: { timeline?: boolean }) {
   const { workspaceSlug = "" } = useParams();
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   const [search, setSearch] = useSearchParams();
   const { data: user } = useUser();
   const { allowPermissions } = useUserPermissions();
@@ -455,12 +456,7 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
       <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-b border-subtle pb-5 md:grid-cols-4">
         {[
           [t("sidebar.projects"), overview.metrics.projects],
-          [
-            t("planning.progress"),
-            overview.metrics.total
-              ? `${Math.round((100 * overview.metrics.completed) / overview.metrics.total)}%`
-              : "-",
-          ],
+          [t("planning.progress"), formatProgressOrDash(overview.metrics.progress, currentLocale)],
           [t("planning.overdue"), overview.metrics.overdue_projects],
           [t("planning.pending_demand"), overview.metrics.pending_resources],
         ].map(([label, value]) => (
@@ -470,8 +466,8 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
             {label === t("planning.progress") && (
               <div className="mt-2 flex items-center gap-2">
                 <progress
-                  max={Math.max(1, overview.metrics.total)}
-                  value={overview.metrics.completed}
+                  max={100}
+                  value={overview.metrics.progress ?? 0}
                   aria-label={t("planning.progress")}
                   className="accent-accent-primary h-2 min-w-0 flex-1"
                 />
@@ -554,7 +550,7 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
                             value={project.progress ?? 0}
                             max={100}
                           />
-                          <span>{project.progress === null ? "-" : `${project.progress}%`}</span>
+                          <span>{formatProgressOrDash(project.progress, currentLocale)}</span>
                         </div>
                       ) : column === "overdue" ? (
                         <span className={project.overdue ? "text-danger-primary" : "text-tertiary"}>

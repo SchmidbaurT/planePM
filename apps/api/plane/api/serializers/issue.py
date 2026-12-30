@@ -32,6 +32,8 @@ from plane.utils.content_validator import (
     validate_binary_data,
 )
 
+from plane.utils.progress import ProgressField
+
 from .base import BaseSerializer
 from .cycle import CycleLiteSerializer, CycleSerializer
 from .module import ModuleLiteSerializer, ModuleSerializer
@@ -58,6 +60,7 @@ class IssueSerializer(ResourceIssueSerializerMixin, BaseSerializer):
         child=serializers.UUIDField(), required=False, write_only=True, max_length=1000
     )
     resource_requirements = ResourceRequirementsField(required=False)
+    progress = ProgressField(help_text="Progress in percent, in steps of 5. Calculated for parents, 100 when done.")
     assignees = serializers.ListField(
         child=serializers.PrimaryKeyRelatedField(queryset=User.objects.values_list("id", flat=True)),
         write_only=True,
@@ -865,6 +868,7 @@ class IssueExpandSerializer(BaseSerializer):
     assignees = serializers.SerializerMethodField()
     state = StateLiteSerializer(read_only=True)
     description = serializers.JSONField(source="description_json", read_only=True)
+    progress = ProgressField(read_only=True)
 
     def get_labels(self, obj):
         expand = self.context.get("expand", [])

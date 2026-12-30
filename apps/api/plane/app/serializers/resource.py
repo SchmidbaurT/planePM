@@ -13,6 +13,7 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceResource,
 )
+from plane.utils.progress import read_progress, save_progress
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
 
 
@@ -101,6 +102,7 @@ class ResourceIssueSerializerMixin:
         requirements = self.validated_data.pop("resource_requirements", None)
         blockers = self.validated_data.pop("blocker_issue_ids", None)
         expected = self.validated_data.pop("expected_updated_at", None)
+        progress = self.validated_data.pop("progress", None)
         workspace_id = self.context.get("workspace_id") or getattr(self.instance, "workspace_id", None)
         with transaction.atomic():
             if workspace_id:
@@ -146,7 +148,10 @@ class ResourceIssueSerializerMixin:
             elif blockers is not None:
                 project = Project.objects.get(pk=self.context["project_id"])
                 self.validated_data["state"] = blocking_states(project)[1]
+            shown_before = read_progress(self.instance) if progress is not None and self.instance else 0
             instance = super().save(**kwargs)
+            if progress is not None:
+                self.started_state = save_progress(instance, progress, shown_before)
             if (
                 blockers is not None
                 and self.instance is instance

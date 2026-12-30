@@ -17,13 +17,14 @@ import {
   ProjectsOutline,
   StartDateOutline,
   StateOutline,
+  TrendUpOutline,
   UserOutline,
 } from "@makeplane/propel/icons";
 // plane imports
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { CycleGroupIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type {
   ICycle,
   IState,
@@ -45,6 +46,7 @@ import {
   getMentionFilterConfig,
   getModuleFilterConfig,
   getPriorityFilterConfig,
+  getProgressFilterConfig,
   getProjectFilterConfig,
   getStartDateFilterConfig,
   getStateFilterConfig,
@@ -144,6 +146,8 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   const filterLabels = {
     state_group: t("common.state_group"),
     state_id: t("common.state"),
+    progress_group: t("planning.progress"),
+    progress_between: localText("1 to 99 %"),
     label_id: t("common.label"),
     cycle_id: t("common.cycle"),
     module_id: t("common.module"),
@@ -192,6 +196,23 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ...operatorConfigs,
       }),
     [isFilterEnabled, workItemStates, operatorConfigs, filterLabels.state_id]
+  );
+
+  // progress filter config
+  const progressFilterConfig = useMemo(
+    () =>
+      getProgressFilterConfig<TWorkItemFilterProperty>("progress_group")({
+        label: filterLabels.progress_group,
+        isEnabled: isFilterEnabled("progress_group"),
+        filterIcon: TrendUpOutline,
+        groups: [
+          { key: "not_started", label: "0 %" },
+          { key: "in_progress", label: filterLabels.progress_between },
+          { key: "completed", label: "100 %" },
+        ],
+        ...operatorConfigs,
+      }),
+    [isFilterEnabled, operatorConfigs, filterLabels.progress_group, filterLabels.progress_between]
   );
 
   // label filter config
@@ -402,6 +423,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     configs: [
       stateFilterConfig,
       stateGroupFilterConfig,
+      progressFilterConfig,
       assigneeFilterConfig,
       priorityFilterConfig,
       projectFilterConfig,
@@ -420,6 +442,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       project_id: projectFilterConfig,
       state_group: stateGroupFilterConfig,
       state_id: stateFilterConfig,
+      progress_group: progressFilterConfig,
       label_id: labelFilterConfig,
       cycle_id: cycleFilterConfig,
       module_id: moduleFilterConfig,

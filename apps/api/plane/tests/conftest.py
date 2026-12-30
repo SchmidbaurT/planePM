@@ -14,9 +14,14 @@ from plane.db.models.api import APIToken
 
 
 @pytest.fixture(scope="session")
-def django_db_setup(django_db_setup):  # noqa: F811
+def django_db_setup(django_db_setup, django_db_blocker):  # noqa: F811
     """Set up the Django database for the test session"""
-    pass
+    from importlib import import_module
+    from django.db import connection
+
+    # Tests run without migrations, so the functions behind the progress of work items are created here
+    with django_db_blocker.unblock(), connection.cursor() as cursor:
+        cursor.execute(import_module("plane.schmidbaur.migrations.0001_issue_progress").SQL)
 
 
 @pytest.fixture(scope="session")

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
+/* oxlint-disable typescript-eslint/no-duplicate-enum-values -- unchanged from Plane */
 
 import type {
   TIssueGroupByOptions,
@@ -137,6 +138,7 @@ export const ISSUE_ORDER_BY_OPTIONS: {
   { key: "start_date", titleTranslationKey: "common.order_by.start_date" },
   { key: "target_date", titleTranslationKey: "common.order_by.due_date" },
   { key: "-priority", titleTranslationKey: "common.priority" },
+  { key: "progress", titleTranslationKey: "planning.progress" },
 ];
 
 export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
@@ -147,6 +149,7 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
   "key",
   "priority",
   "state",
+  "progress",
   "sub_issue_count",
   "link",
   "attachment_count",
@@ -165,6 +168,7 @@ export const SUB_ISSUES_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)
   "due_date",
   "priority",
   "state",
+  "progress",
 ];
 
 export const ISSUE_DISPLAY_PROPERTIES: {
@@ -193,6 +197,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
     titleTranslationKey: "common.priority",
   },
   { key: "state", titleTranslationKey: "common.state" },
+  { key: "progress", titleTranslationKey: "planning.progress" },
   {
     key: "sub_issue_count",
     titleTranslationKey: "issue.display.properties.sub_issue_count",
@@ -212,6 +217,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
 
 export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
   "state",
+  "progress",
   "priority",
   "assignee",
   "labels",
@@ -316,6 +322,14 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
     descendingOrderKey: "-state__name",
     descendingOrderTitle: "Z",
     icon: "StatePropertyIcon",
+  },
+  progress: {
+    i18n_title: "planning.progress",
+    ascendingOrderKey: "progress",
+    ascendingOrderTitle: "0 %",
+    descendingOrderKey: "-progress",
+    descendingOrderTitle: "100 %",
+    icon: "ProgressIcon",
   },
   updated_on: {
     i18n_title: "common.sort.updated_on",

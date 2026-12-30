@@ -29,6 +29,7 @@ import type {
 import { EIssueServiceType, EIssueLayoutTypes } from "@plane/types";
 // helpers
 import { convertToISODateString } from "@plane/utils";
+import { isProgressAffected } from "@/helpers/issue-progress";
 import { getHierarchyRootIds } from "@/helpers/planning";
 // plane web imports
 // services
@@ -175,6 +176,8 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-attachment_count": "attachment_count",
   sub_issues_count: "sub_issues_count",
   "-sub_issues_count": "sub_issues_count",
+  progress: "progress",
+  "-progress": "progress",
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
@@ -565,6 +568,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
 
     // add Issue to Store
     this.addIssue(response, shouldUpdateList);
+    this.rootIssueStore.issues.refreshProgress(workspaceSlug, projectId, [response.parent_id]);
 
     // If shouldUpdateList is true, call fetchParentStats
     // oxlint-disable-next-line no-unused-expressions
@@ -613,6 +617,9 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.updateIssueList(refreshed, { ...issueBeforeUpdate, ...data } as TIssue);
       }
 
+      if (isProgressAffected(data))
+        this.rootIssueStore.issues.refreshProgress(workspaceSlug, projectId, [issueId, issueBeforeUpdate?.parent_id]);
+
       // call fetch Parent Stats
       this.fetchParentStats(workspaceSlug, projectId);
     } catch (error) {
@@ -641,6 +648,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     runInAction(() => {
       this.removeIssueFromList(issueId);
     });
+    this.rootIssueStore.issues.refreshProgress(workspaceSlug, projectId, [issueBeforeRemoval?.parent_id]);
     // call fetch Parent stats
     this.fetchParentStats(workspaceSlug, projectId);
     // Remove issue from main issue Map store
@@ -819,6 +827,12 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       });
 
       await this.issueService.updateIssueDates(workspaceSlug, projectId, updates);
+      const { getIssueById: getIssue, refreshProgress } = this.rootIssueStore.issues;
+      refreshProgress(
+        workspaceSlug,
+        projectId,
+        updates.map(({ id }) => getIssue(id)?.parent_id)
+      );
     } catch (e) {
       runInAction(() => {
         // oxlint-disable-next-line no-shadow
@@ -1950,6 +1964,11 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         return getIssueIds(orderBy(array, "sub_issues_count"));
       case "-sub_issues_count":
         return getIssueIds(orderBy(array, "sub_issues_count", ["desc"]));
+
+      case "progress":
+        return getIssueIds(orderBy(array, "progress"));
+      case "-progress":
+        return getIssueIds(orderBy(array, "progress", ["desc"]));
 
       // Array
       case "labels__name":

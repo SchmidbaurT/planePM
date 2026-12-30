@@ -59,6 +59,9 @@ export type TBaseIssue = {
   estimate_point: string | null;
 
   sub_issues_count: number;
+  /** In percent. Calculated for work items with sub-work items, always 100 when done. */
+  progress?: number;
+  is_progress_calculated?: boolean;
   attachment_count: number;
   link_count: number;
 

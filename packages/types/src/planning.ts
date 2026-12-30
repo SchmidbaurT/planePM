@@ -116,6 +116,7 @@ export type TPortfolioResponse = {
     projects: number;
     total: number;
     completed: number;
+    progress: number | null;
     overdue_projects: number;
     dependencies: number;
     pending_resources: number;

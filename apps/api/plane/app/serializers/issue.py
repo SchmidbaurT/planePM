@@ -11,6 +11,7 @@ from django.db import IntegrityError
 # Third Party imports
 from rest_framework import serializers
 from plane.utils.content_validator import validate_reaction_value
+from plane.utils.progress import ProgressField, is_progress_calculated
 
 # Module imports
 from .base import BaseSerializer, DynamicBaseSerializer
@@ -88,6 +89,7 @@ class IssueCreateSerializer(ResourceIssueSerializerMixin, BaseSerializer):
         child=serializers.UUIDField(), required=False, write_only=True, max_length=1000
     )
     resource_requirements = ResourceRequirementsField(required=False)
+    progress = ProgressField()
     # ids
     state_id = serializers.PrimaryKeyRelatedField(
         source="state", queryset=State.all_state_objects.all(), required=False, allow_null=True
@@ -812,6 +814,8 @@ class IssueSerializer(DynamicBaseSerializer):
     sub_issues_count = serializers.IntegerField(read_only=True)
     attachment_count = serializers.IntegerField(read_only=True)
     link_count = serializers.IntegerField(read_only=True)
+    progress = ProgressField(read_only=True)
+    is_progress_calculated = serializers.SerializerMethodField()
 
     class Meta:
         model = Issue
@@ -833,6 +837,8 @@ class IssueSerializer(DynamicBaseSerializer):
             "label_ids",
             "assignee_ids",
             "sub_issues_count",
+            "progress",
+            "is_progress_calculated",
             "created_at",
             "updated_at",
             "created_by",
@@ -843,6 +849,10 @@ class IssueSerializer(DynamicBaseSerializer):
             "archived_at",
         ]
         read_only_fields = fields
+
+    def get_is_progress_calculated(self, obj):
+        value = obj.__dict__.get("is_progress_calculated")
+        return is_progress_calculated(obj) if value is None else value
 
     def validate(self, data):
         if (
@@ -899,6 +909,8 @@ class IssueListDetailSerializer(serializers.Serializer):
             "sub_issues_count": instance.sub_issues_count,
             "attachment_count": instance.attachment_count,
             "link_count": instance.link_count,
+            "progress": instance.progress,
+            "is_progress_calculated": instance.is_progress_calculated,
         }
 
         # Handle expanded fields only when requested - using direct field access

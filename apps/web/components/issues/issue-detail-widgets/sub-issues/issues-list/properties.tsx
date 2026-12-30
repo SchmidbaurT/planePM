@@ -21,6 +21,7 @@ import { PrioritySelect } from "@/components/dropdowns/priority/priority-select"
 import { StateSelect } from "@/components/dropdowns/state/state-select";
 // hooks
 import { WithDisplayPropertiesHOC } from "@/components/issues/issue-layouts/properties/with-display-properties-HOC";
+import { ProgressSelect } from "@/components/issues/progress/progress-select";
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
@@ -124,6 +125,18 @@ export const SubIssuesListItemProperties = observer(function SubIssuesListItemPr
           disabled={!canEdit}
           variant="pill-sm"
           tooltip
+        />
+      </WithDisplayPropertiesHOC>
+
+      <WithDisplayPropertiesHOC displayProperties={displayProperties} displayPropertyKey="progress">
+        <ProgressSelect
+          issue={issue}
+          onChange={(data) =>
+            issue.project_id &&
+            updateSubIssue(workspaceSlug, issue.project_id, parentIssueId, issueId, data, { ...issue })
+          }
+          disabled={!canEdit}
+          variant="pill-sm"
         />
       </WithDisplayPropertiesHOC>
 

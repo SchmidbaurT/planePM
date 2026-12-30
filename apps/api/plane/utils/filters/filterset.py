@@ -6,9 +6,11 @@ import copy
 
 from django.db import models
 from django.db.models import Q
+from django.db.models.lookups import Exact, Range
 from django_filters import FilterSet, filters
 
 from plane.db.models import Issue
+from plane.utils.progress import progress_percent
 
 
 class UUIDInFilter(filters.BaseInFilter, filters.UUIDFilter):
@@ -159,6 +161,9 @@ class IssueFilterSet(BaseFilterSet):
     state_group = filters.CharFilter(field_name="state__group")
     state_group__in = CharInFilter(field_name="state__group", lookup_expr="in")
 
+    progress_group = filters.CharFilter(method="filter_progress_group")
+    progress_group__in = CharInFilter(method="filter_progress_group", lookup_expr="in")
+
     state_id = filters.UUIDFilter(field_name="state_id")
     state_id__in = UUIDInFilter(field_name="state_id", lookup_expr="in")
 
@@ -209,6 +214,19 @@ class IssueFilterSet(BaseFilterSet):
         if value in (False, "false", "False", 0, "0"):
             return Q(archived_at__isnull=True)
         return Q()  # No filter
+
+    def filter_progress_group(self, queryset, name, value):
+        """Filter by not_started (0 %), in_progress (in between) or completed (100 %)"""
+        groups = {
+            "not_started": Exact(progress_percent(), 0),
+            "in_progress": Range(progress_percent(), (1, 99)),
+            "completed": Exact(progress_percent(), 100),
+        }
+        result = Q(pk__in=[])
+        for group in [value] if isinstance(value, str) else value:
+            if group in groups:
+                result |= Q(groups[group])
+        return result
 
     # Filter methods with soft delete exclusion for relations
 
