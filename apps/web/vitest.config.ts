@@ -18,6 +18,7 @@ export default defineConfig({
     include: [
       "helpers/german-texts.test.ts",
       "helpers/issue-progress.test.ts",
+      "helpers/phase.test.ts",
       "helpers/planning.test.ts",
       "helpers/timeline-dependencies.test.ts",
       "helpers/timeline-position.test.ts",

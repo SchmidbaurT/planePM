@@ -16,6 +16,7 @@ import {
 import { ISSUE_ORDER_BY_OPTIONS } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import type { TIssueOrderByOptions } from "@plane/types";
+import { usePhase } from "@/hooks/store/use-phase";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
 
@@ -36,13 +37,16 @@ export const FilterOrderBy = observer(function FilterOrderBy(props: Props) {
   const { selectedOrderBy, handleUpdate, orderByOptions } = props;
   // hooks
   const { t } = useTranslation();
+  const { phases } = usePhase();
 
   const activeOrderBy = selectedOrderBy ?? "-created_at";
   const activeField = getOrderByField(activeOrderBy);
   const isDescending = isDescendingOrderBy(activeOrderBy);
   const isManual = activeOrderBy === MANUAL_ORDER_BY;
 
-  const options = ISSUE_ORDER_BY_OPTIONS.filter((option) => orderByOptions.includes(option.key));
+  const options = ISSUE_ORDER_BY_OPTIONS.filter(
+    (option) => orderByOptions.includes(option.key) && (option.key !== "phase_order" || phases.length > 0)
+  );
   const selectedOption = options.find((option) => getOrderByField(option.key) === activeField);
 
   const handleFieldChange = (field: string) => {

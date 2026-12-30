@@ -92,6 +92,8 @@
     "blocked_state": "Blocat",
     "blocking_active": "Rezolvați sau eliminați elementele de lucru care blochează înainte de schimbarea stării.",
     "clear_blockers": "Eliminare ultim blocaj și revenire a acestui element de lucru în backlog.",
-    "project_overview": "Prezentare generală a proiectelor"
+    "project_overview": "Prezentare generală a proiectelor",
+    "phase": "Etapă",
+    "phases": "Etape"
   }
 }

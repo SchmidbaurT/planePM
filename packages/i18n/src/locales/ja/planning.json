@@ -92,6 +92,8 @@
     "blocked_state": "ブロック中",
     "blocking_active": "この状態を変更する前に、ブロックしている作業項目を解決または削除してください。",
     "clear_blockers": "最後のブロックを解除し、この作業項目をバックログに戻します。",
-    "project_overview": "プロジェクト概要"
+    "project_overview": "プロジェクト概要",
+    "phase": "フェーズ",
+    "phases": "フェーズ"
   }
 }

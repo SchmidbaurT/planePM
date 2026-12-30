@@ -38,7 +38,7 @@ export const HeaderSubGroupByCard = observer(function HeaderSubGroupByCard(props
         )}
       </span>
 
-      <span className="flex h-[20px] w-[20px] flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
+      <span className="flex h-5 min-w-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
         {icon ? icon : <CircleOutline width={14} height={14} />}
       </span>
 

@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
+/* oxlint-disable oxc/no-map-spread -- unchanged from Plane */
 
 import { observer } from "mobx-react";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
@@ -14,6 +15,7 @@ import { ISSUE_DISPLAY_PROPERTIES } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 // types
 import type { IIssueDisplayProperties } from "@plane/types";
+import { usePhase } from "@/hooks/store/use-phase";
 
 type Props = {
   displayProperties: IIssueDisplayProperties;
@@ -35,6 +37,7 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
   } = props;
   // hooks
   const { t } = useTranslation();
+  const { phases } = usePhase();
 
   // Filter out "cycle" and "module" keys if cycleViewDisabled or moduleViewDisabled is true
   // Also filter out display properties that should not be rendered
@@ -45,6 +48,8 @@ export const FilterDisplayProperties = observer(function FilterDisplayProperties
         return !cycleViewDisabled;
       case "modules":
         return !moduleViewDisabled;
+      case "phase":
+        return phases.length > 0;
       default:
         return true;
     }

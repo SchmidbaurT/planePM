@@ -17,10 +17,12 @@ import { findTotalDaysInRange, generateWorkItemLink } from "@plane/utils";
 // components
 import { SIDEBAR_WIDTH } from "@/components/gantt-chart/constants";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { PhaseBadge } from "@/components/phases/phase-badge";
 import { getShownProgress } from "@/helpers/issue-progress";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
+import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
@@ -142,6 +144,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
   const storeType = useIssueStoreType() as GanttStoreType;
   const { issuesFilter } = useIssues(storeType);
   const { getProjectIdentifierById } = useProject();
+  const { getPhaseById } = usePhase();
 
   // handlers
   const { handleRedirection } = useIssuePeekOverviewRedirection(isEpic);
@@ -149,6 +152,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
   // derived values
   const issueDetails = getIssueById(issueId);
   const projectIdentifier = getProjectIdentifierById(issueDetails?.project_id);
+  const phase = getPhaseById(issueDetails?.phase_id);
 
   const handleIssuePeekOverview = (e: any) => {
     e.stopPropagation(true);
@@ -198,6 +202,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
               displayProperties={issuesFilter?.issueFilters?.displayProperties}
             />
           )}
+          {phase && (issuesFilter?.issueFilters?.displayProperties?.phase ?? true) && <PhaseBadge phase={phase} />}
           <Tooltip label={issueDetails?.name ?? ""} layout="stacked" disabled={isMobile}>
             <span className="flex-grow truncate text-body-xs-medium">{issueDetails?.name}</span>
           </Tooltip>

@@ -28,17 +28,20 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { PhaseSelect } from "@/components/phases/phase-select";
 import { ParentIssuesListModal } from "@/components/issues/parent-issues-list-modal";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 
 type TIssueDefaultPropertiesProps = {
-  /** "main" draws period and assignees, "more" everything else. */
+  /** "main" draws phase, period and assignees, "more" everything else. */
   part: "main" | "more";
   control: Control<TIssue>;
   id: string | undefined;
@@ -76,6 +79,10 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   const { areEstimateEnabledByProjectId } = useProjectEstimates();
   const { getProjectById } = useProject();
   const { getProjectDefaultStateId } = useProjectState();
+  const { phases } = usePhase();
+  const {
+    issue: { getIssueById },
+  } = useIssueDetail();
   const { isMobile } = usePlatformOS();
   const { data: userProfile } = useUserProfile();
   // derived values
@@ -92,6 +99,24 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
   if (part === "main")
     return (
       <div className="flex flex-wrap items-center gap-2">
+        {phases.length > 0 && !isDraft && (
+          <Controller
+            control={control}
+            name="phase_id"
+            render={({ field: { value, onChange } }) => (
+              <PhaseSelect
+                // Until one is chosen, a sub-work item shows the phase it takes over from its parent
+                value={value === undefined ? getIssueById(parentId ?? "")?.phase_id : value}
+                onChange={(phaseId) => {
+                  onChange(phaseId);
+                  handleFormChange();
+                }}
+                variant="pill-md"
+                tabIndex={getIndex("phase_id")}
+              />
+            )}
+          />
+        )}
         <Controller
           control={control}
           name="start_date"

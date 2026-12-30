@@ -37,7 +37,8 @@ from plane.utils.timezone_converter import user_timezone_converter
 from collections import defaultdict
 from plane.utils.host import base_host
 from plane.utils.order_queryset import order_issue_queryset
-from plane.utils.progress import with_progress
+from plane.utils.phases import fill_phase, read_phase_id
+from plane.utils.progress import with_own_fields
 
 
 class SubIssuesEndpoint(BaseAPIView):
@@ -152,7 +153,7 @@ class SubIssuesEndpoint(BaseAPIView):
             )
             .annotate(state_group=F("state__group"))
         )
-        sub_issues = with_progress(sub_issues)
+        sub_issues = with_own_fields(sub_issues)
 
         # Restrict guests without full feature access to sub-issues they created,
         # mirroring IssueViewSet.list.
@@ -193,6 +194,7 @@ class SubIssuesEndpoint(BaseAPIView):
                 "assignee_ids",
                 "sub_issues_count",
                 "progress",
+                "phase_id",
                 "is_progress_calculated",
                 "created_at",
                 "updated_at",
@@ -268,6 +270,9 @@ class SubIssuesEndpoint(BaseAPIView):
             sub_issue.parent = parent_issue
 
         _ = Issue.objects.bulk_update(sub_issues, ["parent"], batch_size=10)
+        phase_id = read_phase_id(parent_issue)
+        if phase_id is not None:
+            fill_phase([sub_issue.id for sub_issue in sub_issues], phase_id, request.user)
 
         # Only the issues that were actually re-parented — i.e. the project-scoped
         # `sub_issues`, not the raw caller-supplied ids. Otherwise a cross-project id
@@ -278,7 +283,7 @@ class SubIssuesEndpoint(BaseAPIView):
         updated_sub_issues = Issue.issue_objects.filter(
             id__in=scoped_sub_issue_ids, workspace__slug=slug, project_id=project_id
         ).annotate(state_group=F("state__group"))
-        updated_sub_issues = with_progress(updated_sub_issues)
+        updated_sub_issues = with_own_fields(updated_sub_issues)
 
         # Track the issue
         _ = [

@@ -92,6 +92,8 @@
     "blocked_state": "已阻擋",
     "blocking_active": "變更此狀態前，請解決或移除造成阻擋的工作項目。",
     "clear_blockers": "移除最後一個阻擋原因，並將此工作項目移回待辦清單。",
-    "project_overview": "專案總覽"
+    "project_overview": "專案總覽",
+    "phase": "階段",
+    "phases": "階段"
   }
 }

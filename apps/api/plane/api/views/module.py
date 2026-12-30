@@ -44,7 +44,7 @@ from .issue import guest_cannot_view_issue, is_restricted_guest
 from plane.bgtasks.webhook_task import model_activity
 from plane.utils.host import base_host
 from plane.utils.order_queryset import ISSUE_ORDER_BY_ALLOWLIST, MODULE_ORDER_BY_ALLOWLIST, sanitize_order_by
-from plane.utils.progress import with_progress
+from plane.utils.progress import with_own_fields
 from plane.utils.openapi import (
     module_docs,
     module_issue_docs,
@@ -652,7 +652,7 @@ class ModuleIssueListCreateAPIEndpoint(BaseAPIView):
         """
         order_by = sanitize_order_by(request.GET.get("order_by", "created_at"), ISSUE_ORDER_BY_ALLOWLIST, "created_at")
         issues = (
-            with_progress(
+            with_own_fields(
                 Issue.issue_objects.filter(issue_module__module_id=module_id, issue_module__deleted_at__isnull=True)
             )
             .annotate(
@@ -861,7 +861,7 @@ class ModuleIssueDetailAPIEndpoint(BaseAPIView):
 
         order_by = sanitize_order_by(request.GET.get("order_by", "created_at"), ISSUE_ORDER_BY_ALLOWLIST, "created_at")
         issues = (
-            with_progress(
+            with_own_fields(
                 Issue.issue_objects.filter(
                     issue_module__module_id=module_id,
                     issue_module__deleted_at__isnull=True,

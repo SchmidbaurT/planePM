@@ -14,6 +14,7 @@ import {
   LabelsOutline,
   ModuleOutline,
   ParentOutline,
+  StackLayersOutline,
   TrendUpOutline,
   UpdatedAtOutline,
   UserOutline,
@@ -25,11 +26,13 @@ import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/prop
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { IssueParentSelectRoot } from "@/components/issues/parent-select-root";
 import { ProgressEditor } from "@/components/issues/progress/progress-editor";
+import { PhaseSelect } from "@/components/phases/phase-select";
 import { IssueResources } from "@/components/resources/issue-resources";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useMember } from "@/hooks/store/use-member";
+import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // local imports
@@ -69,6 +72,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
   } = useIssueDetail();
   const { getUserDetails } = useMember();
   const { getStateById } = useProjectState();
+  const { phases } = usePhase();
   // derived values
   const issue = getIssueById(issueId);
   if (!issue) return null;
@@ -118,6 +122,18 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
 
       <div className={cn("flex flex-col gap-5", { "opacity-60": disabled })}>
         <IssueDetailSidebarGroup label={t("common.details")}>
+          {phases.length > 0 && (
+            <SidebarPropertyListItem icon={StackLayersOutline} label={t("planning.phase")}>
+              <PhaseSelect
+                value={issue.phase_id}
+                onChange={(phase_id) => issueOperations.update(workspaceSlug, projectId, issueId, { phase_id })}
+                disabled={disabled}
+                variant="select-ghost-lg"
+                tooltip={false}
+              />
+            </SidebarPropertyListItem>
+          )}
+
           <SidebarPropertyListItem icon={TrendUpOutline} label={t("planning.progress")}>
             <ProgressEditor
               issue={issue}

@@ -92,6 +92,8 @@
     "blocked_state": "Blokováno",
     "blocking_active": "Před změnou stavu vyřešte nebo odeberte blokující pracovní položky.",
     "clear_blockers": "Odstranit poslední blokaci a vrátit tuto pracovní položku do backlogu.",
-    "project_overview": "Přehled projektů"
+    "project_overview": "Přehled projektů",
+    "phase": "Fáze",
+    "phases": "Fáze"
   }
 }

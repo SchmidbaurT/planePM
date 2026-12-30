@@ -32,6 +32,7 @@ from plane.db.models import (
     User,
     EstimatePoint,
 )
+from plane.schmidbaur.models import Phase
 from plane.settings.redis import redis_instance
 from plane.utils.exception_logger import log_exception
 from plane.utils.issue_relation_mapper import get_inverse_relation
@@ -290,6 +291,39 @@ def track_progress(
                 project_id=project_id,
                 workspace_id=workspace_id,
                 comment="updated the progress to",
+                epoch=epoch,
+            )
+        )
+
+
+# Track changes in issue phase
+def track_phase(
+    requested_data,
+    current_instance,
+    issue_id,
+    project_id,
+    workspace_id,
+    actor_id,
+    issue_activities,
+    epoch,
+):
+    current, requested = current_instance.get("phase_id"), requested_data.get("phase_id")
+    if current != requested:
+        names = dict(Phase.objects.filter(pk__in=[current, requested]).values_list("id", "name"))
+        names = {str(phase_id): name for phase_id, name in names.items()}
+        issue_activities.append(
+            IssueActivity(
+                issue_id=issue_id,
+                actor_id=actor_id,
+                verb="updated",
+                old_value=names.get(current, ""),
+                new_value=names.get(requested, ""),
+                old_identifier=current,
+                new_identifier=requested if requested in names else None,
+                field="phase",
+                project_id=project_id,
+                workspace_id=workspace_id,
+                comment="updated the phase to",
                 epoch=epoch,
             )
         )
@@ -671,6 +705,7 @@ def update_issue_activity(
         "target_date": track_target_date,
         "start_date": track_start_date,
         "progress": track_progress,
+        "phase_id": track_phase,
         "label_ids": track_labels,
         "assignee_ids": track_assignees,
         "estimate_point": track_estimate_points,

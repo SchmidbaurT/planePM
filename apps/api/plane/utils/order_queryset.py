@@ -4,7 +4,7 @@
 
 from django.db.models import Case, CharField, Min, Value, When
 
-from plane.utils.progress import with_progress
+from plane.utils.progress import with_own_fields
 
 # Custom ordering for priority and state
 PRIORITY_ORDER = ["urgent", "high", "medium", "low", "none"]
@@ -33,6 +33,7 @@ ISSUE_ORDER_BY_ALLOWLIST = frozenset({
     "labels__name",
     "issue_module__module__name",
     "progress",
+    "phase_order",
 })
 
 # IntakeIssue queryset — fields are prefixed with `issue__` for the join.
@@ -107,6 +108,7 @@ ISSUE_GROUP_BY_ALLOWLIST = frozenset({
     "assignees__id",
     "issue_module__module_id",
     "cycle_id",
+    "phase_id",
     "project_id",
     "created_by",
     "target_date",
@@ -201,8 +203,8 @@ def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
         )
         order_by_param = "-min_values" if order_by_param.startswith("-") else "min_values"
     else:
-        if order_by_param.lstrip("-") == "progress":
-            issue_queryset = with_progress(issue_queryset)
+        if order_by_param.lstrip("-") in ("progress", "phase_order"):
+            issue_queryset = with_own_fields(issue_queryset)
         # If the order_by_param is created_at, then don't add the -created_at
         if "created_at" in order_by_param:
             issue_queryset = issue_queryset.order_by(order_by_param)

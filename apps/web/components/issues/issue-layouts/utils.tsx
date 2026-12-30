@@ -24,6 +24,7 @@ import {
   PriorityOutline,
   StartDateOutline,
   StateOutline,
+  StackLayersOutline,
   TrendUpOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
@@ -53,6 +54,7 @@ import { EIssuesStoreType } from "@plane/types";
 
 import { renderFormattedDate, getFileURL } from "@plane/utils";
 // store
+import { PhaseBadge } from "@/components/phases/phase-badge";
 import { store } from "@/lib/store-context";
 import { ISSUE_FILTER_DEFAULT_DATA } from "@/store/issue/helpers/base-issues.store";
 import { DEFAULT_DISPLAY_PROPERTIES } from "@/store/issue/issue-details/sub_issues_filter.store";
@@ -72,6 +74,7 @@ import {
   SpreadsheetPriorityColumn,
   SpreadsheetStartDateColumn,
   SpreadsheetStateColumn,
+  SpreadsheetPhaseColumn,
   SpreadsheetProgressColumn,
   SpreadsheetSubIssueColumn,
   SpreadsheetUpdatedOnColumn,
@@ -149,6 +152,7 @@ export const getGroupByColumns = ({
     project: getProjectColumns,
     cycle: getCycleColumns,
     module: getModuleColumns,
+    phase: getPhaseColumns,
     state: getStateColumns,
     "state_detail.group": getStateGroupColumns,
     priority: getPriorityColumns,
@@ -241,6 +245,23 @@ const getModuleColumns = (): IGroupByColumn[] | undefined => {
   });
   return modules;
 };
+
+const getPhaseColumns = (): IGroupByColumn[] => [
+  ...store.phase.phases.map((phase) => ({
+    id: phase.id,
+    name: phase.name,
+    icon: <PhaseBadge phase={phase} />,
+    payload: { phase_id: phase.id },
+    isDropDisabled: !phase.is_active,
+    dropErrorMessage: phase.is_active ? undefined : localText("This phase is switched off."),
+  })),
+  {
+    id: "None",
+    name: localText("Without phase"),
+    icon: <StackLayersOutline className="h-3.5 w-3.5" />,
+    payload: {},
+  },
+];
 
 const getStateColumns = ({ projectId }: TGetColumns): IGroupByColumn[] | undefined => {
   const { getProjectStates, projectStates } = store.state;
@@ -864,6 +885,7 @@ export const SpreadSheetPropertyIconMap: Record<string, FC<ISvgIcons>> = {
   Paperclip: AttachOutline,
   LayersIcon: WorkItemsOutline,
   ProgressIcon: TrendUpOutline,
+  PhaseIcon: StackLayersOutline,
 };
 
 export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpreadsheetColumn } = {
@@ -879,6 +901,7 @@ export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpr
   start_date: SpreadsheetStartDateColumn,
   state: SpreadsheetStateColumn,
   progress: SpreadsheetProgressColumn,
+  phase: SpreadsheetPhaseColumn,
   sub_issue_count: SpreadsheetSubIssueColumn,
   updated_on: SpreadsheetUpdatedOnColumn,
   attachment_count: SpreadsheetAttachmentColumn,
@@ -890,6 +913,9 @@ export const useGroupByOptions = (
   key: TIssueGroupByOptions;
   titleTranslationKey: string;
 }[] => {
-  const groupByOptions = ISSUE_GROUP_BY_OPTIONS.filter((option) => options.includes(option.key));
+  const hasPhases = store.phase.phases.length > 0;
+  const groupByOptions = ISSUE_GROUP_BY_OPTIONS.filter(
+    (option) => options.includes(option.key) && (option.key !== "phase" || hasPhases)
+  );
   return groupByOptions;
 };

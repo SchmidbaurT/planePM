@@ -15,6 +15,7 @@ import {
   ModuleOutline,
   PriorityOutline,
   ProjectsOutline,
+  StackLayersOutline,
   StartDateOutline,
   StateOutline,
   TrendUpOutline,
@@ -45,6 +46,7 @@ import {
   getLabelFilterConfig,
   getMentionFilterConfig,
   getModuleFilterConfig,
+  getPhaseFilterConfig,
   getPriorityFilterConfig,
   getProgressFilterConfig,
   getProjectFilterConfig,
@@ -61,9 +63,11 @@ import { useCycle } from "@/hooks/store/use-cycle";
 import { useLabel } from "@/hooks/store/use-label";
 import { useMember } from "@/hooks/store/use-member";
 import { useModule } from "@/hooks/store/use-module";
+import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // plane web imports
+import { PhaseBadge } from "@/components/phases/phase-badge";
 import { useFiltersOperatorConfigs } from "@/hooks/rich-filters/use-filters-operator-configs";
 
 export type TWorkItemFiltersEntityProps = {
@@ -100,6 +104,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   const { getLabelById } = useLabel();
   const { getModuleById } = useModule();
   const { getStateById } = useProjectState();
+  const { phases } = usePhase();
   const { getUserDetails } = useMember();
   // plane hooks
   const { t } = useTranslation();
@@ -146,6 +151,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
   const filterLabels = {
     state_group: t("common.state_group"),
     state_id: t("common.state"),
+    phase_id: t("planning.phase"),
     progress_group: t("planning.progress"),
     progress_between: localText("1 to 99 %"),
     label_id: t("common.label"),
@@ -196,6 +202,20 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ...operatorConfigs,
       }),
     [isFilterEnabled, workItemStates, operatorConfigs, filterLabels.state_id]
+  );
+
+  // phase filter config
+  const phaseFilterConfig = useMemo(
+    () =>
+      getPhaseFilterConfig<TWorkItemFilterProperty>("phase_id")({
+        label: filterLabels.phase_id,
+        isEnabled: isFilterEnabled("phase_id") && phases.length > 0,
+        filterIcon: StackLayersOutline,
+        phases,
+        getOptionIcon: (phase) => <PhaseBadge phase={phase} />,
+        ...operatorConfigs,
+      }),
+    [isFilterEnabled, operatorConfigs, phases, filterLabels.phase_id]
   );
 
   // progress filter config
@@ -423,6 +443,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     configs: [
       stateFilterConfig,
       stateGroupFilterConfig,
+      phaseFilterConfig,
       progressFilterConfig,
       assigneeFilterConfig,
       priorityFilterConfig,
@@ -442,6 +463,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       project_id: projectFilterConfig,
       state_group: stateGroupFilterConfig,
       state_id: stateFilterConfig,
+      phase_id: phaseFilterConfig,
       progress_group: progressFilterConfig,
       label_id: labelFilterConfig,
       cycle_id: cycleFilterConfig,

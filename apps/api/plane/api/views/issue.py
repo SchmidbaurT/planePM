@@ -95,7 +95,7 @@ from plane.utils.host import base_host
 from plane.utils.issue_delete import detach_sub_issues_not_created_by
 from plane.utils.serializers import writable_data
 from plane.utils.issue_relation_mapper import get_actual_relation
-from plane.utils.progress import with_progress
+from plane.utils.progress import with_own_fields
 from plane.bgtasks.webhook_task import model_activity
 from plane.app.permissions import ROLE
 from plane.utils.openapi import (
@@ -325,7 +325,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
 
     def get_queryset(self):
         return (
-            with_progress(Issue.issue_objects).annotate(
+            with_own_fields(Issue.issue_objects).annotate(
                 sub_issues_count=Issue.issue_objects.filter(parent=OuterRef("id"))
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))

@@ -38,6 +38,7 @@ class ViewIssueListSerializer(serializers.Serializer):
             "cycle_id": instance.cycle_id,
             "sub_issues_count": instance.sub_issues_count,
             "progress": instance.progress,
+            "phase_id": instance.phase_id,
             "is_progress_calculated": instance.is_progress_calculated,
             "created_at": instance.created_at,
             "updated_at": instance.updated_at,

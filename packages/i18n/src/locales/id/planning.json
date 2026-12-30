@@ -92,6 +92,8 @@
     "blocked_state": "Terblokir",
     "blocking_active": "Selesaikan atau hapus item kerja yang memblokir sebelum mengubah status ini.",
     "clear_blockers": "Hapus penghambat terakhir dan kembalikan item kerja ini ke backlog.",
-    "project_overview": "Ringkasan proyek"
+    "project_overview": "Ringkasan proyek",
+    "phase": "Tahap",
+    "phases": "Tahap"
   }
 }

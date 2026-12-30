@@ -332,6 +332,17 @@ def filter_cycle(params, issue_filter, method, prefix=""):
     return issue_filter
 
 
+def filter_phase(params, issue_filter, method, prefix=""):
+    """Used by lists grouped by phase, when more of one group is loaded."""
+    phases = (params.get("phase") or "").split(",")
+    if "None" in phases:
+        issue_filter[f"{prefix}extension__phase__isnull"] = True
+    phases = filter_valid_uuids([item for item in phases if item])
+    if phases:
+        issue_filter[f"{prefix}extension__phase__in"] = phases
+    return issue_filter
+
+
 def filter_module(params, issue_filter, method, prefix=""):
     if method == "GET":
         modules = [item for item in params.get("module").split(",") if item != "null"]
@@ -448,6 +459,7 @@ def issue_filters(query_params, method, prefix=""):
         "type": filter_issue_state_type,
         "project": filter_project,
         "cycle": filter_cycle,
+        "phase": filter_phase,
         "module": filter_module,
         "intake_status": filter_intake_status,
         "inbox_status": filter_inbox_status,

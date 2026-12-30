@@ -316,6 +316,7 @@ export const getComputedDisplayProperties = (
   state: displayProperties?.state ?? true,
   sub_issue_count: displayProperties?.sub_issue_count ?? true,
   progress: displayProperties?.progress ?? true,
+  phase: displayProperties?.phase ?? true,
   attachment_count: displayProperties?.attachment_count ?? true,
   link: displayProperties?.link ?? true,
   estimate: displayProperties?.estimate ?? true,
