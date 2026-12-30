@@ -46,8 +46,28 @@ const useResourceName = (workspaceSlug: string, id: string | undefined) => {
   return data?.find((resource) => resource.id === id)?.name;
 };
 
-function Warnings({ workspaceSlug, preview }: { workspaceSlug: string; preview: TScheduleResult }) {
-  const { resource_conflict: conflict, deliveries, conflicts } = preview;
+const describeBooking = (resource: string, day: string | undefined, isOnlyAlone: boolean) => {
+  const date = renderFormattedDate(day) ?? "";
+  if (isOnlyAlone)
+    return localText("“Only this task” is not possible, {resource} would be booked twice on {date}.", {
+      resource,
+      date,
+    });
+  return localText("{resource} would be booked twice on {date}. The tasks cannot all be moved.", { resource, date });
+};
+
+function Warnings({
+  workspaceSlug,
+  preview,
+  isOwnChange,
+}: {
+  workspaceSlug: string;
+  preview: TScheduleResult;
+  isOwnChange: boolean;
+}) {
+  const { deliveries, conflicts } = preview;
+  const conflict = preview.resource_conflict ?? (isOwnChange ? preview.resource_conflict_alone : undefined);
+  const isOnlyAlone = !preview.resource_conflict;
   const resource = useResourceName(workspaceSlug, conflict?.resource_id) ?? localText("A resource");
   const lines = [
     ...deliveries.map(({ name, days }) =>
@@ -64,12 +84,7 @@ function Warnings({ workspaceSlug, preview }: { workspaceSlug: string; preview: 
       {conflict && (
         <p role="alert" className="flex gap-2 rounded-md bg-danger-subtle p-3 text-13 text-danger-primary">
           <TriangleAlert size={16} className="mt-0.5 shrink-0" />
-          {conflict.date
-            ? localText("{resource} is already booked on {date}. The tasks cannot all be moved.", {
-                resource,
-                date: renderFormattedDate(conflict.date) ?? conflict.date,
-              })
-            : localText("{resource} is already booked. The tasks cannot all be moved.", { resource })}
+          {describeBooking(resource, conflict.date, isOnlyAlone)}
         </p>
       )}
       {lines.length > 0 && (
@@ -147,7 +162,7 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                   </tbody>
                 </table>
               </div>
-              <Warnings workspaceSlug={workspaceSlug} preview={preview} />
+              <Warnings workspaceSlug={workspaceSlug} preview={preview} isOwnChange={isOwnChange} />
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   variant="secondary"
@@ -163,7 +178,7 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                     size="md"
                     stretch="auto"
                     label={localText("Only this task")}
-                    disabled={isBusy || preview.is_possible_alone === false}
+                    disabled={isBusy || !!preview.resource_conflict_alone}
                     onClick={() => decide("none")}
                   />
                 )}

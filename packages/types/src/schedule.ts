@@ -44,7 +44,7 @@ export type TScheduleResult = {
   is_circular: boolean;
   /** Only while nothing has been saved */
   resource_conflict?: { code: string; date?: string; resource_id?: string } | null;
-  is_possible_alone?: boolean;
+  resource_conflict_alone?: TScheduleResult["resource_conflict"];
   /** Everything that has been saved */
   items?: TScheduleItem[];
 };

@@ -284,7 +284,8 @@ def change_dates(project, user, data, origin=None):
                 "saved": False,
                 **_describe(project, user, issues, others, updates, plan),
                 "resource_conflict": blocked,
-                "is_possible_alone": not blocked or _try(project.workspace_id, issues, updates) is None,
+                # Moving only this one can book a resource twice as well, with a work item that stays behind
+                "resource_conflict_alone": _try(project.workspace_id, issues, updates),
             }
             if is_outdated:
                 raise ScheduleChanged(preview)

@@ -111,7 +111,7 @@ class TestFollowers:
             ("C", day(9), "B"),
             ("D", day(10), "C"),
         ]
-        assert response.data["is_possible_alone"] is True
+        assert response.data["resource_conflict_alone"] is None
         assert dates(*chain) == [(1, 2), (3, 4), (5, 5), (8, 10)]
         assert not tasks.called
 
@@ -264,11 +264,24 @@ class TestResources:
         assert preview.status_code == 200, preview.data
         assert preview.data["resource_conflict"]["code"] == "RESOURCE_CAPACITY_EXCEEDED"
         assert preview.data["resource_conflict"]["resource_id"] == str(booked.id)
-        assert preview.data["is_possible_alone"] is True
+        assert preview.data["resource_conflict_alone"] is None
         response = move(session_client, url, chain[0], 3, 4, followers="all", expected=expected(preview.data))
         assert response.data["saved"] is False
         assert dates(*chain) == [(1, 2), (3, 4), (5, 5), (8, 10)]
         assert move(session_client, url, chain[0], 3, 4, followers="none").data["saved"] is True
+
+    def test_only_this_one_can_be_what_does_not_fit(self, session_client, workspace, project, url, chain, booked):
+        # A gets the booth too. Alone it would run into B, together with B it fits
+        IssueResourceRequirement.objects.filter(issue__name="Other").delete(soft=False)
+        IssueResourceRequirement.objects.create(
+            issue=chain[0], project=project, workspace=workspace, resource=booked, allocation_percent=100
+        )
+        preview = move(session_client, url, chain[0], 2, 3, followers="ask").data
+        assert preview["resource_conflict"] is None
+        assert preview["resource_conflict_alone"]["date"] == "2027-03-03"
+        assert move(session_client, url, chain[0], 2, 3, followers="none").status_code == 409
+        response = move(session_client, url, chain[0], 2, 3, followers="all", expected=expected(preview))
+        assert response.data["saved"] is True
 
     def test_moving_at_once_stops_and_asks(self, session_client, project, url, chain, booked):
         ProjectExtension.objects.create(project=project, date_change="move")
