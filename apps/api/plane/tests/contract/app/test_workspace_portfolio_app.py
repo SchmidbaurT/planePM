@@ -145,12 +145,17 @@ def test_planning_relations_reject_self_cycles_and_keep_existing_links(session_c
     )
     assert cycle.status_code == 400
     assert str(cycle.data["code"]) == "RELATION_CYCLE"
+    # Since migration 0129 a pair may carry several relation types. Adding a
+    # contextual link must leave the scheduling dependency untouched.
     assert (
         session_client.post(url, {"relation_type": "relates_to", "issues": [str(second.id)]}, format="json").status_code
-        == 400
+        == 201
     )
     edge.refresh_from_db()
     assert edge.relation_type == "finish_to_start"
+    assert set(
+        IssueRelation.objects.filter(issue=first, related_issue=second).values_list("relation_type", flat=True)
+    ) == {"finish_to_start", "relates_to"}
     data = session_client.get(reverse_url).data
     assert str(data["start_after_finish"][0]["id"]) == str(first.id)
     hidden = ProjectFactory(workspace=workspace, name="Private related task", identifier="PRIVREL", network=0)
@@ -158,7 +163,7 @@ def test_planning_relations_reject_self_cycles_and_keep_existing_links(session_c
     hidden_state = State.objects.create(project=hidden, name="Private open", group="unstarted", color="#888888")
     hidden_issue = Issue.objects.create(project=hidden, state=hidden_state, name="Secret task")
     IssueRelation.objects.create(project=project, issue=first, related_issue=hidden_issue, relation_type="relates_to")
-    assert list(session_client.get(url).data["relates_to"]) == []
+    assert [str(item["id"]) for item in session_client.get(url).data["relates_to"]] == [str(second.id)]
     remove_url = f"/api/workspaces/{workspace.slug}/projects/{project.id}/issues/{first.id}/remove-relation/"
     assert (
         session_client.post(
