@@ -76,6 +76,7 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
         issueId={issueId}
         isOpen={isParentIssueModalOpen === issueId}
         handleClose={() => toggleParentIssueModal(null)}
+        // oxlint-disable-next-line no-shadow -- unchanged from Plane
         onChange={(issue: any) => handleParentIssue(issue?.id)}
       />
       <div
@@ -155,7 +156,10 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
             onClick={() => toggleParentIssueModal(issue.id)}
             disabled={disabled}
           >
-            <span className="grow text-left text-body-xs-regular text-placeholder">{t("issue.add.parent")}</span>
+            {/* The German label is longer than the sidebar column. */}
+            <span className="max-w-32 grow truncate text-left text-body-xs-regular text-placeholder">
+              {t("issue.add.parent")}
+            </span>
             {!disabled && (
               <span className="shrink-0 opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                 <Icon icon={EditOutline} />

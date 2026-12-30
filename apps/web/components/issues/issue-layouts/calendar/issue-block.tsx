@@ -18,6 +18,7 @@ import { ControlLink } from "@plane/blocks/layout";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useIssueBlocked } from "@/hooks/store/use-issue-blocked";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
@@ -28,6 +29,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 import { WorkItemPreviewCard } from "../../preview-card";
 import type { TRenderQuickActions } from "../list/list-view-types";
 import type { CalendarStoreType } from "./base-calendar-root";
+import { WorkItemParentLabel } from "../parent-label";
 
 type Props = {
   issue: TIssue;
@@ -39,6 +41,7 @@ type Props = {
 export const CalendarIssueBlock = observer(
   forwardRef(function CalendarIssueBlock(props: Props, ref: React.ForwardedRef<HTMLAnchorElement>) {
     const { issue, quickActions, isDragging = false, isEpic = false } = props;
+    const isBlocked = useIssueBlocked(issue.id);
     // states
     const [isMenuActive, setIsMenuActive] = useState(false);
     // refs
@@ -119,10 +122,11 @@ export const CalendarIssueBlock = observer(
                 <div
                   ref={blockRef}
                   className={cn(
-                    "group/calendar-block flex h-10 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg bg-layer-2 px-4 py-1.5 md:h-8 md:px-1",
+                    "group/calendar-block flex h-12 w-full min-w-0 items-center justify-between gap-1.5 overflow-hidden rounded-lg bg-layer-2 px-4 py-1.5 md:px-1",
                     {
                       "border border-accent-strong bg-layer-2-hover shadow-raised-200": isDragging,
-                      "hover:bg-layer-2-hover": !isDragging,
+                      "hover:bg-layer-2-hover": !isDragging && !isBlocked,
+                      "bg-danger-subtle": isBlocked,
                       "border border-accent-strong hover:border-accent-strong": getIsIssuePeeked(issue.id),
                     }
                   )}
@@ -134,23 +138,28 @@ export const CalendarIssueBlock = observer(
                         backgroundColor: stateColor,
                       }}
                     />
-                    {showWorkItemKey && projectIdentifier && (
-                      // In a narrow day cell the project key truncates before the sequence number does.
-                      <span
-                        className="flex min-w-0 items-center overflow-hidden text-caption-md-medium whitespace-nowrap text-tertiary"
-                        title={workItemId}
-                      >
-                        <span aria-hidden="true" className="min-w-0 truncate">
-                          {projectIdentifier}-
-                        </span>
-                        <span aria-hidden="true" className="shrink-0 tabular-nums">
-                          {issue.sequence_id}
-                        </span>
-                        <span className="sr-only">{workItemId}</span>
-                      </span>
-                    )}
-                    <div className="min-w-0 flex-1 truncate text-caption-md-medium lg:text-body-xs-regular">
-                      {issue.name}
+                    <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                      <div className="flex min-w-0 items-center gap-1.5">
+                        {showWorkItemKey && projectIdentifier && (
+                          // In a narrow day cell the project key truncates before the sequence number does.
+                          <span
+                            className="flex min-w-0 items-center overflow-hidden text-caption-md-medium whitespace-nowrap text-tertiary"
+                            title={workItemId}
+                          >
+                            <span aria-hidden="true" className="min-w-0 truncate">
+                              {projectIdentifier}-
+                            </span>
+                            <span aria-hidden="true" className="shrink-0 tabular-nums">
+                              {issue.sequence_id}
+                            </span>
+                            <span className="sr-only">{workItemId}</span>
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1 truncate text-caption-md-medium lg:text-body-xs-regular">
+                          {issue.name}
+                        </div>
+                      </div>
+                      <WorkItemParentLabel parentId={issue.parent_id} />
                     </div>
                   </div>
                   {/* Wrapper exists only to stop clicks reaching the ControlLink; the

@@ -52,7 +52,7 @@ class Command(BaseCommand):
             return
 
         if not is_password_strong(password):
-            raise CommandError("Password is too common please set a complex password")
+            raise CommandError("Password is too short or too common, use at least 6 characters")
 
         # Set user password
         user.set_password(password)

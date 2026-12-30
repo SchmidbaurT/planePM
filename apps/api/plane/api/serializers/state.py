@@ -20,6 +20,18 @@ class StateSerializer(BaseSerializer):
     """
 
     def validate(self, data):
+        if (
+            self.instance
+            and self.instance.is_blocked
+            and (data.get("group", "started") != "started" or data.get("default", False))
+        ):
+            raise serializers.ValidationError({"code": "BLOCKING_SYSTEM_STATE"})
+        if (
+            self.instance
+            and self.instance.blocked_release_projects.exists()
+            and data.get("group", self.instance.group) != "backlog"
+        ):
+            raise serializers.ValidationError({"code": "BLOCKING_RELEASE_STATE"})
         if data.get("group", None) == StateGroup.TRIAGE.value:
             raise serializers.ValidationError("Cannot create triage state")
         return data
@@ -45,6 +57,7 @@ class StateSerializer(BaseSerializer):
             "project",
             "deleted_at",
             "slug",
+            "is_blocked",
         ]
 
 
@@ -58,5 +71,5 @@ class StateLiteSerializer(BaseSerializer):
 
     class Meta:
         model = State
-        fields = ["id", "name", "color", "group"]
+        fields = ["id", "name", "color", "group", "is_blocked"]
         read_only_fields = fields

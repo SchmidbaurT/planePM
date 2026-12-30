@@ -60,6 +60,8 @@ export const IssueDetailMetaRow = observer(function IssueDetailMetaRow(props: Pr
         <div className="flex w-full items-center px-1">
           <StateSelect
             testId="work-item-state-select"
+            issueId={issueId}
+            onBlockingChange={(data) => issueOperations.update(workspaceSlug, projectId, issueId, data)}
             value={issue.state_id}
             onChange={(val) => issueOperations.update(workspaceSlug, projectId, issueId, { state_id: val })}
             projectId={projectId}

@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import type { ReactNode, SyntheticEvent } from "react";
+import type { ComponentProps, ReactNode, SyntheticEvent } from "react";
 import { useCallback, useMemo } from "react";
 import { xor } from "lodash-es";
 import { observer } from "mobx-react";
@@ -258,8 +258,11 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   // state
   if (isShown("state")) {
-    const renderState = (extra: TPropertyEditorProps) => (
+    const renderState = (
+      extra: TPropertyEditorProps & Pick<ComponentProps<typeof StateSelect>, "onBlockingChange">
+    ) => (
       <StateSelect
+        issueId={issue.id}
         value={issue.state_id}
         onChange={handleState}
         projectId={issue.project_id ?? undefined}
@@ -272,7 +275,13 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
       key: "state",
       hidePriority: getWorkItemPropertyHidePriority("state"),
       measureKey: stateDetails?.name,
-      chip: chipShell(renderState({ tooltip: true })),
+      // Setting a blocker opens a dialog that lives in the chip; the menu editor unmounts too early for it.
+      chip: chipShell(
+        renderState({
+          tooltip: true,
+          onBlockingChange: updateIssue ? (data) => updateIssue(issue.project_id, issue.id, data) : undefined,
+        })
+      ),
       menuRow: {
         icon: <StateGroupIcon stateGroup={stateDetails?.group ?? "backlog"} color={stateDetails?.color} size="md" />,
         label: t("common.state"),

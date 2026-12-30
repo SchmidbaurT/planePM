@@ -262,6 +262,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
           role: email.role,
         })),
       })
+      // oxlint-disable-next-line promise/always-return -- unchanged from Plane
       .then(async () => {
         setToast({
           type: "success",
@@ -308,7 +309,7 @@ export const InviteTeamStep = observer(function InviteTeamStep(props: Props) {
     >
       <CommonOnboardingHeader
         title="Invite your teammates"
-        description="Work in plane happens best with your team. Invite them now to use Plane to its potential."
+        description="Work in plane happens best with your team. Invite them now to use SchmidbaurPM to its potential."
       />
       <div className="flex w-full flex-col gap-6">
         <div className="flex flex-col gap-3">

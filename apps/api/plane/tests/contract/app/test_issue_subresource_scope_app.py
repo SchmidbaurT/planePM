@@ -45,6 +45,7 @@ from plane.db.models import (
     IssueRelation,
     Project,
     ProjectMember,
+    State,
     User,
     Workspace,
     WorkspaceMember,
@@ -364,6 +365,9 @@ class TestIssueRelationCreateScope:
         self, attacker_client, attacker_workspace, attacker_project, attacker_issue
     ):
         """Positive control: relating two issues inside the URL project still works."""
+        # Only open work items can be blocked, so both need a state.
+        State.objects.create(name="Todo", color="#60646C", group="unstarted", default=True, project=attacker_project)
+        attacker_issue.save()
         other = Issue.objects.create(name="Second own issue", project=attacker_project, workspace=attacker_workspace)
         url = relation_url(attacker_workspace.slug, attacker_project.id, attacker_issue.id)
         response = attacker_client.post(url, {"relation_type": "blocking", "issues": [str(other.id)]}, format="json")
@@ -424,6 +428,9 @@ class TestIssueRelationRemoveScope:
     @pytest.mark.django_db
     def test_allows_removal_within_project(self, attacker_client, attacker_workspace, attacker_project, attacker_issue):
         """Positive control: removing a relation inside the URL project still works."""
+        # Only open work items can be blocked, so both need a state.
+        State.objects.create(name="Todo", color="#60646C", group="unstarted", default=True, project=attacker_project)
+        attacker_issue.save()
         other = Issue.objects.create(name="Second own issue", project=attacker_project, workspace=attacker_workspace)
         relation = IssueRelation.objects.create(
             issue=other,

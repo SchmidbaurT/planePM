@@ -99,9 +99,18 @@ export function ExistingIssuesListModal(props: Props) {
 
     setIsSubmitting(true);
 
-    await handleOnSubmit(selectedIssues).finally(() => setIsSubmitting(false));
-
-    handleClose();
+    try {
+      await handleOnSubmit(selectedIssues);
+      handleClose();
+    } catch (error) {
+      setToast({
+        type: "error",
+        title: t("toast.error"),
+        message: error instanceof Error ? error.message : t("planning.error"),
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const handleSearch = () => {
@@ -138,6 +147,7 @@ export function ExistingIssuesListModal(props: Props) {
 
   useEffect(() => {
     handleSearch();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- unchanged from Plane
   }, [debouncedSearchTerm, isOpen, isWorkspaceLevel, projectId, workspaceSlug]);
 
   const filteredIssues = issues.filter((issue) => !shouldHideIssue?.(issue));

@@ -263,6 +263,7 @@ export function InviteMembers(props: Props) {
           role: email.role,
         })),
       })
+      // oxlint-disable-next-line promise/always-return -- unchanged from Plane
       .then(async () => {
         setToast({
           type: "success",
@@ -306,7 +307,7 @@ export function InviteMembers(props: Props) {
           <div className="mx-auto w-4/5 space-y-1 py-4 text-center">
             <h3 className="text-h3-bold text-primary">Invite your teammates</h3>
             <p className="font-medium text-placeholder">
-              Work in plane happens best with your team. Invite them now to use Plane to its potential.
+              Work in plane happens best with your team. Invite them now to use SchmidbaurPM to its potential.
             </p>
           </div>
           <form

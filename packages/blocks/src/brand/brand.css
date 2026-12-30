@@ -1,0 +1,72 @@
+@keyframes schmidbaur-loading {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.94);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.schmidbaur-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.schmidbaur-loader img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: schmidbaur-loading 1.6s ease-in-out infinite;
+}
+
+@media (min-width: 640px) {
+  .schmidbaur-loader {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schmidbaur-loader img {
+    animation: none;
+  }
+}
+
+/*
+ * Sign-in pages in the look of the Schmidbaur design system: anthracite and
+ * white, red for the one main action. Limited to these pages, the application
+ * behind them keeps its colors.
+ */
+.schmidbaur-auth {
+  --schmidbaur-focus: #3c4046;
+  --bg-accent-primary: #bc0c11;
+  --bg-accent-primary-hover: #960a0e;
+  --bg-accent-primary-active: #70080b;
+  --txt-accent-primary: #bc0c11;
+  --txt-accent-secondary: #960a0e;
+  /* Focused fields turn anthracite. Red would look like an input error. */
+  --border-accent-strong: var(--schmidbaur-focus);
+  --border-color-accent-strong: var(--schmidbaur-focus);
+  --border-accent-subtle: #bec3c9;
+  --border-color-accent-subtle: #bec3c9;
+}
+
+[data-theme*="dark"] .schmidbaur-auth {
+  --schmidbaur-focus: #dcdfe2;
+  --bg-accent-primary-hover: #d4141a;
+  /* Labels on the red button, dark on the lighter blue of the standard theme. */
+  --txt-on-color: #ffffff;
+  --txt-inverse: #ffffff;
+  --txt-accent-primary: #ee7d77;
+  --txt-accent-secondary: #f4a09b;
+  --border-accent-subtle: #555a61;
+  --border-color-accent-subtle: #555a61;
+}

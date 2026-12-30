@@ -10,6 +10,8 @@
   ],
   "exports": {
     "./activity": "./dist/activity/index.js",
+    "./brand": "./dist/brand/index.js",
+    "./brand/styles.css": "./dist/brand.css",
     "./auth": "./dist/auth/index.js",
     "./breadcrumb": "./dist/breadcrumb/index.js",
     "./card": "./dist/card/index.js",

@@ -145,6 +145,8 @@ def test_relation_activity_only_covers_related_issues(scope, request, client_fix
     with (
         mock.patch(f"{view_module}.issue_activity") as task,
         mock.patch(f"{view_module}.base_host", return_value="http://testserver"),
+        # Our view reports after the commit, which a test transaction never reaches.
+        mock.patch("django.db.transaction.on_commit", side_effect=lambda callback, **_: callback()),
     ):
         response = client.post(
             url.format(slug=scope["project"].workspace.slug, project=scope["project"].id, issue=issue.id),

@@ -28,6 +28,7 @@ from plane.db.models import (
     IssueRelation,
     Project,
     ProjectMember,
+    State,
     User,
     WorkspaceMember,
 )
@@ -50,6 +51,8 @@ def _activity():
     """Stub the deferred activity task and base_host (needs APP_BASE_URL, unset in tests)."""
     with (
         mock.patch("plane.app.views.issue.relation.issue_activity") as app_activity,
+        # The view reports after the commit, which a test transaction never reaches.
+        mock.patch("plane.app.views.issue.relation.transaction.on_commit", side_effect=lambda callback: callback()),
         mock.patch("plane.app.views.issue.relation.base_host", return_value="http://testserver"),
         mock.patch("plane.api.views.issue.issue_activity"),
         mock.patch("plane.api.views.issue.base_host", return_value="http://testserver"),
@@ -195,7 +198,8 @@ def _requested_issue_ids(activity):
 @pytest.mark.contract
 @pytest.mark.django_db
 class TestRelationCreateVisibility:
-    @pytest.mark.parametrize("relation_type", ["blocked_by", "blocking"])
+    # "blocked_by" and "blocking" also change the status and have their own test below.
+    @pytest.mark.parametrize("relation_type", ["start_before", "start_after"])
     def test_create_skips_work_items_the_caller_cannot_view(
         self,
         _activity,
@@ -224,6 +228,34 @@ class TestRelationCreateVisibility:
         assert _related_rows(other_issue.id).count() == 1
         assert _related_rows(guest_own_issue.id).count() == 1
         assert _requested_issue_ids(_activity) == {str(other_issue.id), str(guest_own_issue.id)}
+
+    def test_blockers_skip_work_items_the_caller_cannot_view(
+        self,
+        member_client,
+        workspace,
+        home_project,
+        other_project,
+        secret_project,
+        home_issue,
+        other_issue,
+        secret_issue,
+        guest_foreign_issue,
+    ):
+        for issue in (home_issue, other_issue, secret_issue, guest_foreign_issue):
+            state = State.objects.create(name="Todo", color="#60646C", group="unstarted", project=issue.project)
+            Issue.objects.filter(pk=issue.pk).update(state=state)
+        payload = {
+            "relation_type": "blocked_by",
+            "issues": [str(secret_issue.id), str(guest_foreign_issue.id), str(other_issue.id)],
+        }
+        response = member_client.post(relation_url(workspace, home_project, home_issue), payload, format="json")
+
+        assert response.status_code == status.HTTP_201_CREATED, response.data
+        assert {str(row["id"]) for row in response.data} == {str(other_issue.id)}
+        assert not _related_rows(secret_issue.id).exists()
+        assert not _related_rows(guest_foreign_issue.id).exists()
+        home_issue.refresh_from_db()
+        assert home_issue.state.is_blocked
 
     def test_create_with_only_hidden_work_items_writes_nothing(
         self, _activity, member_client, workspace, home_project, home_issue, secret_issue
@@ -398,7 +430,7 @@ class TestRelationRemoveVisibility:
     def test_remove_with_visible_other_side_still_works(
         self, member_client, workspace, home_project, home_issue, other_issue
     ):
-        relation = _relate(workspace, home_project, other_issue, home_issue, "blocked_by")
+        relation = _relate(workspace, home_project, other_issue, home_issue, "start_before")
         response = member_client.post(
             remove_relation_url(workspace, home_project, home_issue),
             {"related_issue": str(other_issue.id)},

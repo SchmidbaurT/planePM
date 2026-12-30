@@ -90,7 +90,11 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
     fetchIssues("init-loader", { canGroup: true, perPageCount: group_by ? 50 : 100 }, viewId);
   }, [fetchIssues, storeType, group_by, viewId]);
 
-  const groupedIssueIds = issues?.groupedIssueIds as TGroupedIssues | undefined;
+  const loadedGroups = issues?.groupedIssueIds as TGroupedIssues | undefined;
+  const groupedIssueIds =
+    loadedGroups && !isEpic
+      ? Object.fromEntries(Object.keys(loadedGroups).map((groupId) => [groupId, issues.getIssueIds(groupId) ?? []]))
+      : loadedGroups;
   // auth
   const isEditingAllowed = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -99,6 +103,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const { enableInlineEditing, enableQuickAdd, enableIssueCreation } = issues?.viewFlags || {};
 
   const canEditProperties = useCallback(
+    // oxlint-disable-next-line no-shadow -- unchanged from Plane
     (projectId: string | undefined) => {
       const isEditingAllowedBasedOnProject =
         canEditPropertiesBasedOnProject && projectId ? canEditPropertiesBasedOnProject(projectId) : isEditingAllowed;
@@ -138,6 +143,7 @@ export const BaseListRoot = observer(function BaseListRoot(props: IBaseListRoot)
   const handleCollapsedGroups = useCallback(
     (value: string) => {
       if (workspaceSlug) {
+        // oxlint-disable-next-line no-shadow -- unchanged from Plane
         let collapsedGroups = issuesFilter?.issueFilters?.kanbanFilters?.group_by || [];
         if (collapsedGroups.includes(value)) {
           collapsedGroups = collapsedGroups.filter((_value) => _value != value);

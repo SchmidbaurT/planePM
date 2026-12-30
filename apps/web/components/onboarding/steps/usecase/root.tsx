@@ -50,6 +50,7 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
       use_case: formData.use_case && formData.use_case.length > 0 ? formData.use_case.join(". ") : undefined,
     };
     try {
+      // oxlint-disable-next-line no-unused-expressions -- unchanged from Plane
       [await updateUserProfile(profileUpdatePayload)];
       setToast({
         type: "success",
@@ -78,12 +79,16 @@ export const UseCaseSetupStep = observer(function UseCaseSetupStep({ handleStepC
   };
 
   // derived values
+  // oxlint-disable-next-line no-unneeded-ternary -- unchanged from Plane
   const isButtonDisabled = !isSubmitting && isValid ? false : true;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-10">
       {/* Header */}
-      <CommonOnboardingHeader title="What brings you to Plane?" description="Tell us your goals and team size." />
+      <CommonOnboardingHeader
+        title="What brings you to SchmidbaurPM?"
+        description="Tell us your goals and team size."
+      />
 
       {/* Use Case Selection */}
       <fieldset className="flex min-w-0 flex-col gap-3">
