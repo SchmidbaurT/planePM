@@ -16,10 +16,13 @@ import { useDateConflicts } from "@/hooks/use-project-relations";
 export const DateConflictSign = observer(function DateConflictSign({
   projectId,
   issueId,
+  phaseIssueIds,
   isClosed = false,
 }: {
   projectId: string | null | undefined;
-  issueId: string;
+  issueId?: string;
+  /** For the row of a phase: everything that belongs to it */
+  phaseIssueIds?: Set<string>;
   /** The row also stands for the work items below it, because they are not shown */
   isClosed?: boolean;
 }) {
@@ -27,6 +30,7 @@ export const DateConflictSign = observer(function DateConflictSign({
     issue: { getIssueById },
   } = useIssueDetail();
   const isConcerned = ({ target_id }: TTimelineRelation) => {
+    if (phaseIssueIds) return phaseIssueIds.has(target_id);
     const seen = new Set<string>();
     for (let id: string | null | undefined = target_id; id && !seen.has(id); id = getIssueById(id)?.parent_id) {
       if (id === issueId) return true;

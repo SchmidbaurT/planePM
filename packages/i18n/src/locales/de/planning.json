@@ -94,6 +94,7 @@
     "clear_blockers": "Letzte Blockade entfernen und den vorherigen Status dieses Arbeitselements wiederherstellen.",
     "project_overview": "Projektübersicht",
     "phase": "Stufe",
-    "phases": "Stufen"
+    "phases": "Stufen",
+    "project_plan": "Projektplan"
   }
 }

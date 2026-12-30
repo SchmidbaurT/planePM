@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- unchanged from Plane */
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { ArrowNarrowRightOutline } from "@makeplane/propel/icons";
@@ -70,6 +71,19 @@ export const BlockRow = observer(function BlockRow(props: Props) {
       observer.unobserve(timelineBlock);
     };
   }, [block]);
+
+  // The observer only reports a block that appears or disappears, not one that is passed while out of sight
+  useEffect(() => {
+    const container = document.querySelector("#gantt-container");
+    if (!isHidden || !container) return;
+    const update = () => {
+      if (block?.position)
+        setIsBlockHiddenOnLeft(container.scrollLeft > block.position.marginLeft + block.position.width);
+    };
+    update();
+    container.addEventListener("scroll", update, { passive: true });
+    return () => container.removeEventListener("scroll", update);
+  }, [block, isHidden]);
 
   // hide the block if it doesn't have start and target dates and showAllBlocks is false
   if (!block || !block.data || (!showAllBlocks && !(block.start_date && block.target_date))) return null;

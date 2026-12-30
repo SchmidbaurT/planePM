@@ -9,4 +9,5 @@ export const CORE_GANTT_TIMELINE_TYPE = {
   MODULE: "MODULE",
   PROJECT: "PROJECT",
   GROUPED: "GROUPED",
+  PLAN: "PLAN",
 } as const;

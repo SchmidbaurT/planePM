@@ -13,18 +13,19 @@ import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IBlockUpdateData, TIssue } from "@plane/types";
 import { EIssuesStoreType, EIssueLayoutTypes, GANTT_TIMELINE_TYPE } from "@plane/types";
-import { renderFormattedDate, renderFormattedPayloadDate } from "@plane/utils";
+import { renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { TimeLineTypeContext } from "@/components/gantt-chart/contexts";
 import { GanttChartRoot } from "@/components/gantt-chart/root";
-import { MilestoneKindIcon, TimelineDeadlines } from "@/components/gantt-chart/deadlines";
+import { TimelineDeadlines } from "@/components/gantt-chart/deadlines";
 import { TimelineDependencies } from "@/components/gantt-chart/dependencies";
 import { IssueGanttSidebar } from "@/components/gantt-chart/sidebar/issues/sidebar";
 // hooks
 import { useIssues } from "@/hooks/store/use-issues";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { getExpandedHierarchyIds, getHierarchyRows, getResourceConflict } from "@/helpers/planning";
-import { MilestoneTimelineToolbar, MilestoneTimelineMarker, useMilestones } from "@/components/project/milestones";
+import { getMilestoneRows } from "@/components/project/milestone-rows";
+import { MilestoneTimelineToolbar, useMilestones } from "@/components/project/milestones";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
@@ -236,35 +237,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
                   showAllBlocks
                   enableDependency
                   isEpic={isEpic}
-                  extraRows={milestones?.map((milestone) => ({
-                    id: milestone.id,
-                    sidebar: (
-                      <button
-                        type="button"
-                        className="min-w-0 text-left text-12"
-                        onClick={() => setSelectedMilestone(milestone.id)}
-                        title={`${milestone.name} · ${milestone.owner_name} · ${renderFormattedDate(milestone.target_date)}`}
-                      >
-                        <span className="flex items-center gap-1.5 font-medium">
-                          <MilestoneKindIcon kind={milestone.kind} className="text-tertiary" />
-                          <span className="truncate">{milestone.name}</span>
-                        </span>
-                        <span className="block truncate text-10 text-secondary">
-                          {milestone.owner_name} ·{" "}
-                          {[milestone.target_date, milestone.end_date]
-                            .filter(Boolean)
-                            .map((date) => renderFormattedDate(date))
-                            .join(" – ")}
-                        </span>
-                      </button>
-                    ),
-                    chart: (
-                      <MilestoneTimelineMarker
-                        milestone={milestone}
-                        onOpen={() => setSelectedMilestone(milestone.id)}
-                      />
-                    ),
-                  }))}
+                  extraRows={getMilestoneRows(milestones, setSelectedMilestone)}
                 />
               )}
             </div>

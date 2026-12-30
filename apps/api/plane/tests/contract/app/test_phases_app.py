@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 import json
+from datetime import date
 from uuid import uuid4
 
 import pytest
@@ -10,7 +11,7 @@ from rest_framework.test import APIClient
 
 from plane.bgtasks.issue_activities_task import issue_activity
 from plane.db.models import Issue, IssueActivity, Project, ProjectMember, State, User, Workspace, WorkspaceMember
-from plane.schmidbaur.models import IssueExtension, Phase
+from plane.schmidbaur.models import IssueExtension, Phase, ProjectPhase
 from plane.tests.factories import ProjectFactory
 from plane.utils.phases import DEFAULT_PHASES, create_default_phases, read_phase_id
 
@@ -48,8 +49,8 @@ def client_with_role(workspace, role):
     return client
 
 
-def add(project, name="Task", parent=None, phase=None):
-    issue = Issue.objects.create(project=project, name=name, parent=parent, state=project.project_state.first())
+def add(project, name="Task", parent=None, phase=None, **data):
+    issue = Issue.objects.create(project=project, name=name, parent=parent, state=project.project_state.first(), **data)
     if phase:
         IssueExtension.objects.create(issue=issue, phase=phase)
     return issue
@@ -268,17 +269,31 @@ class TestWorkItems:
 
 @pytest.mark.django_db(transaction=True)
 @pytest.mark.usefixtures("resource_database_guard")
-def test_template_keeps_phases_that_are_still_in_use(session_client, workspace, project, phases):
+def test_template_keeps_phases_that_are_still_in_use(session_client, workspace, project, phases, create_user):
     root = f"/api/workspaces/{workspace.slug}"
     add(project, "paint", phase=phases["Lackieren"])
-    add(project, "design", phase=phases["Konstruktion"])
+    add(project, "design", phase=phases["Konstruktion"], start_date=date(2027, 3, 1), target_date=date(2027, 3, 5))
+    ProjectPhase.objects.create(
+        project=project,
+        phase=phases["Konstruktion"],
+        start_date=date(2027, 3, 1),
+        end_date=date(2027, 3, 4),
+        owner=create_user,
+    )
+    ProjectPhase.objects.create(project=project, phase=phases["Versand"], is_needed=False)
     data = {"name": "Template", "source_project_id": str(project.id)}
     response = session_client.post(f"{root}/project-templates/", data, format="json")
     assert response.status_code == 201, response.content
     Phase.objects.filter(pk=phases["Lackieren"].pk).update(is_active=False)
     data = {"name": "Next", "identifier": "NEXT", "template_id": response.json()["id"]}
+    data["template_start_date"] = "2027-05-03"
     response = session_client.post(f"{root}/projects/", data, format="json")
     assert response.status_code == 201, response.content
     copies = {issue.name: read_phase_id(issue) for issue in Issue.objects.filter(project__identifier="NEXT")}
     assert copies == {"paint": None, "design": phases["Konstruktion"].id}
     assert Project.objects.filter(identifier="NEXT").exists()
+    plan = ProjectPhase.objects.filter(project__identifier="NEXT").order_by("phase__sort_order")
+    assert list(plan.values_list("phase__name", "start_date", "end_date", "owner", "is_needed")) == [
+        ("Konstruktion", date(2027, 5, 3), date(2027, 5, 6), None, True),
+        ("Versand", None, None, None, False),
+    ]

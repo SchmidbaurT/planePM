@@ -5,7 +5,7 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
-import type { TPhase } from "@plane/types";
+import type { TPhase, TProjectPhase } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 class PhaseService extends APIService {
@@ -34,6 +34,22 @@ class PhaseService extends APIService {
   }
   async order(workspaceSlug: string, phaseIds: string[]): Promise<TPhase[]> {
     return (await this.post(`${this.root(workspaceSlug)}order/`, { phase_ids: phaseIds })).data;
+  }
+
+  private planUrl(workspaceSlug: string, projectId: string) {
+    return `/api/workspaces/${workspaceSlug}/projects/${projectId}/phase-plan/`;
+  }
+
+  async plan(workspaceSlug: string, projectId: string): Promise<TProjectPhase[]> {
+    return (await this.get(this.planUrl(workspaceSlug, projectId))).data;
+  }
+  /** Changes only the given fields of the given phases, all of them or none. */
+  async savePlan(
+    workspaceSlug: string,
+    projectId: string,
+    changes: (Pick<TProjectPhase, "phase_id"> & Partial<TProjectPhase>)[]
+  ): Promise<TProjectPhase[]> {
+    return (await this.patch(this.planUrl(workspaceSlug, projectId), changes)).data;
   }
 }
 

@@ -94,6 +94,7 @@
     "clear_blockers": "Hapus penghambat terakhir dan kembalikan item kerja ini ke status sebelumnya.",
     "project_overview": "Ringkasan proyek",
     "phase": "Tahap",
-    "phases": "Tahap"
+    "phases": "Tahap",
+    "project_plan": "Rencana proyek"
   }
 }

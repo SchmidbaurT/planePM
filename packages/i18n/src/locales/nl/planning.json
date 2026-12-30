@@ -94,6 +94,7 @@
     "clear_blockers": "De laatste blokkade verwijderen en dit werkitem terugzetten naar de vorige status.",
     "project_overview": "Projectoverzicht",
     "phase": "Fase",
-    "phases": "Fasen"
+    "phases": "Fasen",
+    "project_plan": "Projectplan"
   }
 }

@@ -4,10 +4,12 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow, no-array-sort -- unchanged from Plane */
 import React, { useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams, usePathname } from "next/navigation";
+import { TimelineOutline } from "@makeplane/propel/icons";
 import { EUserPermissionsLevel, EUserPermissions } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
 import {
@@ -87,6 +89,16 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: true,
         sortOrder: 1,
+      },
+      {
+        i18n_key: "planning.project_plan",
+        key: "project_plan",
+        name: "Project plan",
+        href: `/${workspaceSlug}/projects/${projectId}/plan`,
+        icon: TimelineOutline,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: true,
+        sortOrder: 1.5,
       },
       {
         i18n_key: "sidebar.cycles",

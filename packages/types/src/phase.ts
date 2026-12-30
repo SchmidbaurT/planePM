@@ -14,3 +14,12 @@ export type TPhase = {
   /** Switched off phases stay on the work items that have them, but can no longer be chosen. */
   is_active: boolean;
 };
+
+/** What a project plans for a phase. A phase without one is needed and has no dates yet. */
+export type TProjectPhase = {
+  phase_id: string;
+  start_date: string | null;
+  end_date: string | null;
+  owner_id: string | null;
+  is_needed: boolean;
+};

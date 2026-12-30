@@ -27,7 +27,15 @@ export const QuarterChartView = observer(function QuarterChartView(_props: any) 
     <div className={`absolute top-0 left-0 flex h-max min-h-full w-max`}>
       {currentViewData &&
         quarterBlocks?.map((quarterBlock, rootIndex) => (
-          <div key={`month-${quarterBlock.quarterNumber}-${quarterBlock.year}`} className="relative flex flex-col">
+          <div
+            key={`month-${quarterBlock.quarterNumber}-${quarterBlock.year}`}
+            className="relative flex flex-col"
+            // The first and the last quarter may have one month only. Its title must not make it wider than its
+            // days, or everything after it is beside its month.
+            style={{
+              width: currentViewData.data.dayWidth * quarterBlock.children.reduce((sum, { days }) => sum + days, 0),
+            }}
+          >
             {/** Header Div */}
             <div
               className="sticky top-0 z-[5] w-full flex-shrink-0 bg-surface-1 after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:border-b after:border-subtle-1"
@@ -36,7 +44,7 @@ export const QuarterChartView = observer(function QuarterChartView(_props: any) 
               }}
             >
               {/** Main Quarter Title */}
-              <div className="inline-flex h-7 w-full justify-between border-r-[0.5px] border-b-[0.5px] border-subtle-1">
+              <div className="inline-flex h-7 w-full justify-between overflow-x-clip border-r-[0.5px] border-b-[0.5px] border-subtle-1">
                 <div
                   className="sticky z-[1] my-1 flex items-center bg-surface-1 px-3 py-1 text-body-sm-regular whitespace-nowrap text-secondary capitalize"
                   style={{

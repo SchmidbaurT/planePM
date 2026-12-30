@@ -94,6 +94,7 @@
     "clear_blockers": "Odstrániť posledné blokovanie a vrátiť túto pracovnú položku do predchádzajúceho stavu.",
     "project_overview": "Prehľad projektov",
     "phase": "Fáza",
-    "phases": "Fázy"
+    "phases": "Fázy",
+    "project_plan": "Plán projektu"
   }
 }

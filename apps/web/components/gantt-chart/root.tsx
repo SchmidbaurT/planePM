@@ -36,6 +36,8 @@ type GanttChartRootProps = {
   showToday?: boolean;
   isEpic?: boolean;
   initialView?: TGanttViews;
+  /** What to start with when nobody has chosen a zoom here before */
+  defaultView?: TGanttViews;
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   itemCount?: number;
   dependencyOverlay?: React.ReactNode;
@@ -68,6 +70,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
     updateBlockDates,
     isEpic = false,
     initialView,
+    defaultView,
     extraRows,
     itemCount,
     dependencyOverlay,
@@ -107,6 +110,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
       updateBlockDates={updateBlockDates}
       isEpic={isEpic}
       initialView={initialView}
+      defaultView={defaultView}
       extraRows={extraRows}
       itemCount={itemCount}
       dependencyOverlay={dependencyOverlay}

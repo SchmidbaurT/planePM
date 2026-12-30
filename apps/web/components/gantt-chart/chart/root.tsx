@@ -58,6 +58,7 @@ type ChartViewRootProps = {
   showToday: boolean;
   isEpic?: boolean;
   initialView?: TGanttViews;
+  defaultView?: TGanttViews;
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   itemCount?: number;
   dependencyOverlay?: React.ReactNode;
@@ -121,6 +122,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     updateBlockDates,
     isEpic = false,
     initialView,
+    defaultView,
     extraRows,
     itemCount,
     dependencyOverlay,
@@ -239,7 +241,12 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
   // handling the scroll positioning from left and right
   useEffect(() => {
     const position = loadTimelinePosition(positionKey);
-    updateCurrentViewRenderPayload(null, initialView ?? position?.view ?? currentView, undefined, position);
+    updateCurrentViewRenderPayload(
+      null,
+      initialView ?? position?.view ?? defaultView ?? currentView,
+      undefined,
+      position
+    );
     return () => {
       if (scrollTimer.current !== null) clearTimeout(scrollTimer.current);
     };
