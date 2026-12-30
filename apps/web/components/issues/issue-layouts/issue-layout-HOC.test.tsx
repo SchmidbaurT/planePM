@@ -26,7 +26,7 @@ vi.mock("@/hooks/store/use-issues", () => ({ useIssues: () => ({ issues: current
 vi.mock("@/hooks/use-issues-actions", () => ({ useIssuesActions: () => ({ fetchIssues: current.fetchIssues }) }));
 vi.mock("./empty-states", () => ({ IssueLayoutEmptyState: () => <p>empty</p> }));
 
-type TRow = { id: string; name: string };
+type TRow = { id: string; name: string; parent_id?: string };
 const answer = (rows: TRow[], next = false) =>
   ({
     results: rows,
@@ -41,6 +41,7 @@ let map: Record<string, TRow>;
 let store: ProjectIssues;
 let requests: { params: Record<string, unknown>; signal?: AbortSignal; resolve: (value: TIssuesResponse) => void }[];
 let mounts: number;
+let layout: EIssueLayoutTypes;
 
 function Chart() {
   useEffect(() => {
@@ -57,7 +58,7 @@ const load = async (count: number, options: IssuePaginationOptions = { canGroup:
   await request;
 };
 
-beforeEach(async () => {
+const setUp = async () => {
   vi.useFakeTimers();
   map = observable({});
   requests = [];
@@ -72,8 +73,11 @@ beforeEach(async () => {
     issueDetail: { relation: { extractRelationsFromIssues: () => undefined } },
   };
   const filter = {
-    issueFilters: { displayFilters: { layout: EIssueLayoutTypes.GANTT, order_by: "sort_order" } },
-    getFilterParams: (options: IssuePaginationOptions) => ({ per_page: options.perPageCount }),
+    issueFilters: { displayFilters: { layout, order_by: "sort_order" } },
+    getFilterParams: (options: IssuePaginationOptions, _id: string, cursor?: string) => ({
+      per_page: options.perPageCount,
+      cursor,
+    }),
   };
   store = new ProjectIssues(root as unknown as IIssueRootStore, filter as unknown as IProjectIssuesFilter);
   vi.spyOn(store.issueService, "getIssues").mockImplementation(
@@ -88,6 +92,10 @@ beforeEach(async () => {
   current.fetchIssues = (type: "mutation", options: IssuePaginationOptions) =>
     store.fetchIssues("ws", "p", type, options);
   await load(5);
+};
+beforeEach(() => {
+  layout = EIssueLayoutTypes.GANTT;
+  return setUp();
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -177,4 +185,17 @@ test("a failed refresh leaves the list as it is", async () => {
   window.dispatchEvent(new Event("focus"));
   await wait(0);
   expect(requests).toHaveLength(2);
+});
+
+test("the list loads its second page although sub work items have no row", async () => {
+  layout = EIssueLayoutTypes.LIST;
+  await setUp();
+  const request = store.fetchIssues("ws", "p", "init-loader", { canGroup: false, perPageCount: 100 });
+  const tasks = rows(100).map((row, index) => (index < 90 ? Object.assign(row, { parent_id: "99" }) : row));
+  requests.pop()!.resolve(answer(tasks, true));
+  await request;
+  expect(store.getIssueIds()).toHaveLength(10);
+  expect(store.getLoadedIssueCount()).toBe(100);
+  void store.fetchNextIssues("ws", "p");
+  expect(requests[0].params.cursor).toBe("100:1:0");
 });

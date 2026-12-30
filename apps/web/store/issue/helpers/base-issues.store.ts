@@ -69,6 +69,7 @@ export interface IBaseIssuesStore {
   cancelRefresh: () => void;
   // helper methods
   getIssueIds: (groupId?: string, subGroupId?: string) => string[] | undefined;
+  getLoadedIssueCount: (groupId?: string, subGroupId?: string) => number;
   issuesSortWithOrderBy(issueIds: string[], key: Partial<TIssueOrderByOptions>): string[];
   getPaginationData(groupId: string | undefined, subGroupId: string | undefined): TPaginationData | undefined;
   getIssueLoader(groupId?: string, subGroupId?: string): TLoader;
@@ -311,36 +312,48 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     return displayFilters?.layout === "kanban" ? displayFilters?.sub_group_by : undefined;
   }
 
-  getIssueIds = (groupId?: string, subGroupId?: string) => {
+  /** Every loaded work item of a group, sub work items included. */
+  private getLoadedIssueIds(groupId?: string, subGroupId?: string): string[] | undefined {
     const groupedIssueIds = this.groupedIssueIds;
 
     if (!groupedIssueIds) return undefined;
 
-    const selectRows = (ids: string[]) => {
-      const layout = this.issueFilterStore.issueFilters?.displayFilters?.layout;
-      if (layout !== EIssueLayoutTypes.LIST && layout !== EIssueLayoutTypes.SPREADSHEET) return ids;
-      const visibleIds = Object.values(groupedIssueIds).flatMap((group) =>
-        Array.isArray(group) ? group : Object.values(group).flat()
-      );
-      const issueMap = Object.fromEntries(visibleIds.map((id) => [id, this.rootIssueStore.issues.getIssueById(id)]));
-      const roots = new Set(getHierarchyRootIds(visibleIds, issueMap));
-      return ids.filter((id) => roots.has(id));
-    };
-
     const allIssues = groupedIssueIds[ALL_ISSUES] ?? [];
     if (!this.groupBy && !this.subGroupBy && allIssues && Array.isArray(allIssues)) {
-      return selectRows(allIssues);
+      return allIssues;
     }
 
     if (this.groupBy && groupId && groupedIssueIds?.[groupId] && Array.isArray(groupedIssueIds[groupId])) {
-      return selectRows(groupedIssueIds[groupId] ?? []);
+      return groupedIssueIds[groupId] ?? [];
     }
 
     if (this.groupBy && this.subGroupBy && groupId && subGroupId) {
-      return selectRows((groupedIssueIds as TSubGroupedIssues)[groupId]?.[subGroupId] ?? []);
+      return (groupedIssueIds as TSubGroupedIssues)[groupId]?.[subGroupId] ?? [];
     }
 
     return undefined;
+  }
+
+  getLoadedIssueCount = (groupId?: string, subGroupId?: string) =>
+    this.getLoadedIssueIds(groupId, subGroupId)?.length ?? 0;
+
+  /** The rows of a group. List and table show sub work items below their parent, so they are left out there. */
+  getIssueIds = (groupId?: string, subGroupId?: string) => {
+    const ids = this.getLoadedIssueIds(groupId, subGroupId);
+    const layout = this.issueFilterStore.issueFilters?.displayFilters?.layout;
+    if (
+      !ids ||
+      !this.groupedIssueIds ||
+      (layout !== EIssueLayoutTypes.LIST && layout !== EIssueLayoutTypes.SPREADSHEET)
+    )
+      return ids;
+
+    const visibleIds = Object.values(this.groupedIssueIds).flatMap((group) =>
+      Array.isArray(group) ? group : Object.values(group).flat()
+    );
+    const issueMap = Object.fromEntries(visibleIds.map((id) => [id, this.rootIssueStore.issues.getIssueById(id)]));
+    const roots = new Set(getHierarchyRootIds(visibleIds, issueMap));
+    return ids.filter((id) => roots.has(id));
   };
 
   // The Issue Property corresponding to the order by value
@@ -453,8 +466,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
    * @returns next page cursor or undefined
    */
   getNextCursor = (groupId: string | undefined, subGroupId: string | undefined): string | undefined => {
-    const groupedIssues = this.getIssueIds(groupId, subGroupId) ?? [];
-    const currentIssueCount = groupedIssues.length;
+    const currentIssueCount = this.getLoadedIssueCount(groupId, subGroupId);
 
     if (!this.paginationOptions) return;
 

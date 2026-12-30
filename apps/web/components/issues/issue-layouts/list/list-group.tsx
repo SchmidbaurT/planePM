@@ -108,7 +108,7 @@ export const ListGroup = observer(function ListGroup(props: Props) {
   const projectState = useProjectState();
 
   const {
-    issues: { getGroupIssueCount, getPaginationData, getIssueLoader },
+    issues: { getGroupIssueCount, getLoadedIssueCount, getPaginationData, getIssueLoader },
   } = useIssuesStore();
 
   const [intersectionElement, setIntersectionElement] = useState<HTMLDivElement | null>(null);
@@ -125,7 +125,8 @@ export const ListGroup = observer(function ListGroup(props: Props) {
 
   const shouldLoadMore =
     nextPageResults === undefined && groupIssueCount !== undefined && groupIssueIds
-      ? groupIssueIds.length < groupIssueCount
+      ? // sub work items are loaded too, but have no row of their own here
+        getLoadedIssueCount(group.id) < groupIssueCount
       : !!nextPageResults;
 
   const loadMore = isPaginating ? (
