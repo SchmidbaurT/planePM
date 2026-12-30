@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { MoreHorizontalOutline } from "@makeplane/propel/icons";
 // types
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
@@ -63,8 +63,8 @@ export const ViewQuickActions = observer(function ViewQuickActions(props: Props)
     copyUrlToClipboard(viewLink).then(() => {
       setToast({
         type: "success",
-        title: "Link Copied!",
-        message: "View link copied to clipboard.",
+        title: localText("Link Copied!"),
+        message: localText("View link copied to clipboard."),
       });
     });
   const handleOpenInNewTab = () => window.open(`/${viewLink}`, "_blank");

@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
 import { AnchorButton } from "@makeplane/propel/components/anchor-button";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // components
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
 import { SETTINGS_DOCS_URLS } from "@plane/constants";
@@ -76,7 +76,7 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
               />
               {/* active estimates section */}
               <div className="mt-12 flex flex-col gap-y-4">
-                <SettingsHeading title="Estimates list" variant="h6" />
+                <SettingsHeading title={localText("Estimates list")} variant="h6" />
                 <EstimateList
                   estimateIds={[currentActiveEstimateId]}
                   isAdmin={isAdmin}
@@ -107,7 +107,7 @@ export const EstimateRoot = observer(function EstimateRoot(props: TEstimateRoot)
           {archivedEstimateIds && archivedEstimateIds.length > 0 && (
             <div className="mt-12 flex flex-col gap-y-4">
               <SettingsHeading
-                title="Archived estimates"
+                title={localText("Archived estimates")}
                 description={
                   <>
                     Estimates have gone through a change, these are the estimates you had in your older versions which

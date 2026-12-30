@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // plane package imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { TChartData } from "@plane/types";
 import { cn } from "@plane/utils";
@@ -74,7 +74,7 @@ const ProjectInsights = observer(function ProjectInsights() {
             <Suspense fallback={<ProjectInsightsLoader />}>
               <RadarChart
                 className={cn(ANALYTICS_CHART_HEIGHT_CLASSNAME, "w-full text-accent-primary xl:w-3/5")}
-                data={projectInsightsData}
+                data={projectInsightsData.map(({ key, name, count }) => ({ key, name: localText(name), count }))}
                 dataKey="key"
                 radars={[
                   {
@@ -107,7 +107,7 @@ const ProjectInsights = observer(function ProjectInsights() {
               </div>
               {projectInsightsData?.map((item) => (
                 <div key={item.key} className="flex items-center justify-between text-body-xs-regular text-primary">
-                  <div>{item.name}</div>
+                  <div>{localText(item.name)}</div>
                   <div className="flex items-center gap-1">
                     {/* <TrendPiece key={item.key} size='xs' /> */}
                     <div className="text-secondary">{item.count}</div>

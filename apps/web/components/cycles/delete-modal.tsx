@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams, useSearchParams } from "next/navigation";
 // types
 import { PROJECT_ERROR_MESSAGES } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { ICycle } from "@plane/types";
 // ui
@@ -49,8 +51,8 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
           if (cycleId || peekCycle) router.push(`/${workspaceSlug}/projects/${projectId}/cycles`);
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Cycle deleted successfully.",
+            title: localText("Success!"),
+            message: localText("Cycle deleted successfully."),
           });
         })
         .catch((errors) => {
@@ -68,8 +70,8 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
     } catch {
       setToast({
         type: "error",
-        title: "Warning!",
-        message: "Something went wrong please try again later.",
+        title: localText("Warning!"),
+        message: localText("Something went wrong please try again later."),
       });
     }
 
@@ -82,12 +84,16 @@ export const CycleDeleteModal = observer(function CycleDeleteModal(props: ICycle
       handleSubmit={formSubmit}
       isSubmitting={loader}
       isOpen={isOpen}
-      title="Delete cycle"
+      title={localText("Delete cycle")}
       content={
         <>
-          Are you sure you want to delete cycle{' "'}
+          {localText("Are you sure you want to delete cycle")}
+          {' "'}
           <span className="font-medium break-words text-primary">{cycle?.name}</span>
-          {'"'}? All of the data related to the cycle will be permanently removed. This action cannot be undone.
+          {'"'}
+          {localText(
+            "? All of the data related to the cycle will be permanently removed. This action cannot be undone."
+          )}
         </>
       }
     />

@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/img-redundant-alt -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -89,8 +92,8 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
       console.log("error", error);
       setToast({
         type: "error",
-        title: "Error",
-        message: error.error || "Something went wrong",
+        title: localText("Error"),
+        message: error.error || localText("Something went wrong"),
       });
     } finally {
       setIsImageUploading(false);
@@ -127,7 +130,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Upload image</DialogTitle>
+              <DialogTitle>{localText("Upload image")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody tabIndex={0}>
@@ -145,7 +148,13 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                     {image !== null || (value && value !== "") ? (
                       <>
                         <div className="absolute top-2 right-2 z-40">
-                          <Button type="button" variant="secondary" size="xs" stretch="auto" label="Edit" />
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="xs"
+                            stretch="auto"
+                            label={localText("Edit")}
+                          />
                         </div>
                         <img
                           src={image ? URL.createObjectURL(image) : value ? getFileURL(value) : ""}
@@ -157,7 +166,7 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                       <div>
                         <UserOutline className="mx-auto h-16 w-16 text-secondary" />
                         <span className="mt-2 block text-body-xs-medium text-secondary">
-                          {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                          {isDragActive ? localText("Drop image here to upload") : localText("Drag & drop image here")}
                         </span>
                       </div>
                     )}
@@ -168,12 +177,14 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
                 {fileRejections.length > 0 && (
                   <p className="text-body-xs-regular text-danger-primary">
                     {fileRejections[0].errors[0].code === "file-too-large"
-                      ? "The image size cannot exceed 5 MB."
-                      : "Please upload a file in a valid format."}
+                      ? localText("The image size cannot exceed 5 MB.")
+                      : localText("Please upload a file in a valid format.")}
                   </p>
                 )}
               </div>
-              <p className="text-body-xs-regular text-secondary">File formats supported- .jpeg, .jpg, .png, .webp</p>
+              <p className="text-body-xs-regular text-secondary">
+                {localText("File formats supported- .jpeg, .jpg, .png, .webp")}
+              </p>
             </div>
           </DialogBody>
         </DialogMain>
@@ -183,18 +194,18 @@ export const WorkspaceImageUploadModal = observer(function WorkspaceImageUploadM
               variant="danger"
               size="md"
               stretch="auto"
-              label={isRemoving ? "Removing" : "Remove"}
+              label={isRemoving ? localText("Removing") : localText("Remove")}
               onClick={handleImageRemove}
               disabled={!value}
               loading={isRemoving}
             />
           </DialogInfo>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label={localText("Cancel")} onClick={handleClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={isImageUploading ? "Uploading" : "Upload & Save"}
+            label={isImageUploading ? localText("Uploading") : localText("Upload & Save")}
             onClick={handleSubmit}
             disabled={!image}
             loading={isImageUploading}

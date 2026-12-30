@@ -8,7 +8,7 @@ import React from "react";
 import { Link } from "react-router";
 import { DefaultTabOutline, MoreHorizontalOutline, PinOutline } from "@makeplane/propel/icons";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import {
   Menu,
   MenuContent,
@@ -70,11 +70,15 @@ export function TabNavigationOverflowMenu({ overflowItems, isActive, tabPreferen
                 <MenuSubmenuTrigger label={`${t(item.i18n_key)} — ${t("aria_labels.common.more_actions")}`} />
                 <MenuSubmenuContent>
                   {isHidden && (
-                    <MenuItem icon={<Icon icon={PinOutline} />} label="Show" onClick={() => onShow(item.key)} />
+                    <MenuItem
+                      icon={<Icon icon={PinOutline} />}
+                      label={localText("Show")}
+                      onClick={() => onShow(item.key)}
+                    />
                   )}
                   <MenuItem
                     icon={<Icon icon={DefaultTabOutline} />}
-                    label={isDefault ? "Clear default" : "Set as default"}
+                    label={isDefault ? localText("Clear default") : localText("Set as default")}
                     onClick={() => onToggleDefault(item.key)}
                   />
                 </MenuSubmenuContent>

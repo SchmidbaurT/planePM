@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 import { RefreshOutline } from "@makeplane/propel/icons";
@@ -28,7 +29,7 @@ export const NameDescriptionUpdateStatus = observer(function NameDescriptionUpda
           <RefreshOutline className="size-3.5 animate-spin text-tertiary" />
         )}
         <span className="text-body-xs-regular text-tertiary">
-          {isSubmitting === "submitting" ? "Saving..." : "Saved"}
+          {isSubmitting === "submitting" ? localText("Saving...") : localText("Saved")}
         </span>
       </div>
     </>

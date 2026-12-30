@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { Badge } from "@makeplane/propel/components/badge";
@@ -27,10 +28,12 @@ export const PageOfflineBadge = observer(function PageOfflineBadge({ page }: Pro
 
   return (
     <Tooltip
-      label="You are offline. You can continue making changes. They will be synced when you are back online."
+      label={localText(
+        "You are offline. You can continue making changes. They will be synced when you are back online."
+      )}
       layout="stacked"
     >
-      <Badge variant="neutral" size="sm" startIcon={<Icon icon={WebDisabledOutline} />} label="Offline" />
+      <Badge variant="neutral" size="sm" startIcon={<Icon icon={WebDisabledOutline} />} label={localText("Offline")} />
     </Tooltip>
   );
 });

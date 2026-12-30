@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -45,15 +46,16 @@ export const StateDeleteModal = observer(function StateDeleteModal(props: TState
       if ((err as { status?: number })?.status === 400)
         setToast({
           type: "error",
-          title: "Error!",
-          message:
-            "This state contains some work items within it, please move them to some other state to delete this state.",
+          title: localText("Error!"),
+          message: localText(
+            "This state contains some work items within it, please move them to some other state to delete this state."
+          ),
         });
       else
         setToast({
           type: "error",
-          title: "Error!",
-          message: "State could not be deleted. Please try again.",
+          title: localText("Error!"),
+          message: localText("State could not be deleted. Please try again."),
         });
     } finally {
       setIsDeleteLoading(false);
@@ -66,11 +68,14 @@ export const StateDeleteModal = observer(function StateDeleteModal(props: TState
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete State"
+      title={localText("Delete State")}
       content={
         <>
-          Are you sure you want to delete state- <span className="font-medium text-primary">{data?.name}</span>? All of
-          the data related to the state will be permanently removed. This action cannot be undone.
+          {localText("Are you sure you want to delete state- ")}
+          <span className="font-medium text-primary">{data?.name}</span>
+          {localText(
+            "? All of the data related to the state will be permanently removed. This action cannot be undone."
+          )}
         </>
       }
     />

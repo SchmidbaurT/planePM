@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { ChevronDownOutline, DeleteOutline, LinkOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -78,15 +78,15 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
       await deleteMemberInvitation(workspaceSlug.toString(), invitationDetails.id);
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Invitation removed successfully.",
+        title: localText("Success!"),
+        message: localText("Invitation removed successfully."),
       });
     } catch (err: unknown) {
       const error = err as { error?: string };
       setToast({
         type: "error",
-        title: "Error!",
-        message: error?.error || "Something went wrong. Please try again.",
+        title: localText("Error!"),
+        message: error?.error || localText("Something went wrong. Please try again."),
       });
     }
   };
@@ -164,14 +164,15 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
                   const error = err as { error?: string };
                   setToast({
                     type: "error",
-                    title: "Error!",
-                    message: error?.error || "An error occurred while updating member role. Please try again.",
+                    title: localText("Error!"),
+                    message:
+                      error?.error || localText("An error occurred while updating member role. Please try again."),
                   });
                 });
               }}
               getValues={() => roleOptions}
               getOptionValue={(role) => String(role.key)}
-              getOptionLabel={(role) => role.label}
+              getOptionLabel={(role) => localText(role.label)}
               disabled={!hasRoleChangeAccess}
               showSearch={false}
               pinSelected={false}
@@ -180,7 +181,7 @@ export const WorkspaceInvitationsListItem = observer(function WorkspaceInvitatio
                 variant="pill-sm"
                 appendIcon={hasRoleChangeAccess ? <ChevronDownOutline /> : undefined}
               >
-                <span className="min-w-0 truncate">{ROLE[invitationDetails.role]}</span>
+                <span className="min-w-0 truncate">{localText(ROLE[invitationDetails.role])}</span>
               </Select.Trigger>
             </Select>
           </SelectDropdownPlacementContext.Provider>

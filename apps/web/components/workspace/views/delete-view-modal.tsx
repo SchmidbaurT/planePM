@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 // Plane Imports
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IWorkspaceView } from "@plane/types";
 // hooks
 import { useGlobalView } from "@/hooks/store/use-global-view";
@@ -41,8 +41,8 @@ export const DeleteGlobalViewModal = observer(function DeleteGlobalViewModal(pro
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to delete the view. Please try again.",
+        title: localText("Error!"),
+        message: localText("Failed to delete the view. Please try again."),
       });
     }
 

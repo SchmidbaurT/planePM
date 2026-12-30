@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { MoreHorizontalOutline } from "@makeplane/propel/icons";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import type { IconButtonSize } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -65,8 +67,8 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
     copyUrlToClipboard(moduleLink).then(() => {
       setToast({
         type: "success",
-        title: "Link Copied!",
-        message: "Module link copied to clipboard.",
+        title: localText("Link Copied!"),
+        message: localText("Module link copied to clipboard."),
       });
     });
   const handleOpenInNewTab = () => window.open(`/${moduleLink}`, "_blank");
@@ -76,15 +78,15 @@ export const ModuleQuickActions = observer(function ModuleQuickActions(props: Pr
       await restoreModule(workspaceSlug, projectId, moduleId);
       setToast({
         type: "success",
-        title: "Restore success",
-        message: "Your module can be found in project modules.",
+        title: localText("Restore success"),
+        message: localText("Your module can be found in project modules."),
       });
       router.push(`/${workspaceSlug}/projects/${projectId}/archives/modules`);
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Module could not be restored. Please try again.",
+        title: localText("Error!"),
+        message: localText("Module could not be restored. Please try again."),
       });
     }
   };

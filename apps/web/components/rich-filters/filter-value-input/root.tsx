@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 
 import { observer } from "mobx-react";
@@ -89,7 +90,7 @@ export const AdditionalFilterValueInput = observer(function AdditionalFilterValu
   return (
     // Fallback
     <div className="flex h-full cursor-not-allowed items-center px-4 text-caption-sm-regular text-placeholder transition-opacity duration-200">
-      Filter type not supported
+      {localText("Filter type not supported")}
     </div>
   );
 });

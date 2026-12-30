@@ -6,7 +6,7 @@
 
 import React, { useState } from "react";
 // types
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TIssue } from "@plane/types";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -56,11 +56,12 @@ export function DeclineIssueModal(props: Props) {
       // TODO: Need to translate the confirmation message
       content={
         <>
-          Are you sure you want to decline work item{" "}
+          {localText("Are you sure you want to decline work item")}{" "}
           <span className="font-medium break-words text-primary">
             {projectDetails?.identifier}-{data?.sequence_id}
           </span>
-          {""}? This action cannot be undone.
+          {""}
+          {localText("? This action cannot be undone.")}
         </>
       }
       primaryButtonText={{

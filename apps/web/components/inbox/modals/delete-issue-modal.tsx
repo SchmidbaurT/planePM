@@ -4,11 +4,13 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import React, { useState } from "react";
 import { observer } from "mobx-react";
 // types
 import { PROJECT_ERROR_MESSAGES } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { TIssue } from "@plane/types";
 // ui
@@ -77,11 +79,12 @@ export const DeleteInboxIssueModal = observer(function DeleteInboxIssueModal({
       // TODO: Need to translate the confirmation message
       content={
         <>
-          Are you sure you want to delete work item{" "}
+          {localText("Are you sure you want to delete work item")}{" "}
           <span className="font-medium break-words text-primary">
             {projectDetails?.identifier}-{data?.sequence_id}
           </span>
-          {""}? The work item will only be deleted from the intake and this action cannot be undone.
+          {""}
+          {localText("? The work item will only be deleted from the intake and this action cannot be undone.")}
         </>
       }
     />

@@ -9,7 +9,7 @@ import Link from "next/link";
 import { Controller, useForm } from "react-hook-form";
 // plane imports
 import { ROLE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { DeactivatedUserOutline, DeleteOutline, MoreHorizontalOutline } from "@makeplane/propel/icons";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -128,11 +128,11 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
     <>
       {isSuspended ? (
         <div className="flex w-32">
-          <Badge variant="neutral" size="sm" label="Suspended" />
+          <Badge variant="neutral" size="sm" label={localText("Suspended")} />
         </div>
       ) : isRoleNonEditable ? (
         <div className="flex w-32">
-          <span>{ROLE[rowData.role]}</span>
+          <span>{localText(ROLE[rowData.role])}</span>
         </div>
       ) : (
         <Controller
@@ -153,19 +153,20 @@ export const AccountTypeColumn = observer(function AccountTypeColumn(props: Acco
 
                     setToast({
                       type: "error",
-                      title: "Error!",
-                      message: errorString ?? "An error occurred while updating member role. Please try again.",
+                      title: localText("Error!"),
+                      message:
+                        errorString ?? localText("An error occurred while updating member role. Please try again."),
                     });
                   });
                 }}
                 getValues={() => ROLE_OPTIONS}
                 getOptionValue={(role) => String(role.key)}
-                getOptionLabel={(role) => role.label}
+                getOptionLabel={(role) => localText(role.label)}
                 showSearch={false}
                 pinSelected={false}
               >
                 <Select.Trigger<TRoleOption> variant="select-ghost-md">
-                  <span className="min-w-0 flex-1 truncate text-left">{ROLE[rowData.role]}</span>
+                  <span className="min-w-0 flex-1 truncate text-left">{localText(ROLE[rowData.role])}</span>
                 </Select.Trigger>
               </Select>
             </div>

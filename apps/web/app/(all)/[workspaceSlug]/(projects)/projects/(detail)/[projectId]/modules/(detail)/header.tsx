@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useCallback, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -133,7 +134,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
               <Breadcrumbs.Item
                 component={
                   <BreadcrumbLink
-                    label="Modules"
+                    label={localText("Modules")}
                     href={`/${workspaceSlug}/projects/${projectId}/modules/`}
                     icon={<ModuleOutline className="h-4 w-4 text-tertiary" />}
                     isLast
@@ -158,7 +159,10 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
             </Breadcrumbs>
             {workItemsCount && workItemsCount > 0 ? (
               <Tooltip
-                label={`There are ${workItemsCount} ${workItemsCount > 1 ? "work items" : "work item"} in this module`}
+                label={localText("There are {count} {items} in this module", {
+                  count: workItemsCount,
+                  items: localText(workItemsCount > 1 ? "work items" : "work item"),
+                })}
                 layout="stacked"
                 side="bottom"
                 disabled={isMobile}
@@ -198,7 +202,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
             </div>
             {moduleId && <WorkItemFiltersToggle entityType={EIssuesStoreType.MODULE} entityId={moduleId} />}
             <FiltersDropdown
-              title="Display"
+              title={localText("Display")}
               placement="bottom-end"
               miniIcon={<PreferencesOutline className="size-3.5" />}
             >
@@ -225,7 +229,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label="Analytics"
+                    label={localText("Analytics")}
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -234,7 +238,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     icon={<Icon icon={BarOutline} />}
-                    aria-label="Analytics"
+                    aria-label={localText("Analytics")}
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -244,7 +248,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
                   variant="primary"
                   size="md"
                   stretch="auto"
-                  label="Add work item"
+                  label={localText("Add work item")}
                   onClick={() => {
                     toggleCreateIssueModal(true, EIssuesStoreType.MODULE);
                   }}
@@ -259,7 +263,7 @@ export const ModuleIssuesHeader = observer(function ModuleIssuesHeader() {
             variant={isSidebarCollapsed ? "ghost" : "tertiary"}
             size="md"
             icon={<Icon icon={RightSidePaneOutline} />}
-            aria-label="Toggle sidebar"
+            aria-label={localText("Toggle sidebar")}
             aria-pressed={!isSidebarCollapsed}
             onClick={toggleSidebar}
           />

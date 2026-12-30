@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react/no-array-index-key -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane utils
 import { cn } from "@plane/utils";
@@ -60,7 +63,7 @@ export const WeekChartView = observer(function WeekChartView(_props: any) {
                     style={{ width: `${currentViewData?.data.dayWidth}px` }}
                   >
                     <div className="space-x-1 text-caption-sm-medium text-placeholder">
-                      {weekDay.dayData.abbreviation}
+                      {localText(weekDay.dayData.abbreviation)}
                     </div>
                     <div className="space-x-1 text-caption-sm-medium">
                       <span

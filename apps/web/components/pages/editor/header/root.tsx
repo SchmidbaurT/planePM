@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { ReactionOutline } from "@makeplane/propel/icons";
@@ -59,7 +60,7 @@ export const PageEditorHeaderRoot = observer(function PageEditorHeaderRoot(props
                   )}
                 >
                   <ReactionOutline className="size-4 flex-shrink-0" />
-                  Icon
+                  {localText("Icon")}
                 </button>
               }
               onChange={updatePageLogo}

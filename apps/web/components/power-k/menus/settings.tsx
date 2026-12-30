@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 // local imports
@@ -30,7 +31,7 @@ export const PowerKSettingsMenu = observer(function PowerKSettingsMenu({ setting
       getValue={(setting) => setting.label}
       getLabel={(setting) => setting.label}
       onSelect={onSelect}
-      emptyText="No settings found"
+      emptyText={localText("No settings found")}
     />
   );
 });

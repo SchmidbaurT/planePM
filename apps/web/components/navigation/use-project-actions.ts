@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useCallback, useState } from "react";
 import { setToast } from "@plane/blocks/toast";
 import { copyUrlToClipboard } from "@plane/utils";
@@ -30,14 +31,14 @@ export const useProjectActions = ({ workspaceSlug, projectId, activeItem }: UseP
       await copyUrlToClipboard(pathToCopy);
       setToast({
         type: "info",
-        title: "Link copied!",
-        message: "Project link copied to clipboard.",
+        title: localText("Link copied!"),
+        message: localText("Project link copied to clipboard."),
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Copy failed",
-        message: "We couldn't copy the link. Please try again.",
+        title: localText("Copy failed"),
+        message: localText("We couldn't copy the link. Please try again."),
       });
     }
   }, [activeItem, projectId, workspaceSlug]);

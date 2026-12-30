@@ -4,11 +4,14 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-empty-pattern -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 
 export const EstimateSearch = observer(function EstimateSearch() {
   // hooks
   const {} = {};
 
-  return <div>Estimate Search</div>;
+  return <div>{localText("Estimate Search")}</div>;
 });

@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // types
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
 import { setToast } from "@plane/blocks/toast";
@@ -60,7 +60,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
 
       setToast({
         type: "success",
-        title: "Success!",
+        title: localText("Success!"),
         message: t("workspace_settings.settings.members.invitations_sent_successfully"),
       });
     } catch (error: unknown) {
@@ -71,7 +71,7 @@ const WorkspaceMembersSettingsPage = observer(function WorkspaceMembersSettingsP
       }
       setToast({
         type: "error",
-        title: "Error!",
+        title: localText("Error!"),
         message: `${message ?? t("something_went_wrong_please_try_again")}`,
       });
 

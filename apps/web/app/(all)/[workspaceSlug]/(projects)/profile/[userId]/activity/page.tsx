@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { ScrollArea } from "@makeplane/propel/components/scroll-area";
 // components
@@ -56,7 +56,7 @@ function ProfileActivityPage() {
 
   return (
     <>
-      <PageHead title="Profile - Activity" />
+      <PageHead title={localText("Profile - Activity")} />
       <div className="flex h-full w-full flex-col overflow-hidden pt-5">
         <div className="flex items-center justify-between gap-2 px-5 md:px-9">
           <h3 className="text-h6-medium">{t("profile.stats.recent_activity.title")}</h3>

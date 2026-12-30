@@ -13,7 +13,7 @@ import { DefaultTabOutline, DeleteOutline, EditOutline, MoreHorizontalOutline } 
 // plane imports
 import { ConfirmDialog } from "@plane/blocks/dialog";
 import { setToast } from "@plane/blocks/toast";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IState, TStateOperationsCallbacks } from "@plane/types";
 
 type TStateQuickActions = {
@@ -61,11 +61,13 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
       const errorStatus = error as { status: number; data: { error: string } };
       setToast({
         type: "error",
-        title: "Error!",
+        title: localText("Error!"),
         message:
           errorStatus.status === 400
-            ? "This state contains some work items within it, please move them to some other state to delete this state."
-            : "State could not be deleted. Please try again.",
+            ? localText(
+                "This state contains some work items within it, please move them to some other state to delete this state."
+              )
+            : localText("State could not be deleted. Please try again."),
       });
     } finally {
       setIsDeleting(false);
@@ -79,11 +81,14 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
         handleSubmit={handleDeleteState}
         isSubmitting={isDeleting}
         isOpen={isDeleteModalOpen}
-        title="Delete State"
+        title={localText("Delete State")}
         content={
           <>
-            Are you sure you want to delete state- <span className="font-medium text-primary">{state?.name}</span>? All
-            of the data related to the state will be permanently removed. This action cannot be undone.
+            {localText("Are you sure you want to delete state- ")}
+            <span className="font-medium text-primary">{state?.name}</span>
+            {localText(
+              "? All of the data related to the state will be permanently removed. This action cannot be undone."
+            )}
           </>
         }
       />
@@ -104,7 +109,7 @@ export const StateQuickActions = observer(function StateQuickActions(props: TSta
           {!state.default && (
             <MenuItem
               icon={<Icon icon={DefaultTabOutline} />}
-              label={isMarkingAsDefault ? "Marking as default" : "Mark as default"}
+              label={isMarkingAsDefault ? localText("Marking as default") : localText("Mark as default")}
               disabled={isMarkingAsDefault}
               onClick={() => void handleMarkAsDefault()}
             />

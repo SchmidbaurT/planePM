@@ -17,7 +17,7 @@ import {
   MenuTrigger,
 } from "@makeplane/propel/components/menu";
 import { ChevronDownOutline } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { EUserProjectRoles, EUserWorkspaceRoles } from "@plane/types";
 
 interface IRoleOption {
@@ -73,11 +73,13 @@ export const MemberListFiltersDropdown = observer(function MemberListFiltersDrop
       </div>
       <MenuContent side="bottom" align="start">
         <MenuGroup>
-          <MenuLabel meta={appliedFiltersCount > 0 ? String(appliedFiltersCount) : undefined}>Roles</MenuLabel>
+          <MenuLabel meta={appliedFiltersCount > 0 ? String(appliedFiltersCount) : undefined}>
+            {localText("Roles")}
+          </MenuLabel>
           {roleOptions.map((role) => (
             <MenuCheckboxItem
               key={`role-${role.value}`}
-              label={role.label}
+              label={localText(role.label)}
               checked={appliedFilterSet.has(role.value)}
               onCheckedChange={() => handleUpdate(role.value)}
             />

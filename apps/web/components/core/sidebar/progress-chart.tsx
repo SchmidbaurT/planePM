@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 // plane imports
 import { AreaChart } from "@plane/blocks/charts/area-chart";
@@ -56,8 +57,8 @@ function ProgressChart({ distribution, totalIssues, className = "", plotTitle = 
             },
           },
         ]}
-        xAxis={{ key: "name", label: "Date" }}
-        yAxis={{ key: "current", label: "Completion" }}
+        xAxis={{ key: "name", label: localText("Date") }}
+        yAxis={{ key: "current", label: localText("Completion") }}
         margin={{ bottom: 30 }}
         className="h-[370px] w-full"
         legend={{

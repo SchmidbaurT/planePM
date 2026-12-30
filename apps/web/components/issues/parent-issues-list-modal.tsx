@@ -12,7 +12,7 @@ import { NewTabArrowOutline } from "@makeplane/propel/icons";
 import { Combobox, ComboboxItem, ComboboxList } from "@makeplane/propel/components/combobox";
 import { Dialog, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
 // i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // types
 import type { ISearchIssueResponse } from "@plane/types";
 // ui
@@ -133,13 +133,13 @@ export function ParentIssuesListModal({
           <SelectionDialogList className="h-92 border-b-0">
             {searchTerm !== "" && (
               <h5 className="px-3 py-1 text-body-xs-regular text-secondary">
-                Search results for{" "}
+                {localText("Search results for")}{" "}
                 <span className="text-primary">
                   {'"'}
                   {searchTerm}
                   {'"'}
                 </span>{" "}
-                in project:
+                {localText("in project:")}
               </h5>
             )}
 

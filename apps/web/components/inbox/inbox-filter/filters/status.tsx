@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { INBOX_STATUS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TInboxIssueStatus } from "@plane/types";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
@@ -42,7 +42,7 @@ export const FilterStatus = observer(function FilterStatus() {
 
   return (
     <FilterSubmenu
-      label="Work item Status"
+      label={localText("Work item Status")}
       options={options}
       appliedFilters={filterValue}
       onToggle={handleStatusFilterSelect}

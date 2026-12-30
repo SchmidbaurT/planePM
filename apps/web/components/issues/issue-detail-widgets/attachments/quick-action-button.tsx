@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import React, { cloneElement, useCallback, useState } from "react";
 import { observer } from "mobx-react";
 import type { FileRejection } from "react-dropzone";
@@ -66,8 +69,8 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
           .catch(() => {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "File could not be attached. Try uploading again.",
+              title: localText("Error!"),
+              message: localText("File could not be attached. Try uploading again."),
             });
           })
           .finally(() => {
@@ -80,11 +83,11 @@ export const IssueAttachmentActionButton = observer(function IssueAttachmentActi
 
       setToast({
         type: "error",
-        title: "Error!",
+        title: localText("Error!"),
         message:
           totalAttachedFiles > 1
-            ? "Only one file can be uploaded at a time."
-            : `File must be of ${maxFileSize / 1024 / 1024}MB or less in size.`,
+            ? localText("Only one file can be uploaded at a time.")
+            : localText("File must be of {size}MB or less in size.", { size: maxFileSize / 1024 / 1024 }),
       });
       return;
     },

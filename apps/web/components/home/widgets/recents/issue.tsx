@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane types
 import { PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
@@ -100,7 +101,7 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
       }
       quickActionElement={
         <div className="flex items-center gap-2">
-          <Tooltip label={state?.name ?? "State"}>
+          <Tooltip label={state?.name ?? localText("State")}>
             <Icon
               size="md"
               icon={
@@ -108,7 +109,7 @@ export const RecentIssue = observer(function RecentIssue(props: BlockProps) {
               }
             />
           </Tooltip>
-          <Tooltip label={issueDetails?.priority ?? "Priority"}>
+          <Tooltip label={issueDetails?.priority ?? localText("Priority")}>
             <Icon size="md" icon={<PriorityIcon priority={issueDetails?.priority} />} />
           </Tooltip>
           {issueDetails?.assignees?.length > 0 && (

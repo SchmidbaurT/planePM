@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 import { INBOX_STATUS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TInboxIssueStatus } from "@plane/types";
 import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 import { InboxStatusIcon } from "../../inbox-status-icon";
@@ -26,7 +26,7 @@ export const InboxIssueAppliedFiltersStatus = observer(function InboxIssueApplie
   if (filteredValues.length === 0) return <></>;
   return (
     <div className={APPLIED_FILTER_GROUP_CLASSNAME}>
-      <div className="text-caption-sm-regular text-secondary">Status</div>
+      <div className="text-caption-sm-regular text-secondary">{localText("Status")}</div>
       {filteredValues.map((value) => {
         const optionDetail = currentOptionDetail(value);
         if (!optionDetail) return <></>;

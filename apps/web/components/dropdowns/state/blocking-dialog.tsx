@@ -19,6 +19,7 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { localStateName } from "@/helpers/state-name";
 import { APIService } from "@/services/api.service";
 import { planningInputClass } from "@/components/project/view-controls";
 
@@ -169,7 +170,7 @@ export function BlockingDialog({
                           {item.project__identifier}-{item.sequence_id} / {item.name}
                         </span>
                         <span className="text-12 text-secondary">
-                          {item.project__name} / {item.state__name}
+                          {item.project__name} / {localStateName(item.state__name ?? "")}
                         </span>
                       </span>
                     </label>

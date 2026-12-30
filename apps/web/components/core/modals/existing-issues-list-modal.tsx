@@ -9,7 +9,7 @@ import { Combobox, ComboboxItem, ComboboxList } from "@makeplane/propel/componen
 import { Dialog, DialogContent, DialogTitle } from "@makeplane/propel/components/dialog";
 import { CloseOutline, NewTabOutline } from "@makeplane/propel/icons";
 // i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // types
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
@@ -196,7 +196,7 @@ export function ExistingIssuesListModal(props: Props) {
             {workspaceLevelToggle && (
               <>
                 <span className="h-5 border-s border-subtle" aria-hidden />
-                <Tooltip label="Toggle workspace level search" disabled={isMobile}>
+                <Tooltip label={localText("Toggle workspace level search")} disabled={isMobile}>
                   <div className="flex flex-shrink-0 items-center gap-2 text-body-xs-regular text-secondary">
                     <Switch
                       size="md"
@@ -249,13 +249,13 @@ export function ExistingIssuesListModal(props: Props) {
             {/* TODO: Translate here */}
             {searchTerm !== "" && (
               <h5 className="px-3 py-1 text-body-xs-regular text-secondary">
-                Search results for{" "}
+                {localText("Search results for")}{" "}
                 <span className="text-primary">
                   {'"'}
                   {searchTerm}
                   {'"'}
                 </span>{" "}
-                in project:
+                {localText("in project:")}
               </h5>
             )}
 

@@ -23,7 +23,7 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 // plane imports
 import type { TSupportedFilterTypeForUpdate } from "@plane/constants";
 import { CALENDAR_LAYOUTS, EIssueFilterType } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TCalendarLayouts, TSupportedFilterForUpdate } from "@plane/types";
 // hooks
 import { useCalendarView } from "@/hooks/store/use-calendar-view";
@@ -124,7 +124,7 @@ export const CalendarOptionsDropdown = observer(function CalendarOptionsDropdown
           onValueChange={(value) => handleLayoutChange(value as TCalendarLayouts)}
         >
           {Object.entries(CALENDAR_LAYOUTS).map(([layout, layoutDetails]) => (
-            <MenuRadioItem key={layout} value={layout} label={layoutDetails.title} closeOnClick={isMobile} />
+            <MenuRadioItem key={layout} value={layout} label={localText(layoutDetails.title)} closeOnClick={isMobile} />
           ))}
         </MenuRadioGroup>
         <MenuSeparator />

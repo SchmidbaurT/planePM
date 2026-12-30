@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useCallback, useMemo, useState } from "react";
 
 import { AddOutline } from "@makeplane/propel/icons";
@@ -52,16 +53,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await createLink(workspaceSlug, projectId, issueId, data);
           setToast({
-            message: "The link has been successfully created",
+            message: localText("The link has been successfully created"),
             type: "success",
-            title: "Link created",
+            title: localText("Link created"),
           });
           toggleIssueLinkModal(false);
         } catch (error: any) {
           setToast({
-            message: error?.data?.error ?? "The link could not be created",
+            message: error?.data?.error ?? localText("The link could not be created"),
             type: "error",
-            title: "Link not created",
+            title: localText("Link not created"),
           });
           throw error;
         }
@@ -71,16 +72,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await updateLink(workspaceSlug, projectId, issueId, linkId, data);
           setToast({
-            message: "The link has been successfully updated",
+            message: localText("The link has been successfully updated"),
             type: "success",
-            title: "Link updated",
+            title: localText("Link updated"),
           });
           toggleIssueLinkModal(false);
         } catch (error) {
           setToast({
-            message: "The link could not be updated",
+            message: localText("The link could not be updated"),
             type: "error",
-            title: "Link not updated",
+            title: localText("Link not updated"),
           });
           throw error;
         }
@@ -90,16 +91,16 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeLink(workspaceSlug, projectId, issueId, linkId);
           setToast({
-            message: "The link has been successfully removed",
+            message: localText("The link has been successfully removed"),
             type: "success",
-            title: "Link removed",
+            title: localText("Link removed"),
           });
           toggleIssueLinkModal(false);
         } catch {
           setToast({
-            message: "The link could not be removed",
+            message: localText("The link could not be removed"),
             type: "error",
-            title: "Link not removed",
+            title: localText("Link not removed"),
           });
         }
       },
@@ -122,7 +123,7 @@ export function IssueLinkRoot(props: TIssueLinkRoot) {
 
       <div className="py-1 text-caption-sm-regular">
         <div className="flex items-center justify-between gap-2">
-          <h4>Links</h4>
+          <h4>{localText("Links")}</h4>
           {!disabled && (
             <button
               type="button"

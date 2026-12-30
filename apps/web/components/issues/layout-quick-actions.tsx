@@ -12,7 +12,7 @@ import { MoreHorizontalOutline } from "@makeplane/propel/icons";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 import { getRenderableItems, resolveItemVariant } from "@plane/blocks/context-menu";
 import { setToast } from "@plane/blocks/toast";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { copyUrlToClipboard } from "@plane/utils";
 import { useLayoutMenuItems } from "@/components/common/quick-actions-helper";
 
@@ -33,8 +33,8 @@ export const LayoutQuickActions = observer(function LayoutQuickActions(props: Pr
     await copyUrlToClipboard(layoutLink);
     setToast({
       type: "success",
-      title: "Link copied",
-      message: `${storeType === "EPIC" ? "Epics" : "Work items"} link copied to clipboard.`,
+      title: localText("Link copied"),
+      message: localText("{name} link copied to clipboard.", { name: storeType === "EPIC" ? "Epics" : "Work items" }),
     });
   };
 

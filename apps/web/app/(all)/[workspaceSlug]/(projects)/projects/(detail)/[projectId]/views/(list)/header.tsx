@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // ui
@@ -41,7 +42,7 @@ export const ProjectViewsHeader = observer(function ProjectViewsHeader() {
             <Breadcrumbs.Item
               component={
                 <BreadcrumbLink
-                  label="Views"
+                  label={localText("Views")}
                   href={`/${workspaceSlug}/projects/${projectId}/views/`}
                   icon={<ViewsOutline className="h-4 w-4 text-tertiary" />}
                   isLast
@@ -58,7 +59,7 @@ export const ProjectViewsHeader = observer(function ProjectViewsHeader() {
               variant="primary"
               size="md"
               stretch="auto"
-              label="Add view"
+              label={localText("Add view")}
               onClick={() => toggleCreateViewModal(true)}
             />
           </div>

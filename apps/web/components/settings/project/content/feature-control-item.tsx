@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { setPromiseToast } from "@plane/blocks/toast";
@@ -43,11 +44,11 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
     setPromiseToast(updateProjectPromise, {
       loading: "Updating project feature...",
       success: {
-        title: "Success!",
+        title: localText("Success!"),
         message: () => "Project feature updated successfully.",
       },
       error: {
-        title: "Error!",
+        title: localText("Error!"),
         message: () => "Something went wrong while updating project feature. Please try again.",
       },
     });
@@ -66,7 +67,7 @@ export const ProjectSettingsFeatureControlItem = observer(function ProjectSettin
           checked={value}
           onCheckedChange={handleSubmit}
           disabled={disabled}
-          aria-label={typeof title === "string" ? title : "Toggle project feature"}
+          aria-label={typeof title === "string" ? title : localText("Toggle project feature")}
         />
       }
     />

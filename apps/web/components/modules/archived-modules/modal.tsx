@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 // ui
 import { ConfirmDialog } from "@plane/blocks/dialog";
@@ -43,16 +44,16 @@ export function ArchiveModuleModal(props: Props) {
       await archiveModule(workspaceSlug, projectId, moduleId);
       setToast({
         type: "success",
-        title: "Archive success",
-        message: "Your archives can be found in project archives.",
+        title: localText("Archive success"),
+        message: localText("Your archives can be found in project archives."),
       });
       onClose();
       router.push(`/${workspaceSlug}/projects/${projectId}/modules`);
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Module could not be archived. Please try again.",
+        title: localText("Error!"),
+        message: localText("Module could not be archived. Please try again."),
       });
     } finally {
       setIsArchiving(false);
@@ -66,10 +67,10 @@ export function ArchiveModuleModal(props: Props) {
       handleSubmit={handleArchiveModule}
       isSubmitting={isArchiving}
       variant="primary"
-      title={`Archive module ${moduleName}`}
-      content="Are you sure you want to archive the module? All your archives can be restored later."
-      primaryButtonText={{ loading: "Archiving", default: "Archive" }}
-      secondaryButtonText="Cancel"
+      title={localText("Archive module {name}", { name: moduleName })}
+      content={localText("Are you sure you want to archive the module? All your archives can be restored later.")}
+      primaryButtonText={{ loading: localText("Archiving"), default: localText("Archive") }}
+      secondaryButtonText={localText("Cancel")}
     />
   );
 }

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 import type { TCycleEstimateType } from "@plane/types";
@@ -35,10 +36,10 @@ export const EstimateTypeDropdown = observer(function EstimateTypeDropdown(props
         value={cycleEstimateOptions.find((v) => v.value === value) ?? null}
         onChange={(next) => void onChange(next as TCycleEstimateType)}
         getOptionValue={(option) => option.value}
-        getOptionLabel={(option) => option.label}
+        getOptionLabel={(option) => localText(option.label)}
         showSearch={false}
         pinSelected={false}
-        placeholder="None"
+        placeholder={localText("None")}
       >
         <Select.Trigger variant="select-ghost-md" appendIcon={null}>
           <Select.Value />
@@ -46,6 +47,6 @@ export const EstimateTypeDropdown = observer(function EstimateTypeDropdown(props
       </Select>
     </div>
   ) : showDefault ? (
-    <span className="capitalize">{cycleEstimateOptions.find((v) => v.value === value)?.label ?? value}</span>
+    <span className="capitalize">{localText(cycleEstimateOptions.find((v) => v.value === value)?.label ?? value)}</span>
   ) : null;
 });

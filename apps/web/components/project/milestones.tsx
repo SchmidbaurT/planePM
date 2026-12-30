@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { renderFormattedDate } from "@plane/utils";
 import { useDeferredValue, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import useSWR, { useSWRConfig } from "swr";
@@ -20,6 +21,7 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { useTranslation } from "@plane/i18n";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
+import { localStateName } from "@/helpers/state-name";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
@@ -201,7 +203,7 @@ function MilestoneWorkItemPicker({
                       {item.name}
                     </span>
                     <span className="mt-1 flex flex-wrap gap-2 text-12 text-secondary">
-                      {item.state__name}
+                      {localStateName(item.state__name ?? "")}
                       {item.target_date && (
                         <time dateTime={item.target_date}>
                           {new Date(`${item.target_date}T12:00:00`).toLocaleDateString()}
@@ -789,8 +791,8 @@ export const MilestoneTimelineMarker = observer(function MilestoneTimelineMarker
       className="absolute top-1/2 flex size-6 -translate-x-1/2 -translate-y-1/2 items-center justify-center"
       style={{ left: left + (currentViewData?.data.dayWidth ?? 0) / 2 }}
       onClick={onOpen}
-      title={`${milestone.name} · ${milestone.target_date} · ${milestone.owner_name}`}
-      aria-label={`${milestone.name}, ${milestone.target_date}, ${milestone.owner_name}`}
+      title={`${milestone.name} · ${renderFormattedDate(milestone.target_date)} · ${milestone.owner_name}`}
+      aria-label={`${milestone.name}, ${renderFormattedDate(milestone.target_date)}, ${milestone.owner_name}`}
     >
       <Diamond
         size={18}

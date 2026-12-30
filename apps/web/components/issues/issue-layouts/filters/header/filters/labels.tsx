@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 import { sortBy } from "lodash-es";
 import { observer } from "mobx-react";
@@ -31,6 +32,12 @@ export const FilterLabels = observer(function FilterLabels(props: Props) {
   );
 
   return (
-    <FilterSubmenu label="Label" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} searchable />
+    <FilterSubmenu
+      label={localText("Label")}
+      options={options}
+      appliedFilters={appliedFilters}
+      onToggle={handleUpdate}
+      searchable
+    />
   );
 });

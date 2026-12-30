@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -51,7 +52,7 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
           : "Label could not be deleted. Please try again.";
       setToast({
         type: "error",
-        title: "Error!",
+        title: localText("Error!"),
         message: error,
       });
     }
@@ -63,11 +64,14 @@ export const DeleteLabelModal = observer(function DeleteLabelModal(props: Props)
       handleSubmit={handleDeletion}
       isSubmitting={isDeleteLoading}
       isOpen={isOpen}
-      title="Delete Label"
+      title={localText("Delete Label")}
       content={
         <>
-          Are you sure you want to delete <span className="font-medium text-primary">{data?.name}</span>? This will
-          remove the label from all the work item and from any views where the label is being filtered upon.
+          {localText("Are you sure you want to delete ")}
+          <span className="font-medium text-primary">{data?.name}</span>
+          {localText(
+            "? This will remove the label from all the work item and from any views where the label is being filtered upon."
+          )}
         </>
       }
     />

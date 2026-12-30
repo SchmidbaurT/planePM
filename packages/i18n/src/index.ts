@@ -17,6 +17,8 @@ export type { TTranslationKeys } from "./types";
 export type { TNamespace } from "./constants/namespaces";
 
 // Utilities
+export { localText } from "./core/local-text";
+export { onLanguageChange } from "./core/on-language-change";
 export { setLanguage } from "./core/set-language";
 export { initPromise } from "./core";
 

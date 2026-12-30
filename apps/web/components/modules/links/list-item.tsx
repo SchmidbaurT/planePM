@@ -10,7 +10,7 @@ import { CopyOutline, DeleteOutline, EditOutline } from "@makeplane/propel/icons
 // plane types
 import { Icon as PropelIcon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { ILinkDetails } from "@plane/types";
@@ -46,8 +46,8 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
     copyTextToClipboard(text).then(() =>
       setToast({
         type: "success",
-        title: "Copied to clipboard",
-        message: "The URL has been successfully copied to your clipboard",
+        title: localText("Copied to clipboard"),
+        message: localText("The URL has been successfully copied to your clipboard"),
       })
     );
   };
@@ -71,9 +71,15 @@ export const ModulesLinksListItem = observer(function ModulesLinksListItem(props
           </a>
         </Tooltip>
         <p className="truncate text-caption-md-regular text-placeholder">
-          Added {calculateTimeAgo(link.created_at)}{" "}
+          {localText("Added ")}
+          {calculateTimeAgo(link.created_at)}{" "}
           {createdByDetails && (
-            <>by {createdByDetails?.is_bot ? createdByDetails?.first_name + " Bot" : createdByDetails?.display_name}</>
+            <>
+              by{" "}
+              {createdByDetails?.is_bot
+                ? createdByDetails?.first_name + localText(" Bot")
+                : createdByDetails?.display_name}
+            </>
           )}
         </p>
       </div>

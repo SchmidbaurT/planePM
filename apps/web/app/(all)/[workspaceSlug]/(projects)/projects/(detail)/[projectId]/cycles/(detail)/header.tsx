@@ -18,7 +18,7 @@ import {
   ISSUE_DISPLAY_FILTERS_BY_PAGE,
 } from "@plane/constants";
 import { usePlatformOS } from "@plane/hooks";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Badge } from "@makeplane/propel/components/badge";
 import { Button } from "@makeplane/propel/components/button";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -140,7 +140,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               <Breadcrumbs.Item
                 component={
                   <BreadcrumbLink
-                    label="Cycles"
+                    label={localText("Cycles")}
                     href={`/${workspaceSlug}/projects/${projectId}/cycles/`}
                     icon={<CyclesOutline className="h-4 w-4 text-tertiary" />}
                   />
@@ -165,7 +165,10 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
             </Breadcrumbs>
             {workItemsCount && workItemsCount > 0 ? (
               <Tooltip
-                label={`There are ${workItemsCount} ${workItemsCount > 1 ? "work items" : "work item"} in this cycle`}
+                label={localText("There are {count} {items} in this cycle", {
+                  count: workItemsCount,
+                  items: localText(workItemsCount > 1 ? "work items" : "work item"),
+                })}
                 layout="stacked"
                 side="bottom"
                 disabled={isMobile}
@@ -230,7 +233,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label="Analytics"
+                    label={localText("Analytics")}
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -239,7 +242,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
                     variant="secondary"
                     size="md"
                     icon={<Icon icon={BarOutline} />}
-                    aria-label="Analytics"
+                    aria-label={localText("Analytics")}
                     onClick={() => setAnalyticsModal(true)}
                   />
                 </span>
@@ -261,7 +264,7 @@ export const CycleIssuesHeader = observer(function CycleIssuesHeader() {
               variant={isSidebarCollapsed ? "ghost" : "tertiary"}
               size="md"
               icon={<Icon icon={RightSidePaneOutline} />}
-              aria-label="Toggle sidebar"
+              aria-label={localText("Toggle sidebar")}
               aria-pressed={!isSidebarCollapsed}
               onClick={toggleSidebar}
             />

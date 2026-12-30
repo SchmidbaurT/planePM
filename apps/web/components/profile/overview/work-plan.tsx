@@ -15,6 +15,7 @@ import {
   USER_PROFILE_PROJECT_SEGREGATION,
 } from "@plane/constants";
 import { useTranslation } from "@plane/i18n";
+import { localStateName } from "@/helpers/state-name";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
 import { IssueService } from "@/services/issue/issue.service";
@@ -134,7 +135,7 @@ export function ProfileWorkPlan({ workspace, userId }: { workspace: string; user
                                 projectId={issue.project_id}
                                 onChange={(state) => void changeState(issue, state)}
                                 variant="pill-sm"
-                                placeholder={issue.state__name}
+                                placeholder={localStateName(issue.state__name)}
                                 tooltip
                                 disabled={
                                   !!busyIssue ||
@@ -152,7 +153,7 @@ export function ProfileWorkPlan({ workspace, userId }: { workspace: string; user
                             <span>
                               {issue.project__identifier}-{issue.sequence_id} / {issue.project__name}
                             </span>
-                            {!issue.state_id && <span>{issue.state__name}</span>}
+                            {!issue.state_id && <span>{localStateName(issue.state__name)}</span>}
                             {issue.target_date && (
                               <time
                                 className={issue.target_date < data.as_of_date ? "text-danger-primary" : ""}

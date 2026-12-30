@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 import type { UseFormGetValues } from "react-hook-form";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import type { IUserTheme } from "@plane/types";
@@ -45,14 +45,14 @@ export const CustomThemeDownloadConfigButton = observer(function CustomThemeDown
       setToast({
         type: "success",
         title: t("success"),
-        message: "Theme configuration downloaded successfully.",
+        message: localText("Theme configuration downloaded successfully."),
       });
     } catch (error) {
       console.error("Failed to download config:", error);
       setToast({
         type: "error",
         title: t("error"),
-        message: "Failed to download theme configuration.",
+        message: localText("Failed to download theme configuration."),
       });
     }
   };
@@ -63,7 +63,7 @@ export const CustomThemeDownloadConfigButton = observer(function CustomThemeDown
       size="md"
       stretch="auto"
       type="button"
-      label="Download config"
+      label={localText("Download config")}
       onClick={handleDownloadConfig}
     />
   );

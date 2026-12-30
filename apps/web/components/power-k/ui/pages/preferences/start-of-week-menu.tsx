@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { Command } from "cmdk";
 // plane imports
@@ -22,7 +23,7 @@ export function PowerKPreferencesStartOfWeekMenu(props: Props) {
   return (
     <Command.Group>
       {START_OF_THE_WEEK_OPTIONS.map((day) => (
-        <PowerKModalCommandItem key={day.value} onSelect={() => onSelect(day.value)} label={day.label} />
+        <PowerKModalCommandItem key={day.value} onSelect={() => onSelect(day.value)} label={localText(day.label)} />
       ))}
     </Command.Group>
   );

@@ -4,13 +4,15 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm } from "react-hook-form";
 // Plane imports
 import { Dialog, DialogContent } from "@makeplane/propel/components/dialog";
 import { setToast } from "@plane/blocks/toast";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IModule } from "@plane/types";
 // components
 import { ModuleForm } from "@/components/modules";
@@ -64,15 +66,15 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
         handleClose();
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module created successfully.",
+          title: localText("Success!"),
+          message: localText("Module created successfully."),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? err?.error ?? "Module could not be created. Please try again.",
+          title: localText("Error!"),
+          message: err?.detail ?? err?.error ?? localText("Module could not be created. Please try again."),
         });
       });
   };
@@ -87,15 +89,15 @@ export const CreateUpdateModuleModal = observer(function CreateUpdateModuleModal
 
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: localText("Success!"),
+          message: localText("Module updated successfully."),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? err?.error ?? "Module could not be updated. Please try again.",
+          title: localText("Error!"),
+          message: err?.detail ?? err?.error ?? localText("Module could not be updated. Please try again."),
         });
       });
   };

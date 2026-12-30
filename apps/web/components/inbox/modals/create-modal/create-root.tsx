@@ -12,7 +12,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { ETabIndices } from "@plane/constants";
 import type { EditorRefApi } from "@plane/editor";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import {
   DialogActions,
   DialogBody,
@@ -101,8 +101,8 @@ export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props
     } else {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Editor is still processing changes. Please wait before proceeding.",
+        title: localText("Error!"),
+        message: localText("Editor is still processing changes. Please wait before proceeding."),
       });
       event.preventDefault(); // Prevent default action if editor is not ready to discard
     }
@@ -133,8 +133,8 @@ export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props
     if (!descriptionEditorRef.current?.isEditorReadyToDiscard()) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Editor is still processing changes. Please wait before proceeding.",
+        title: localText("Error!"),
+        message: localText("Editor is still processing changes. Please wait before proceeding."),
       });
       return;
     }
@@ -168,16 +168,16 @@ export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props
         }
         setToast({
           type: "success",
-          title: `Success!`,
-          message: "Work item created successfully.",
+          title: localText("Success!"),
+          message: localText("Work item created successfully."),
         });
       })
       .catch((error) => {
         console.error(error);
         setToast({
           type: "error",
-          title: `Error!`,
-          message: "Some error occurred. Please try again.",
+          title: localText("Error!"),
+          message: localText("Some error occurred. Please try again."),
         });
       });
     setFormSubmitting(false);
@@ -250,8 +250,8 @@ export const InboxIssueCreateRoot = observer(function InboxIssueCreateRoot(props
                 } else {
                   setToast({
                     type: "error",
-                    title: "Error!",
-                    message: "Editor is still processing changes. Please wait before proceeding.",
+                    title: localText("Error!"),
+                    message: localText("Editor is still processing changes. Please wait before proceeding."),
                   });
                 }
               }}

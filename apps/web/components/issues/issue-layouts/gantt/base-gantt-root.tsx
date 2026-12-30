@@ -9,11 +9,11 @@ import { observer } from "mobx-react";
 import { useParams, usePathname } from "next/navigation";
 // plane imports
 import { ALL_ISSUES, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { IBlockUpdateData, TIssue } from "@plane/types";
 import { EIssuesStoreType, EIssueLayoutTypes, GANTT_TIMELINE_TYPE } from "@plane/types";
-import { renderFormattedPayloadDate } from "@plane/utils";
+import { renderFormattedDate, renderFormattedPayloadDate } from "@plane/utils";
 // components
 import { TimeLineTypeContext } from "@/components/gantt-chart/contexts";
 import { GanttChartRoot } from "@/components/gantt-chart/root";
@@ -155,7 +155,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
         setToast({
           type: "error",
           title: t("toast.error"),
-          message: "Error while updating work item dates, Please try again Later",
+          message: localText("Error while updating work item dates, Please try again Later"),
         });
       }),
     // oxlint-disable-next-line react-hooks/exhaustive-deps -- unchanged from Plane
@@ -230,11 +230,11 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
                       type="button"
                       className="min-w-0 text-left text-12"
                       onClick={() => setSelectedMilestone(milestone.id)}
-                      title={`${milestone.name} · ${milestone.owner_name} · ${milestone.target_date}`}
+                      title={`${milestone.name} · ${milestone.owner_name} · ${renderFormattedDate(milestone.target_date)}`}
                     >
                       <span className="block truncate font-medium">{milestone.name}</span>
                       <span className="block truncate text-10 text-secondary">
-                        {milestone.owner_name} · {milestone.target_date}
+                        {milestone.owner_name} · {renderFormattedDate(milestone.target_date)}
                       </span>
                     </button>
                   ),

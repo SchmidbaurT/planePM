@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
@@ -40,7 +41,7 @@ export const ModuleFiltersSelection = observer(function ModuleFiltersSelection(p
       {!isArchived && (
         <>
           <MenuCheckboxItem
-            label="Favorites"
+            label={localText("Favorites")}
             checked={!!displayFilters.favorites}
             onCheckedChange={(checked) => handleDisplayFiltersUpdate({ favorites: checked })}
           />

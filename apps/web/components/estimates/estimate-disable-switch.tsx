@@ -5,7 +5,7 @@
  */
 
 import { observer } from "mobx-react";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { Switch } from "@makeplane/propel/components/switch";
 // hooks
@@ -61,7 +61,7 @@ export const EstimateDisableSwitch = observer(function EstimateDisableSwitch(pro
         void disableEstimate();
       }}
       disabled={!isAdmin}
-      aria-label="Toggle estimates"
+      aria-label={localText("Toggle estimates")}
     />
   );
 });

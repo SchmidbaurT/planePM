@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import Link from "next/link";
 import { ChevronRightOutline } from "@makeplane/propel/icons";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -24,7 +25,11 @@ export function ProjectFeatureToggle(props: Props) {
   return featureItem?.href ? (
     <Link href={joinUrlPath(workspaceSlug, "settings", "projects", projectId, "features", featureItem?.href)}>
       <div className="flex items-center gap-2">
-        <Badge variant={value ? "brand" : "neutral"} size="xs" label={value ? "Enabled" : "Disabled"} />
+        <Badge
+          variant={value ? "brand" : "neutral"}
+          size="xs"
+          label={value ? localText("Enabled") : localText("Disabled")}
+        />
         <ChevronRightOutline className="h-4 w-4 text-tertiary" />
       </div>
     </Link>
@@ -34,7 +39,7 @@ export function ProjectFeatureToggle(props: Props) {
       checked={value}
       onCheckedChange={() => handleSubmit(featureItem?.key, featureItem?.property)}
       disabled={disabled}
-      aria-label="Toggle project feature"
+      aria-label={localText("Toggle project feature")}
     />
   );
 }

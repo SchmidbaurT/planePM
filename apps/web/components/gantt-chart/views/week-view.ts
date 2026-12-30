@@ -4,7 +4,10 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-unmodified-loop-condition, no-unneeded-ternary -- unchanged from Plane */
+
 //
+import { localText } from "@plane/i18n";
 import type { ChartDataType } from "@plane/types";
 import { EStartOfTheWeek } from "@plane/types";
 import { months, generateWeeks } from "../data";
@@ -160,13 +163,13 @@ export const getWeeksBetweenTwoDates = (
       children: shouldPopulateDaysForWeek ? populateDaysForWeek(weekStartDate, startOfWeek) : undefined,
       weekNumber,
       weekData: {
-        shortTitle: `w${weekNumber}`,
-        title: `Week ${weekNumber}`,
+        shortTitle: localText("w{number}", { number: weekNumber }),
+        title: localText("Week {number}", { number: weekNumber }),
       },
       title:
         monthAtStartOfTheWeek === monthAtEndOfTheWeek
-          ? `${months[monthAtStartOfTheWeek].abbreviation} ${yearAtStartOfTheWeek}`
-          : `${months[monthAtStartOfTheWeek].abbreviation} ${yearAtStartOfTheWeek} - ${months[monthAtEndOfTheWeek].abbreviation} ${yearAtEndOfTheWeek}`,
+          ? `${localText(months[monthAtStartOfTheWeek].abbreviation)} ${yearAtStartOfTheWeek}`
+          : `${localText(months[monthAtStartOfTheWeek].abbreviation)} ${yearAtStartOfTheWeek} - ${localText(months[monthAtEndOfTheWeek].abbreviation)} ${yearAtEndOfTheWeek}`,
       startMonth: monthAtStartOfTheWeek,
       startYear: yearAtStartOfTheWeek,
       endMonth: monthAtEndOfTheWeek,
@@ -198,7 +201,7 @@ const populateDaysForWeek = (startDate: Date, startOfWeek: EStartOfTheWeek = ESt
       date: new Date(currentDate),
       day: currentDate.getDay(),
       dayData: weekDays[i],
-      title: `${weekDays[i].abbreviation} ${currentDate.getDate()}`,
+      title: `${localText(weekDays[i].abbreviation)} ${currentDate.getDate()}`,
       today: today.setHours(0, 0, 0, 0) == currentDate.setHours(0, 0, 0, 0),
     });
     currentDate.setDate(currentDate.getDate() + 1);

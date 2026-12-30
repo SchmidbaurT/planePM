@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { useCallback, useEffect, useMemo } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -160,9 +163,9 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
   if (pageDetailsError || !canCurrentUserAccessPage)
     return (
       <div className="flex h-full w-full flex-col items-center justify-center">
-        <h3 className="text-center text-body-md-semibold">Page not found</h3>
+        <h3 className="text-center text-body-md-semibold">{localText("Page not found")}</h3>
         <p className="mt-3 text-center text-body-xs-regular text-secondary">
-          The page you are trying to access doesn{"'"}t exist or you don{"'"}t have permission to view it.
+          {localText("The page you are trying to access doesn't exist or you don't have permission to view it.")}
         </p>
         <Button
           variant="secondary"
@@ -170,7 +173,7 @@ function PageDetailsPage({ params }: Route.ComponentProps) {
           stretch="auto"
           render={<Link href={`/${workspaceSlug}/projects/${projectId}/pages`} className="mt-5" />}
         >
-          View other Pages
+          {localText("View other Pages")}
         </Button>
       </div>
     );

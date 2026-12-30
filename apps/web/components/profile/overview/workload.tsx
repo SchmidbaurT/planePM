@@ -7,7 +7,7 @@
 // plane imports
 import { STATE_GROUPS } from "@plane/constants";
 // types
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IUserStateDistribution } from "@plane/types";
 import { Card } from "@plane/blocks/card";
 // constants
@@ -42,10 +42,10 @@ export function ProfileWorkload({ stateDistribution }: Props) {
                 />
                 <span className="truncate text-body-xs-regular text-placeholder">
                   {group.state_group === "unstarted"
-                    ? "Not started"
+                    ? localText("Not started")
                     : group.state_group === "started"
-                      ? "Working on"
-                      : STATE_GROUPS[group.state_group].label}
+                      ? localText("Working on")
+                      : localText(STATE_GROUPS[group.state_group].label)}
                 </span>
               </div>
               <p className="text-h5-semibold">{group.state_count}</p>

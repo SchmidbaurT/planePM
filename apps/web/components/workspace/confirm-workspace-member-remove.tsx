@@ -8,7 +8,7 @@ import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
 import { ConfirmDialog, TypeToConfirmDialog } from "@plane/blocks/dialog";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // hooks
 import { useUser } from "@/hooks/store/user";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -78,12 +78,13 @@ export const ConfirmWorkspaceMemberRemove = observer(function ConfirmWorkspaceMe
       handleClose={handleClose}
       handleSubmit={handleDeletion}
       isSubmitting={isRemoving}
-      title={`Remove ${userDetails?.display_name}?`}
+      title={localText("Remove {name}?", { name: userDetails?.display_name ?? "" })}
       content={
         <>
           {/* TODO: Add translation here */}
-          Are you sure you want to remove member- <span className="font-bold">{userDetails?.display_name}</span>? They
-          will no longer have access to this workspace. This action cannot be undone.
+          {localText("Are you sure you want to remove member- ")}
+          <span className="font-bold">{userDetails?.display_name}</span>
+          {localText("? They will no longer have access to this workspace. This action cannot be undone.")}
         </>
       }
       primaryButtonText={{ loading: t("removing"), default: t("remove") }}

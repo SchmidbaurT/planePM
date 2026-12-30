@@ -8,7 +8,7 @@ import { ArrowNarrowLeftOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 // plane imports
 import { ROLE_DETAILS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -47,10 +47,10 @@ export const ProjectSettingsSidebarHeader = observer(function ProjectSettingsSid
           variant="tertiary"
           size="sm"
           icon={<Icon icon={ArrowNarrowLeftOutline} size="sm" />}
-          aria-label="Back to project"
+          aria-label={localText("Back to project")}
           onClick={() => router.push(`/${currentWorkspace?.slug}/projects/${projectId}/issues/`)}
         />
-        <p className="truncate">Project settings</p>
+        <p className="truncate">{localText("Project settings")}</p>
       </div>
       <div className="mt-1.5 flex items-center gap-2 truncate px-5 py-0.5">
         <div className="grid size-8 shrink-0 place-items-center rounded-md bg-layer-2">

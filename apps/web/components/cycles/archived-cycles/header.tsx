@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
 // icons
 import { FilterOutline } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // plane helpers
 // types
 import type { TCycleFilters } from "@plane/types";
@@ -70,7 +70,7 @@ export const ArchivedCyclesHeader = observer(function ArchivedCyclesHeader() {
         />
         <FiltersDropdown
           icon={<FilterOutline className="h-3 w-3" />}
-          title="Filters"
+          title={localText("Filters")}
           placement="bottom-end"
           isFiltersApplied={isFiltersApplied}
         >

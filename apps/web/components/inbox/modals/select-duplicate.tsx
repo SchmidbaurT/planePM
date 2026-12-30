@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import { useTheme } from "next-themes";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Combobox, ComboboxItem, ComboboxList, ComboboxSearch } from "@makeplane/propel/components/combobox";
 import { Dialog, DialogContent, DialogMain } from "@makeplane/propel/components/dialog";
 import { setToast } from "@plane/blocks/toast";
@@ -77,7 +77,7 @@ export function SelectDuplicateInboxIssueModal(props: Props) {
   const handleSubmit = (selectedItem: string) => {
     if (!selectedItem || selectedItem.length === 0)
       return setToast({
-        title: "Error",
+        title: localText("Error"),
         type: "error",
       });
     onSubmit(selectedItem);
@@ -87,7 +87,9 @@ export function SelectDuplicateInboxIssueModal(props: Props) {
   const issueList =
     filteredIssues.length > 0 ? (
       <div>
-        {query === "" && <h2 className="mb-2 text-caption-sm-semibold text-primary">Select work item</h2>}
+        {query === "" && (
+          <h2 className="mb-2 text-caption-sm-semibold text-primary">{localText("Select work item")}</h2>
+        )}
         <ComboboxList aria-label={t("inbox_issue.actions.mark_as_duplicate")}>
           {filteredIssues.map((issue) => (
             <ComboboxItem

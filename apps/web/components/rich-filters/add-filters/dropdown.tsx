@@ -17,7 +17,7 @@ import {
   ComboboxSearch,
 } from "@makeplane/propel/components/combobox";
 import { setToast } from "@plane/blocks/toast";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IFilterInstance } from "@plane/shared-state";
 import type { TExternalFilter, TFilterProperty, TSupportedOperators } from "@plane/types";
 import { cn, getOperatorForPayload } from "@plane/utils";
@@ -67,8 +67,8 @@ export const AddFilterDropdown = observer(function AddFilterDropdown<
       props.handleFilterSelect(property, operator, isNegation);
     } else {
       setToast({
-        title: "Filter configuration error",
-        message: "This filter is not properly configured and cannot be applied",
+        title: localText("Filter configuration error"),
+        message: localText("This filter is not properly configured and cannot be applied"),
         type: "error",
       });
     }

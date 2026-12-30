@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { STATE_GROUPS } from "@plane/constants";
@@ -37,8 +38,8 @@ export const StateCreate = observer(function StateCreate(props: TStateCreate) {
 
       setToast({
         type: "success",
-        title: "Success!",
-        message: "State created successfully.",
+        title: localText("Success!"),
+        message: localText("State created successfully."),
       });
       handleClose();
       return { status: "success" };
@@ -47,15 +48,15 @@ export const StateCreate = observer(function StateCreate(props: TStateCreate) {
       if (errorStatus?.status === 400) {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "State with that name already exists. Please try again with another name.",
+          title: localText("Error!"),
+          message: localText("State with that name already exists. Please try again with another name."),
         });
         return { status: "already_exists" };
       } else {
         setToast({
           type: "error",
-          title: "Error!",
-          message: errorStatus.data.error ?? "State could not be created. Please try again.",
+          title: localText("Error!"),
+          message: errorStatus.data.error ?? localText("State could not be created. Please try again."),
         });
         return { status: "error" };
       }
@@ -68,7 +69,7 @@ export const StateCreate = observer(function StateCreate(props: TStateCreate) {
       onSubmit={onSubmit}
       onCancel={onCancel}
       buttonDisabled={loader}
-      buttonTitle={loader ? `Creating` : `Create`}
+      buttonTitle={loader ? localText("Creating") : localText("Create")}
     />
   );
 });

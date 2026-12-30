@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import type React from "react";
 import { observer } from "mobx-react";
 // ui
@@ -57,7 +58,9 @@ export const CyclesListMobileHeader = observer(function CyclesListMobileHeader()
           >
             <span className="flex items-center gap-2">
               <ListOutline className="h-4 w-4" />
-              <span className="flex flex-grow justify-center text-body-xs-regular text-secondary">Layout</span>
+              <span className="flex flex-grow justify-center text-body-xs-regular text-secondary">
+                {localText("Layout")}
+              </span>
             </span>
           </MenuTrigger>
         </div>
@@ -67,7 +70,7 @@ export const CyclesListMobileHeader = observer(function CyclesListMobileHeader()
             return (
               <MenuItem
                 key={layout.key}
-                label={layout.title}
+                label={localText(layout.title)}
                 icon={<Icon icon={<layout.icon className="size-3" />} />}
                 onClick={() => {
                   updateDisplayFilters(currentProjectDetails!.id, {

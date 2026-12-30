@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -32,7 +33,10 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
             <Breadcrumbs>
               <Breadcrumbs.Item
                 component={
-                  <BreadcrumbLink label="Stickies" icon={<MultipleStickyOutline className="size-4 text-tertiary" />} />
+                  <BreadcrumbLink
+                    label={localText("Stickies")}
+                    icon={<MultipleStickyOutline className="size-4 text-tertiary" />}
+                  />
                 }
               />
             </Breadcrumbs>
@@ -45,7 +49,7 @@ export const WorkspaceStickyHeader = observer(function WorkspaceStickyHeader() {
             variant="primary"
             size="md"
             stretch="auto"
-            label="Add sticky"
+            label={localText("Add sticky")}
             onClick={() => {
               toggleShowNewSticky(true);
               stickyOperations.create();

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { ModuleOutline } from "@makeplane/propel/icons";
@@ -39,7 +40,7 @@ export const FilterModule = observer(function FilterModule(props: Props) {
 
   return (
     <FilterSubmenu
-      label="Module"
+      label={localText("Module")}
       options={options}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

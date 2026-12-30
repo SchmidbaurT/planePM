@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -101,11 +101,11 @@ export function ModuleAppliedFiltersList(props: Props) {
         {!isArchived && isFavoriteFilterApplied && (
           <div key="module_display_filters" className={APPLIED_FILTER_GROUP_CLASSNAME}>
             <div className="flex flex-wrap items-center gap-1.5">
-              <span className="text-caption-sm-regular text-tertiary capitalize">Modules</span>
+              <span className="text-caption-sm-regular text-tertiary capitalize">{localText("Modules")}</span>
               <RemovableChip
                 variant="soft"
-                label="Favorite"
-                ariaLabel="Favorite"
+                label={localText("Favorite")}
+                ariaLabel={localText("Favorite")}
                 onRemove={
                   isEditingAllowed
                     ? () =>

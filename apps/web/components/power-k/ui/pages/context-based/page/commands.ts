@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import { useCallback } from "react";
 import { useParams } from "next/navigation";
 import {
@@ -17,7 +19,7 @@ import {
   StarOutline,
   UnlockedOutline,
 } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // plane imports
 import { setToast } from "@plane/blocks/toast";
 import { EPageAccess } from "@plane/types";
@@ -62,7 +64,7 @@ export const usePowerKPageContextBasedActions = (): TPowerKCommandConfig[] => {
     } catch {
       setToast({
         type: "error",
-        title: "Some error occurred",
+        title: localText("Some error occurred"),
       });
     }
   }, [addToFavorites, removePageFromFavorites, isFavorite]);

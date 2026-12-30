@@ -6,7 +6,7 @@
 
 import { DefaultTabOutline, UnpinOutline } from "@makeplane/propel/icons";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import {
   ContextMenu,
   ContextMenuContent,
@@ -56,7 +56,7 @@ export function TabNavigationVisibleItem({
                 onToggleDefault(item.key);
               }}
               icon={<Icon icon={DefaultTabOutline} />}
-              label={isDefault ? "Clear default" : "Set as default"}
+              label={isDefault ? localText("Clear default") : localText("Set as default")}
             />
             <ContextMenuItem
               onClick={(e) => {
@@ -64,7 +64,7 @@ export function TabNavigationVisibleItem({
                 onHide(item.key);
               }}
               icon={<Icon icon={UnpinOutline} />}
-              label="Hide in more menu"
+              label={localText("Hide in more menu")}
             />
           </ContextMenuContent>
         </ContextMenu>

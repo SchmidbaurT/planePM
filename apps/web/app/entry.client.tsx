@@ -4,7 +4,10 @@
  * See the LICENSE file for details.
  */
 
-import { initPromise } from "@plane/i18n";
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
+import { initPromise, onLanguageChange } from "@plane/i18n";
+import { setDateLanguage } from "@plane/utils";
 import { startTransition, StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { HydratedRouter } from "react-router/dom";
@@ -13,6 +16,8 @@ import polyfills from "@/lib/polyfills";
 import { isStaleAssetErrorMessage, recoverFromStaleAsset } from "@/lib/stale-asset-error";
 
 void polyfills;
+
+onLanguageChange(setDateLanguage);
 
 // Production-only: in dev these errors come from the dev server itself (restarts,
 // stale optimized deps) and auto-reloading would mask them.

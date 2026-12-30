@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -18,7 +19,6 @@ import { RichTextEditor } from "@/components/editor/rich-text";
 import { ActivitySettingsLoader } from "@/components/ui/loader/settings/activity";
 // hooks
 import { useWorkspace } from "@/hooks/store/use-workspace";
-import { useUser } from "@/hooks/store/user";
 
 type Props = {
   activity: IUserActivityResponse | undefined;
@@ -29,7 +29,6 @@ export const ActivityList = observer(function ActivityList(props: Props) {
   // params
   const { workspaceSlug } = useParams();
   // store hooks
-  const { data: currentUser } = useUser();
   const { getWorkspaceBySlug } = useWorkspace();
   // derived values
   const workspaceId = getWorkspaceBySlug(workspaceSlug?.toString() ?? "")?.id ?? "";
@@ -65,11 +64,12 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                       <div>
                         <div className="text-caption-sm-regular">
                           {activityItem.actor_detail.is_bot
-                            ? activityItem.actor_detail.first_name + " Bot"
+                            ? activityItem.actor_detail.first_name + localText(" Bot")
                             : activityItem.actor_detail.display_name}
                         </div>
                         <p className="mt-0.5 text-caption-sm-regular text-secondary">
-                          Commented {calculateTimeAgo(activityItem.created_at)}
+                          {localText("Commented ")}
+                          {calculateTimeAgo(activityItem.created_at)}
                         </p>
                       </div>
                       <div className="issue-comments-section p-0">
@@ -99,7 +99,8 @@ export const ActivityList = observer(function ActivityList(props: Props) {
               ) &&
               !activityItem.field ? (
                 <span>
-                  created <IssueLink activity={activityItem} />
+                  {localText("created ")}
+                  <IssueLink activity={activityItem} />
                 </span>
               ) : (
                 <ActivityMessage activity={activityItem} showIssue />
@@ -138,7 +139,8 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                               <span className="font-medium text-primary">SchmidbaurPM</span>
                             ) : activityItem.actor_detail.is_bot ? (
                               <span className="font-medium text-primary">
-                                {activityItem.actor_detail.first_name} Bot
+                                {activityItem.actor_detail.first_name}
+                                {localText(" Bot")}
                               </span>
                             ) : (
                               <Link
@@ -146,9 +148,7 @@ export const ActivityList = observer(function ActivityList(props: Props) {
                                 className="inline rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
                               >
                                 <span className="font-medium text-primary">
-                                  {currentUser?.id === activityItem.actor_detail.id
-                                    ? "You"
-                                    : activityItem.actor_detail.display_name}
+                                  {activityItem.actor_detail.display_name}
                                 </span>
                               </Link>
                             )}{" "}

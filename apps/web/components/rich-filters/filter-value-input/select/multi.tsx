@@ -19,7 +19,7 @@ import { Select } from "@plane/blocks/select";
 import { cn, toFilterArray, getFilterValueLength } from "@plane/utils";
 // local imports
 import { SelectedOptionsDisplay } from "./selected-options-display";
-import { loadOptions } from "./shared";
+import { loadOptions, localOptionLabel } from "./shared";
 
 type TMultiSelectFilterValueInputProps<P extends TFilterProperty> = {
   config: TMultiSelectFilterFieldConfig<string>;
@@ -57,7 +57,7 @@ export const MultiSelectFilterValueInput = observer(function MultiSelectFilterVa
       getOptionPlaceholder={(id) => ({ id, label: id, value: id })}
       onChange={handleSelectChange}
       getOptionValue={(option) => option.value}
-      getOptionLabel={(option) => option.label}
+      getOptionLabel={(option) => localOptionLabel(option)}
       getOptionIcon={(option) =>
         option.icon ? <span className={cn("shrink-0", option.iconClassName)}>{option.icon}</span> : undefined
       }

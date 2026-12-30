@@ -4,13 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { range } from "lodash-es";
 
 export function PagesLoader() {
   return (
     <div className="flex h-full flex-col space-y-5 overflow-hidden p-6">
       <div className="flex justify-between gap-4">
-        <h3 className="text-h4-semibold text-primary">Pages</h3>
+        <h3 className="text-h4-semibold text-primary">{localText("Pages")}</h3>
       </div>
       <div className="flex items-center gap-3">
         {range(5).map((i) => (

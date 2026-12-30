@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
@@ -23,7 +24,7 @@ export function TransferIssues(props: Props) {
       <Banner
         placement="page"
         variant="neutral"
-        title="Completed cycles are not editable."
+        title={localText("Completed cycles are not editable.")}
         actions={
           canTransferIssues && (
             <Button
@@ -34,7 +35,7 @@ export function TransferIssues(props: Props) {
               iconPosition="start"
               onClick={handleClick}
               disabled={disabled}
-              label="Transfer work items"
+              label={localText("Transfer work items")}
             />
           )
         }

@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react-hooks/exhaustive-deps -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { stringToEmoji } from "@plane/blocks/emoji-icon-picker";
@@ -50,15 +53,15 @@ export const IssueReaction = observer(function IssueReaction(props: TIssueReacti
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing fields");
           await createReaction(workspaceSlug, projectId, issueId, reaction);
           setToast({
-            title: "Success!",
+            title: localText("Success!"),
             type: "success",
-            message: "Reaction created successfully",
+            message: localText("Reaction created successfully"),
           });
         } catch (_error) {
           setToast({
-            title: "Error!",
+            title: localText("Error!"),
             type: "error",
-            message: "Reaction creation failed",
+            message: localText("Reaction creation failed"),
           });
         }
       },
@@ -67,15 +70,15 @@ export const IssueReaction = observer(function IssueReaction(props: TIssueReacti
           if (!workspaceSlug || !projectId || !issueId || !currentUser?.id) throw new Error("Missing fields");
           await removeReaction(workspaceSlug, projectId, issueId, reaction, currentUser.id);
           setToast({
-            title: "Success!",
+            title: localText("Success!"),
             type: "success",
-            message: "Reaction removed successfully",
+            message: localText("Reaction removed successfully"),
           });
         } catch (_error) {
           setToast({
-            title: "Error!",
+            title: localText("Error!"),
             type: "error",
-            message: "Reaction remove failed",
+            message: localText("Reaction remove failed"),
           });
         }
       },

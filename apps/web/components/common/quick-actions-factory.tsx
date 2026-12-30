@@ -12,7 +12,7 @@ import {
   NewTabOutline,
   RestoreOutline,
 } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
 
 /**
@@ -77,14 +77,14 @@ export const useQuickActionsFactory = () => {
     // Layout-level actions (for work item list views)
     createOpenInNewTab: (handler: () => void): TContextMenuItem => ({
       key: "open-in-new-tab",
-      title: "Open in new tab",
+      title: localText("Open in new tab"),
       icon: NewTabOutline,
       action: handler,
     }),
 
     createCopyLayoutLinkMenuItem: (handler: () => void): TContextMenuItem => ({
       key: "copy-link",
-      title: "Copy link",
+      title: localText("Copy link"),
       icon: LinkOutline,
       action: handler,
     }),

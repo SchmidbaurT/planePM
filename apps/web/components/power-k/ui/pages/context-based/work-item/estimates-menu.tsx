@@ -8,7 +8,7 @@ import { Command } from "cmdk";
 import { observer } from "mobx-react";
 import { EstimateOutline } from "@makeplane/propel/icons";
 // plane types
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { EEstimateSystem } from "@plane/types";
 import type { TIssue } from "@plane/types";
 import { Spinner } from "@plane/blocks/spinner";
@@ -66,7 +66,7 @@ export const PowerKWorkItemEstimatesMenu = observer(function PowerKWorkItemEstim
           );
         })
       ) : (
-        <div className="text-center">No estimate found</div>
+        <div className="text-center">{localText("No estimate found")}</div>
       )}
     </Command.Group>
   );

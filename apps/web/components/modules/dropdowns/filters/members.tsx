@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // components
 import { MemberFilterSubmenu } from "@/components/common/filters/member-filter-submenu";
@@ -19,7 +20,7 @@ export const FilterMembers = observer(function FilterMembers(props: Props) {
 
   return (
     <MemberFilterSubmenu
-      label="Members"
+      label={localText("Members")}
       memberIds={memberIds}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

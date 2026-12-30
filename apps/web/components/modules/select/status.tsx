@@ -14,7 +14,7 @@ import { ModuleStatusIcon } from "@plane/blocks/icons";
 import type { TModuleStatus } from "@plane/blocks/icons";
 import { Select } from "@plane/blocks/select";
 import { MODULE_STATUS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IModule } from "@plane/types";
 import { cn } from "@plane/utils";
 
@@ -62,7 +62,7 @@ export function ModuleStatusSelect({ control, error, tabIndex }: Props) {
               {selectedValue ? (
                 t(selectedValue.i18n_label)
               ) : (
-                <span className={error ? "text-danger-primary" : "text-secondary"}>Status</span>
+                <span className={error ? "text-danger-primary" : "text-secondary"}>{localText("Status")}</span>
               )}
             </Select.Trigger>
           </Select>

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -33,6 +34,7 @@ import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IIssueActivity } from "@plane/types";
 import { renderFormattedDate, generateWorkItemLink, capitalizeFirstLetter } from "@plane/utils";
 // helpers
+import { localStateName } from "@/helpers/state-name";
 import { useLabel } from "@/hooks/store/use-label";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // types
@@ -52,7 +54,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
 
   return (
     <Tooltip
-      label={activity?.issue_detail ? activity.issue_detail.name : "This work item has been deleted"}
+      label={activity?.issue_detail ? activity.issue_detail.name : localText("This work item has been deleted")}
       layout="stacked"
       disabled={isMobile}
     >
@@ -69,7 +71,7 @@ export function IssueLink({ activity }: { activity: IIssueActivity }) {
         </a>
       ) : (
         <span className="inline-flex items-center gap-1 font-medium whitespace-nowrap text-primary">
-          {" a work item"}{" "}
+          {localText(" a work item")}{" "}
         </span>
       )}
     </Tooltip>
@@ -158,11 +160,13 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            added a new assignee <UserLink activity={activity} />
+            {localText("added a new assignee ")}
+            <UserLink activity={activity} />
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                {localText("to ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -170,11 +174,13 @@ const activityDetails: {
       else
         return (
           <>
-            removed the assignee <UserLink activity={activity} />
+            {localText("removed the assignee ")}
+            <UserLink activity={activity} />
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -187,13 +193,15 @@ const activityDetails: {
       if (activity.new_value === "restore")
         return (
           <>
-            restored <IssueLink activity={activity} />
+            {localText("restored ")}
+            <IssueLink activity={activity} />
           </>
         );
       else
         return (
           <>
-            archived <IssueLink activity={activity} />
+            {localText("archived ")}
+            <IssueLink activity={activity} />
           </>
         );
     },
@@ -204,11 +212,12 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            uploaded a new attachment
+            {localText("uploaded a new attachment")}
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                {localText("to ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -216,11 +225,12 @@ const activityDetails: {
       else
         return (
           <>
-            removed an attachment
+            {localText("removed an attachment")}
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -231,11 +241,12 @@ const activityDetails: {
   description: {
     message: (activity, showIssue) => (
       <>
-        updated the description
+        {localText("updated the description")}
         {showIssue && (
           <>
             {" "}
-            of <IssueLink activity={activity} />
+            {localText("of ")}
+            <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -247,11 +258,12 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the estimate point
+            {localText("removed the estimate point")}
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -259,11 +271,13 @@ const activityDetails: {
       else
         return (
           <>
-            set the estimate point to {activity.new_value}
+            {localText("set the estimate point to ")}
+            {activity.new_value}
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                {localText("for ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -276,19 +290,23 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            created <IssueLink activity={activity} />
+            {localText("created ")}
+            <IssueLink activity={activity} />
           </>
         );
       else if (activity.verb === "converted")
         return (
           <>
-            converted <IssueLink activity={activity} /> to an epic
+            {localText("converted ")}
+            <IssueLink activity={activity} />
+            {localText(" to an epic")}
           </>
         );
       else
         return (
           <>
-            deleted <IssueLink activity={activity} />
+            {localText("deleted ")}
+            <IssueLink activity={activity} />
           </>
         );
     },
@@ -299,19 +317,23 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            created <IssueLink activity={activity} />
+            {localText("created ")}
+            <IssueLink activity={activity} />
           </>
         );
       else if (activity.verb === "converted")
         return (
           <>
-            converted <IssueLink activity={activity} /> to a work item
+            {localText("converted ")}
+            <IssueLink activity={activity} />
+            {localText(" to a work item")}
           </>
         );
       else
         return (
           <>
-            deleted <IssueLink activity={activity} />
+            {localText("deleted ")}
+            <IssueLink activity={activity} />
           </>
         );
     },
@@ -322,7 +344,7 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <span className="overflow-hidden">
-            added a new label{" "}
+            {localText("added a new label")}{" "}
             <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
               <LabelPill labelId={activity.new_identifier ?? ""} workspaceSlug={workspaceSlug} />
               <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.new_value}</span>
@@ -330,7 +352,8 @@ const activityDetails: {
             {showIssue && (
               <span className="">
                 {" "}
-                to <IssueLink activity={activity} />
+                {localText("to ")}
+                <IssueLink activity={activity} />
               </span>
             )}
           </span>
@@ -338,7 +361,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed the label{" "}
+            {localText("removed the label")}{" "}
             <span className="inline-flex items-center gap-2 rounded-full border border-strong px-2 py-0.5 text-caption-sm-regular">
               <LabelPill labelId={activity.old_identifier ?? ""} workspaceSlug={workspaceSlug} />
               <span className="line-clamp-1 flex-shrink font-medium break-all text-primary">{activity.old_value}</span>
@@ -346,7 +369,8 @@ const activityDetails: {
             {showIssue && (
               <span>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </span>
             )}
           </>
@@ -359,7 +383,7 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            added this{" "}
+            {localText("added this")}{" "}
             <a
               href={`${activity.new_value}`}
               target="_blank"
@@ -371,7 +395,8 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                to <IssueLink activity={activity} />
+                {localText("to ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -379,7 +404,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            updated the{" "}
+            {localText("updated the")}{" "}
             <a
               href={`${activity.old_value}`}
               target="_blank"
@@ -391,7 +416,8 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -399,7 +425,7 @@ const activityDetails: {
       else
         return (
           <>
-            removed this{" "}
+            {localText("removed this")}{" "}
             <a
               href={`${activity.old_value}`}
               target="_blank"
@@ -411,7 +437,8 @@ const activityDetails: {
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -425,8 +452,8 @@ const activityDetails: {
         return (
           <>
             <span className="flex-shrink-0">
-              added {showIssue ? <IssueLink activity={activity} /> : "this work item"}{" "}
-              <span className="whitespace-nowrap">to the cycle</span>{" "}
+              added {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}{" "}
+              <span className="whitespace-nowrap">{localText("to the cycle")}</span>{" "}
             </span>
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
@@ -441,7 +468,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            <span className="flex-shrink-0 whitespace-nowrap">set the cycle to </span>
+            <span className="flex-shrink-0 whitespace-nowrap">{localText("set the cycle to ")}</span>
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.new_identifier}`}
               target="_blank"
@@ -455,7 +482,8 @@ const activityDetails: {
       else
         return (
           <>
-            removed <IssueLink activity={activity} /> from the cycle{" "}
+            removed <IssueLink activity={activity} />
+            {localText(" from the cycle")}{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/cycles/${activity.old_identifier}`}
               target="_blank"
@@ -474,7 +502,8 @@ const activityDetails: {
       if (activity.verb === "created")
         return (
           <>
-            added {showIssue ? <IssueLink activity={activity} /> : "this work item"} to the module{" "}
+            added {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" to the module")}{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -488,7 +517,7 @@ const activityDetails: {
       else if (activity.verb === "updated")
         return (
           <>
-            set the module to{" "}
+            {localText("set the module to")}{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.new_identifier}`}
               target="_blank"
@@ -502,7 +531,8 @@ const activityDetails: {
       else
         return (
           <>
-            removed <IssueLink activity={activity} /> from the module{" "}
+            removed <IssueLink activity={activity} />
+            {localText(" from the module")}{" "}
             <a
               href={`/${workspaceSlug}/projects/${activity.project}/modules/${activity.old_identifier}`}
               target="_blank"
@@ -519,11 +549,13 @@ const activityDetails: {
   name: {
     message: (activity, showIssue) => (
       <>
-        set the title to <span className="break-all">{activity.new_value}</span>
+        {localText("set the title to ")}
+        <span className="break-all">{activity.new_value}</span>
         {showIssue && (
           <>
             {" "}
-            of <IssueLink activity={activity} />
+            {localText("of ")}
+            <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -535,11 +567,13 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the parent <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
+            {localText("removed the parent ")}
+            <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -547,11 +581,13 @@ const activityDetails: {
       else
         return (
           <>
-            set the parent to <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
+            {localText("set the parent to ")}
+            <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                {localText("for ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -562,14 +598,15 @@ const activityDetails: {
   priority: {
     message: (activity, showIssue) => (
       <>
-        set the priority to{" "}
+        {localText("set the priority to")}{" "}
         <span className="font-medium text-primary">
-          {activity.new_value ? capitalizeFirstLetter(activity.new_value) : "None"}
+          {activity.new_value ? capitalizeFirstLetter(activity.new_value) : localText("None")}
         </span>
         {showIssue && (
           <>
             {" "}
-            for <IssueLink activity={activity} />
+            {localText("for ")}
+            <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -581,14 +618,16 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked that {showIssue ? <IssueLink activity={activity} /> : "this work item"} relates to{" "}
+            {localText("marked that ")}
+            {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" relates to")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed the relation from{" "}
+            {localText("removed the relation from")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -600,14 +639,15 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} is blocking work item{" "}
+            marked {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" is blocking work item")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed the blocking work item{" "}
+            {localText("removed the blocking work item")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -619,14 +659,16 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} is being blocked by{" "}
+            marked {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" is being blocked by")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this work item"} being blocked by work item{" "}
+            removed {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" being blocked by work item")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -638,14 +680,16 @@ const activityDetails: {
       if (activity.old_value === "")
         return (
           <>
-            marked {showIssue ? <IssueLink activity={activity} /> : "this work item"} as duplicate of{" "}
+            marked {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" as duplicate of")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.new_value}</span>.
           </>
         );
       else
         return (
           <>
-            removed {showIssue ? <IssueLink activity={activity} /> : "this work item"} as a duplicate of{" "}
+            removed {showIssue ? <IssueLink activity={activity} /> : localText("this work item")}
+            {localText(" as a duplicate of")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">{activity.old_value}</span>.
           </>
         );
@@ -655,11 +699,13 @@ const activityDetails: {
   state: {
     message: (activity, showIssue) => (
       <>
-        set the state to <span className="font-medium break-all text-primary">{activity.new_value}</span>
+        {localText("set the state to ")}
+        <span className="font-medium break-all text-primary">{localStateName(activity.new_value ?? "")}</span>
         {showIssue && (
           <>
             {" "}
-            for <IssueLink activity={activity} />
+            {localText("for ")}
+            <IssueLink activity={activity} />
           </>
         )}
       </>
@@ -671,11 +717,12 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the start date
+            {localText("removed the start date")}
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -683,14 +730,15 @@ const activityDetails: {
       else
         return (
           <>
-            set the start date to{" "}
+            {localText("set the start date to")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">
               {renderFormattedDate(activity.new_value)}
             </span>
             {showIssue && (
               <>
                 {" "}
-                for <IssueLink activity={activity} />
+                {localText("for ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -703,11 +751,12 @@ const activityDetails: {
       if (!activity.new_value)
         return (
           <>
-            removed the due date
+            {localText("removed the due date")}
             {showIssue && (
               <>
                 {" "}
-                from <IssueLink activity={activity} />
+                {localText("from ")}
+                <IssueLink activity={activity} />
               </>
             )}
           </>
@@ -715,7 +764,7 @@ const activityDetails: {
       else
         return (
           <>
-            set the due date to{" "}
+            {localText("set the due date to")}{" "}
             <span className="font-medium whitespace-nowrap text-primary">
               {renderFormattedDate(activity.new_value)}
             </span>
@@ -739,7 +788,7 @@ const activityDetails: {
             <IssueLink activity={activity} />
           </>
         )}
-        {activity.verb === "2" && ` from intake by marking a duplicate work item.`}
+        {activity.verb === "2" && localText(" from intake by marking a duplicate work item.")}
       </>
     ),
     icon: <IntakeOutline className="size-3 text-secondary" aria-hidden="true" />,

@@ -4,8 +4,11 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-unmodified-loop-condition, unicorn/no-instanceof-builtins -- unchanged from Plane */
+
 import { differenceInDays, format, formatDistanceToNow, isAfter, isEqual, isValid, parseISO } from "date-fns";
 import { isNumber } from "lodash-es";
+import { formatDateInLanguage, getDateLocale } from "./date-language";
 
 // Format Date Helpers
 /**
@@ -29,10 +32,10 @@ export const renderFormattedDate = (
   let formattedDate;
   try {
     // Format the date in the format provided or default format (MMM dd, yyyy)
-    formattedDate = format(parsedDate, formatToken);
+    formattedDate = formatDateInLanguage(parsedDate, formatToken);
   } catch (_e) {
     // Format the date in format (MMM dd, yyyy) in case of any error
-    formattedDate = format(parsedDate, "MMM dd, yyyy");
+    formattedDate = formatDateInLanguage(parsedDate, "MMM dd, yyyy");
   }
   return formattedDate;
 };
@@ -51,7 +54,7 @@ export const renderFormattedDateWithoutYear = (date: string | Date): string => {
   // Check if the parsed date is valid before formatting
   if (!isValid(parsedDate)) return ""; // Return empty string for invalid dates
   // Format the date in short format (MMM dd)
-  const formattedDate = format(parsedDate, "MMM dd");
+  const formattedDate = formatDateInLanguage(parsedDate, "MMM dd");
   return formattedDate;
 };
 
@@ -175,7 +178,7 @@ export const calculateTimeAgo = (time: string | number | Date | null): string =>
   // return if undefined
   if (!parsedTime) return ""; // Return empty string for invalid dates
   // Format the time in the form of amount of time passed since the event happened
-  const distance = formatDistanceToNow(parsedTime, { addSuffix: true });
+  const distance = formatDistanceToNow(parsedTime, { addSuffix: true, locale: getDateLocale() });
   return distance;
 };
 
@@ -500,12 +503,12 @@ export const formatDateRange = (
 
   // If only start date is provided
   if (parsedStartDate && !parsedEndDate) {
-    return format(parsedStartDate, "MMM dd, yyyy");
+    return formatDateInLanguage(parsedStartDate, "MMM dd, yyyy");
   }
 
   // If only end date is provided
   if (!parsedStartDate && parsedEndDate) {
-    return format(parsedEndDate, "MMM dd, yyyy");
+    return formatDateInLanguage(parsedEndDate, "MMM dd, yyyy");
   }
 
   // If both dates are provided
@@ -514,6 +517,11 @@ export const formatDateRange = (
     const startMonth = parsedStartDate.getMonth();
     const endYear = parsedEndDate.getFullYear();
     const endMonth = parsedEndDate.getMonth();
+
+    if (getDateLocale()) {
+      const start = formatDateInLanguage(parsedStartDate, startYear === endYear ? "MMM dd" : "MMM dd, yyyy");
+      return `${start} – ${formatDateInLanguage(parsedEndDate, "MMM dd, yyyy")}`;
+    }
 
     // Same year, same month
     if (startYear === endYear && startMonth === endMonth) {

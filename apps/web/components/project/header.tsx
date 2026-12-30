@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 // i18n
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { ProjectsOutline } from "@makeplane/propel/icons";
@@ -53,7 +53,7 @@ export const ProjectsBaseHeader = observer(function ProjectsBaseHeader() {
               />
             }
           />
-          {isArchived && <Breadcrumbs.Item component={<BreadcrumbLink label="Archived" />} />}
+          {isArchived && <Breadcrumbs.Item component={<BreadcrumbLink label={localText("Archived")} />} />}
         </Breadcrumbs>
       </Header.LeftItem>
       <Header.RightItem>

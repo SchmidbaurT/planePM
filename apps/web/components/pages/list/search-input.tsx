@@ -6,7 +6,7 @@
 
 // plane imports
 import { ExpandableSearch } from "@makeplane/propel/components/expandable-search";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 
 type Props = {
   searchQuery: string;
@@ -23,7 +23,7 @@ export function PageSearchInput(props: Props) {
       aria-label={t("search")}
       clearLabel={t("common.clear")}
       size="md"
-      placeholder="Search pages"
+      placeholder={localText("Search pages")}
       value={searchQuery}
       onValueChange={(value) => updateSearchQuery(value)}
     />

@@ -7,7 +7,7 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 // plane-i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // types
 import type { TIssueServiceType } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
@@ -73,9 +73,9 @@ export const IssueAttachmentDeleteModal = observer(function IssueAttachmentDelet
       content={
         <>
           {/* TODO: Translate here */}
-          Are you sure you want to delete attachment-{" "}
-          <span className="font-bold">{getFileName(attachment.attributes.name)}</span>? This attachment will be
-          permanently removed. This action cannot be undone.
+          {localText("Are you sure you want to delete attachment-")}{" "}
+          <span className="font-bold">{getFileName(attachment.attributes.name)}</span>
+          {localText("? This attachment will be permanently removed. This action cannot be undone.")}
         </>
       }
     />

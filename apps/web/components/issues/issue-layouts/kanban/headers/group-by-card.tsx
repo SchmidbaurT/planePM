@@ -11,7 +11,7 @@ import { useParams } from "next/navigation";
 import { AddOutline, ArrowCollapseOutline, ArrowExpandOutline, CircleOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { TIssue, ISearchIssueResponse, TIssueKanbanFilters, TIssueGroupByOptions } from "@plane/types";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { cn } from "@plane/utils";
 // ui
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -76,14 +76,14 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
 
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Work items added to the cycle successfully.",
+        title: localText("Success!"),
+        message: localText("Work items added to the cycle successfully."),
       });
     } catch (_error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Selected work items could not be added to the cycle. Please try again.",
+        title: localText("Error!"),
+        message: localText("Selected work items could not be added to the cycle. Please try again."),
       });
     }
   };
@@ -165,13 +165,13 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
               />
               <MenuContent side="bottom" align="end">
                 <MenuItem
-                  label="Create work item"
+                  label={localText("Create work item")}
                   onClick={() => {
                     setIsOpen(true);
                   }}
                 />
                 <MenuItem
-                  label="Add an existing work item"
+                  label={localText("Add an existing work item")}
                   onClick={() => {
                     setOpenExistingIssueListModal(true);
                   }}

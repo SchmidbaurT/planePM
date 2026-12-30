@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 // plane types
@@ -63,23 +64,23 @@ export function CreateUpdateModuleLinkModal(props: Props) {
         await createLink(payload);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link created successfully.",
+          title: localText("Success!"),
+          message: localText("Module link created successfully."),
         });
       } else {
         await updateLink(payload, data.id);
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module link updated successfully.",
+          title: localText("Success!"),
+          message: localText("Module link updated successfully."),
         });
       }
       onClose();
     } catch (error: any) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: error?.data?.error ?? "Some error occurred. Please try again.",
+        title: localText("Error!"),
+        message: error?.data?.error ?? localText("Some error occurred. Please try again."),
       });
     }
   };
@@ -103,7 +104,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
           <DialogMain>
             <DialogHeader>
               <DialogHeading>
-                <DialogTitle>{data ? "Update" : "Add"} link</DialogTitle>
+                <DialogTitle>{data ? localText("Update") : localText("Add")} link</DialogTitle>
               </DialogHeading>
             </DialogHeader>
             <DialogBody tabIndex={0}>
@@ -125,7 +126,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       onChange={onChange}
                       ref={ref}
                       error={errors.url?.message}
-                      placeholder="Type or paste a URL"
+                      placeholder={localText("Type or paste a URL")}
                     />
                   )}
                 />
@@ -138,13 +139,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
                       type="text"
                       size="lg"
                       orientation="vertical"
-                      label="Display title"
-                      description="Optional"
+                      label={localText("Display title")}
+                      description={localText("Optional")}
                       value={value}
                       onChange={onChange}
                       ref={ref}
                       error={errors.title?.message}
-                      placeholder="What you'd like to see this link as"
+                      placeholder={localText("What you'd like to see this link as")}
                     />
                   )}
                 />
@@ -152,7 +153,7 @@ export function CreateUpdateModuleLinkModal(props: Props) {
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label="Cancel" />
+            <Button variant="secondary" size="md" stretch="auto" onClick={onClose} label={localText("Cancel")} />
             <Button
               variant="primary"
               size="md"
@@ -160,7 +161,13 @@ export function CreateUpdateModuleLinkModal(props: Props) {
               type="submit"
               loading={isSubmitting}
               label={
-                data ? (isSubmitting ? "Updating link" : "Update link") : isSubmitting ? "Adding link" : "Add link"
+                data
+                  ? isSubmitting
+                    ? localText("Updating link")
+                    : localText("Update link")
+                  : isSubmitting
+                    ? localText("Adding link")
+                    : localText("Add link")
               }
             />
           </DialogActions>

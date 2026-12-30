@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-unused-expressions -- unchanged from Plane */
+
+import { addDays, getISOWeek } from "date-fns";
 import type { ChartDataType, IGanttBlock } from "@plane/types";
 import { addDaysToDate, findTotalDaysInRange, getDate } from "@plane/utils";
 import { DEFAULT_BLOCK_WIDTH } from "../constants";
@@ -30,20 +33,12 @@ export const getNumberOfDaysInMonth = (month: number, year: number) => {
 };
 
 /**
- * Returns week number from date
- * @param date
- * @returns
+ * Returns the calendar week (ISO 8601) of the seven days that start with `weekStart`. The Thursday
+ * decides, so the number is right whichever day the user's week starts on.
  */
-export const getWeekNumberByDate = (date: Date) => {
-  const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
-  const daysOffset = firstDayOfYear.getDay();
-
-  const firstWeekStart = firstDayOfYear.getTime() - daysOffset * 24 * 60 * 60 * 1000;
-  const weekStart = new Date(firstWeekStart);
-
-  const weekNumber = Math.floor((date.getTime() - weekStart.getTime()) / (7 * 24 * 60 * 60 * 1000)) + 1;
-
-  return weekNumber;
+export const getWeekNumberByDate = (weekStart: Date) => {
+  const daysUntilThursday = (4 - weekStart.getDay() + 7) % 7;
+  return getISOWeek(addDays(weekStart, daysUntilThursday));
 };
 
 /**

@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { ModuleOutline } from "@makeplane/propel/icons";
@@ -56,7 +56,7 @@ export const ModulesListHeader = observer(function ModulesListHeader() {
             <Breadcrumbs.Item
               component={
                 <BreadcrumbLink
-                  label="Modules"
+                  label={localText("Modules")}
                   href={`/${workspaceSlug}/projects/${projectId}/modules/`}
                   icon={<ModuleOutline className="h-4 w-4 text-tertiary" />}
                   isLast

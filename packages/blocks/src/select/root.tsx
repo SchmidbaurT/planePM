@@ -6,7 +6,7 @@
 
 import type { KeyboardEvent, ReactNode } from "react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Combobox as BaseCombobox } from "@base-ui/react/combobox";
 import { Button } from "@makeplane/propel/components/button";
 import {
@@ -386,7 +386,7 @@ export function SelectRoot<T>(props: SelectProps<T>) {
       search: {
         query,
         onChange: handleQueryChange,
-        placeholder: searchPlaceholder,
+        placeholder: searchPlaceholder && localText(searchPlaceholder),
         onKeyDown: onSearchSubmit ? handleSearchKeyDown : undefined,
       },
       close,
@@ -439,7 +439,12 @@ export function SelectRoot<T>(props: SelectProps<T>) {
 
   const searchLabel = t("common.search.label");
   const popupLabel = searchPlaceholder ?? placeholder ?? t("common.options");
-  const resolvedEmptyMessage = typeof emptyMessage === "function" ? emptyMessage(query) : emptyMessage;
+  const resolvedEmptyMessage =
+    typeof emptyMessage === "function"
+      ? emptyMessage(query)
+      : typeof emptyMessage === "string"
+        ? localText(emptyMessage)
+        : emptyMessage;
   const isPlainEmptyMessage = typeof resolvedEmptyMessage === "string" || typeof resolvedEmptyMessage === "number";
   const isLoading = isInfinite && infinite.isLoading;
   const loadError = isInfinite ? infinite.error : null;
@@ -468,7 +473,7 @@ export function SelectRoot<T>(props: SelectProps<T>) {
       <>
         {showSearch ? (
           <ComboboxSearch
-            placeholder={searchPlaceholder ?? searchLabel}
+            placeholder={searchPlaceholder ? localText(searchPlaceholder) : searchLabel}
             aria-label={popupLabel}
             onKeyDown={onSearchSubmit ? handleSearchKeyDown : undefined}
           />
