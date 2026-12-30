@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useEffectEvent, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 import { createPortal } from "react-dom";
@@ -69,6 +69,17 @@ const timelineViewHelpers = {
 
 const getSidebarWidth = () => document.getElementById("gantt-sidebar")?.getBoundingClientRect().width ?? SIDEBAR_WIDTH;
 
+const getPosition = (chartData: ChartDataType | undefined) => {
+  const scrollContainer = document.querySelector("#gantt-container");
+  if (!scrollContainer || !chartData) return undefined;
+  const { scrollLeft, scrollTop, clientWidth } = scrollContainer;
+  const { startDate, dayWidth } = chartData.data;
+  return {
+    ...getCenter(startDate, { scrollLeft, clientWidth, sidebarWidth: getSidebarWidth(), dayWidth }),
+    scrollTop,
+  };
+};
+
 const handleScrollToPosition = (currentState: ChartDataType, position: Omit<TTimelinePosition, "view">) => {
   const scrollContainer = document.querySelector("#gantt-container");
   if (!scrollContainer) return;
@@ -124,6 +135,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
   const positionKey = usePathname();
   const isPositioned = useRef(false);
   // hooks
+  const chart = useTimeLineChartStore();
   const {
     currentView,
     currentViewData,
@@ -133,7 +145,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     updateRenderView,
     updateAllBlocksOnChartChangeWhileDragging,
     getBlockById,
-  } = useTimeLineChartStore();
+  } = chart;
   const { data } = useUserProfile();
   const startOfWeek = data?.start_of_the_week;
 
@@ -203,20 +215,14 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
 
   const handleToday = () => updateCurrentViewRenderPayload(null, currentView);
 
-  const getPosition = () => {
-    const scrollContainer = document.querySelector("#gantt-container");
-    if (!scrollContainer || !currentViewData || !isPositioned.current) return undefined;
-    const { scrollLeft, scrollTop, clientWidth } = scrollContainer;
-    const { startDate, dayWidth } = currentViewData.data;
-    return {
-      ...getCenter(startDate, { scrollLeft, clientWidth, sidebarWidth: getSidebarWidth(), dayWidth }),
-      scrollTop,
-    };
-  };
-
   // the day in the middle stays where it is, only the scale changes
   const handleChartView = (view: TGanttViews) => {
-    updateCurrentViewRenderPayload(null, view, undefined, getPosition());
+    updateCurrentViewRenderPayload(
+      null,
+      view,
+      undefined,
+      isPositioned.current ? getPosition(currentViewData) : undefined
+    );
   };
 
   const toggleFullScreenMode = () => {
@@ -236,25 +242,24 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialView, positionKey]);
 
-  const rememberPosition = useEffectEvent(() => {
-    const position = getPosition();
-    if (position) saveTimelinePosition(positionKey, { ...position, view: currentView });
-  });
-
   useEffect(() => {
     const scrollContainer = document.querySelector("#gantt-container");
     if (!scrollContainer) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const handleScroll = () => {
       clearTimeout(timer);
-      timer = setTimeout(rememberPosition, 150);
+      timer = setTimeout(() => {
+        // read from the store, the chart may have grown since this effect ran
+        const position = isPositioned.current ? getPosition(chart.currentViewData) : undefined;
+        if (position) saveTimelinePosition(positionKey, { ...position, view: chart.currentView });
+      }, 150);
     };
     scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
     return () => {
       clearTimeout(timer);
       scrollContainer.removeEventListener("scroll", handleScroll);
     };
-  }, [fullScreenMode]);
+  }, [fullScreenMode, chart, positionKey]);
 
   useLayoutEffect(() => {
     const scrollLeft = scrollLeftBeforeFullScreenToggle.current;
