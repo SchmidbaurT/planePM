@@ -13,6 +13,7 @@ from rest_framework.exceptions import PermissionDenied
 
 from plane.db.models import Issue, Project, ProjectMember, WorkspaceMember
 from plane.utils.progress import project_progress, total_percent
+from plane.utils.scheduling import Span, has_date_conflict
 
 
 def visible_projects(workspace, user):
@@ -91,7 +92,13 @@ def timeline_relations(workspace, user, issue_ids, offset=0, project_ids=()):
                 "target_project_id": str(target.project_id),
                 "source_date": source_date,
                 "target_date": target_date,
-                "date_conflict": bool(source_date and target_date and source_date > target_date),
+                "date_conflict": active
+                and has_date_conflict(
+                    relation.relation_type,
+                    Span(source.start_date, source.target_date),
+                    Span(target.start_date, target.target_date),
+                ),
+                "is_active": active,
                 "is_assessable": bool(source_date and target_date),
                 "is_blocking": bool(active and relation.relation_type == "blocked_by"),
             }
@@ -236,8 +243,10 @@ def build_portfolio(workspace, user, params):
                 "target_name": target["name"],
                 "source_end": source["target_date"],
                 "target_start": target["start_date"],
-                "date_conflict": bool(
-                    source["target_date"] and target["start_date"] and source["target_date"] > target["start_date"]
+                "date_conflict": has_date_conflict(
+                    "blocked_by",
+                    Span(source["start_date"], source["target_date"]),
+                    Span(target["start_date"], target["target_date"]),
                 ),
             }
         )
@@ -333,9 +342,11 @@ def build_portfolio(workspace, user, params):
         ProjectMilestone.objects.filter(project_id__in=[row["id"] for row in result])
         .filter(project_id__in=memberships.values("project_id"))
         .exclude(project_id__in=memberships.filter(role=5, project__guest_view_all_features=False).values("project_id"))
-        .select_related("owner", "project")
+        .select_related("owner", "project", "extension")
     )
     for milestone in visible_milestones:
+        extension = getattr(milestone, "extension", None)
+        last_day = (extension and extension.end_date) or milestone.target_date
         milestone_today = timezone.localdate(timezone=ZoneInfo(milestone.project.timezone))
         completed_date = (
             timezone.localtime(milestone.completed_at, ZoneInfo(milestone.project.timezone)).date()
@@ -346,14 +357,12 @@ def build_portfolio(workspace, user, params):
             {
                 "id": milestone.id,
                 "name": milestone.name,
+                "kind": extension.kind if extension else "standard",
                 "target_date": milestone.target_date,
+                "end_date": extension.end_date if extension else None,
                 "owner_name": milestone.owner.display_name,
-                "status": "reached"
-                if completed_date
-                else "overdue"
-                if milestone.target_date < milestone_today
-                else "open",
-                "is_late": bool(completed_date and completed_date > milestone.target_date),
+                "status": "reached" if completed_date else "overdue" if last_day < milestone_today else "open",
+                "is_late": bool(completed_date and completed_date > last_day),
             }
         )
     return {

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // icons
@@ -31,6 +32,7 @@ import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web imports
 import { CommonProjectBreadcrumbs } from "@/components/breadcrumbs/common";
 import { useProjectCrumbProps } from "@/components/breadcrumbs/use-project-crumb-props";
+import { DeadlineCountdown } from "@/components/project/deadline-countdown";
 import { MilestoneManager } from "@/components/project/milestones";
 
 export const IssuesHeader = observer(function IssuesHeader() {
@@ -44,6 +46,7 @@ export const IssuesHeader = observer(function IssuesHeader() {
   // i18n
   const { t } = useTranslation();
 
+  const [milestoneId, setMilestoneId] = useState<string>();
   const { currentProjectDetails, loader } = useProject();
 
   const { toggleCreateIssueModal } = useCommandPalette();
@@ -96,6 +99,13 @@ export const IssuesHeader = observer(function IssuesHeader() {
               <CountChip count={issuesCount} />
             </Tooltip>
           ) : null}
+          {workspaceSlug && projectId && (
+            <DeadlineCountdown
+              workspace={workspaceSlug.toString()}
+              project={projectId.toString()}
+              onOpen={canUserCreateIssue ? setMilestoneId : undefined}
+            />
+          )}
         </div>
         {currentProjectDetails?.anchor ? (
           <a
@@ -114,7 +124,12 @@ export const IssuesHeader = observer(function IssuesHeader() {
       </Header.LeftItem>
       <Header.RightItem>
         {workspaceSlug && projectId && canUserCreateIssue && (
-          <MilestoneManager workspace={workspaceSlug.toString()} project={projectId.toString()} />
+          <MilestoneManager
+            workspace={workspaceSlug.toString()}
+            project={projectId.toString()}
+            selectedId={milestoneId}
+            onCloseSelection={() => setMilestoneId(undefined)}
+          />
         )}
         <div className="hidden gap-2 md:flex">
           <HeaderFilters

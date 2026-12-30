@@ -23,6 +23,7 @@ import { Spinner } from "@plane/blocks/spinner";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // components
 import { MultipleSelectEntityAction } from "@/components/core/multiple-select";
+import { DateConflictSign } from "@/components/schedule/date-conflict";
 import { IssueProperties } from "@/components/issues/issue-layouts/properties";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 // hooks
@@ -302,6 +303,13 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
             <Tooltip label={issue.name} layout="stacked" align="start" disabled={isCurrentBlockDragging || isMobile}>
               <p className="cursor-pointer truncate text-body-xs-medium text-primary">{issue.name}</p>
             </Tooltip>
+            {!isEpic && (
+              <DateConflictSign
+                projectId={issue.project_id}
+                issueId={issue.id}
+                isClosed={!isExpanded && subIssuesCount > 0}
+              />
+            )}
           </div>
           {!issue?.tempId && (
             <div

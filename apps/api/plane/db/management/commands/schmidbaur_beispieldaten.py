@@ -45,7 +45,7 @@ from plane.db.models import (
     WorkspaceResource,
 )
 from plane.license.models import InstanceAdmin
-from plane.schmidbaur.models import IssueExtension
+from plane.schmidbaur.models import IssueExtension, MilestoneExtension
 from plane.utils.phases import create_default_phases
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
@@ -301,9 +301,7 @@ class Command(BaseCommand):
             )
             person.set_unusable_password()
             person.save()
-            Profile.objects.create(
-                user=person, is_onboarded=True, language="de", start_of_the_week=Profile.MONDAY
-            )
+            Profile.objects.create(user=person, is_onboarded=True, language="de", start_of_the_week=Profile.MONDAY)
         return person
 
     def anlegen(self, konto):
@@ -502,11 +500,13 @@ class Command(BaseCommand):
         plan = {name: start + dauer - 1 for _, gruppe in daten["plan"] for name, start, dauer in gruppe}
         abnahme = next(name for name in ("Abnahme mit Kunde", "Werksabnahme mit Kunde") if name in plan)
         punkte = [
-            ("Kundenfreigabe", plan["Kundenfreigabe einholen"], "Kundenfreigabe einholen"),
-            ("Abnahme", plan[abnahme], abnahme),
-            ("Liefertermin", max(plan.values()) + 1, daten["plan"][-1][1][-1][0]),
+            ("Kundenfreigabe", plan["Kundenfreigabe einholen"], "Kundenfreigabe einholen", "standard"),
+            ("Abnahme", plan[abnahme], abnahme, "visit"),
+            ("Liefertermin", max(plan.values()) + 1, daten["plan"][-1][1][-1][0], "delivery"),
         ]
-        for name, tag, aufgabe in punkte:
+        if "Funktionsprüfung" in plan:
+            punkte.append(("Inbetriebnahme beim Kunden", max(plan.values()) + 4 + verzug, "Verladen", "commissioning"))
+        for name, tag, aufgabe, art in punkte:
             termin = arbeitstag(self.heute, tag - daten["tag"])
             fertig = tag < erreicht
             verlauf = [self.eintrag("created")]
@@ -533,6 +533,11 @@ class Command(BaseCommand):
                 history=verlauf,
             )
             punkt.issues.set([aufgaben[aufgabe]])
+            MilestoneExtension.objects.create(
+                milestone=punkt,
+                kind=art,
+                end_date=arbeitstag(self.heute, tag + 2 - daten["tag"]) if art == "commissioning" else None,
+            )
 
     def eintrag(self, aktion, **weitere):
         return {

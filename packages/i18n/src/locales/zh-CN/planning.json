@@ -91,7 +91,7 @@
     "changed_reload": "此里程碑已被修改。请重新加载后再修改。",
     "blocked_state": "已阻塞",
     "blocking_active": "更改此状态前，请解决或移除造成阻塞的工作项。",
-    "clear_blockers": "移除最后一个阻塞原因，并将此工作项移回待办池。",
+    "clear_blockers": "移除最后一个阻塞原因，并将此工作项恢复到之前的状态。",
     "project_overview": "项目概览",
     "phase": "阶段",
     "phases": "阶段"

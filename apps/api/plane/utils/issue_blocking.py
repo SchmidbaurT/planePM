@@ -5,7 +5,7 @@
 from collections import defaultdict
 from uuid import UUID
 
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import Q
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -43,6 +43,13 @@ def blocking_states(project):
         Project.objects.filter(pk=project.id).update(blocked_release_state=release)
         project.blocked_release_state_id = release.id
     return blocked, release
+
+
+def release_state(issue, fallback):
+    """The state a work item had before it was blocked. The database uses the same function."""
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT schmidbaur_release_state(%s, %s)", [issue.id, fallback.id])
+        return State.objects.get(pk=cursor.fetchone()[0])
 
 
 def active_issue(issue):
@@ -132,8 +139,11 @@ def set_blockers(issue, blocker_ids, actor):
             for source_id in ids - previous
         ]
     )
-    released_by_database = not ids and Issue.objects.get(pk=issue.pk).state_id == release.id
-    issue.state = blocked if ids else release
+    released_by_database = not ids and Issue.objects.get(pk=issue.pk).state_id != previous_state.id
+    if ids:
+        issue.state = blocked
+    elif previous_state.is_blocked:
+        issue.state = release_state(issue, release)
     issue.blocking_legacy = False
     issue.save(update_fields=["state", "blocking_legacy", "completed_at", "updated_at"])
     if ids != previous and not released_by_database:
@@ -160,7 +170,7 @@ def reconcile_blockers(workspace_id, actor=None):
         if active_issue(issue) and not IssueRelation.objects.filter(issue=issue, relation_type="blocked_by").exists():
             _, release = blocking_states(issue.project)
             previous_state = issue.state
-            issue.state = release
+            issue.state = release_state(issue, release)
             issue.blocking_legacy = False
             issue.save(update_fields=["state", "blocking_legacy", "completed_at", "updated_at"])
             record_blocking_activity(issue, actor, "released", [], previous_state)

@@ -6,6 +6,7 @@
 
 import { lazy, Suspense } from "react";
 import { observer } from "mobx-react";
+import { ScheduleDialog } from "@/components/schedule/schedule-dialog";
 
 const ProfileSettingsModal = lazy(() =>
   import("@/components/settings/profile/modal").then((module) => ({
@@ -22,11 +23,15 @@ type TGlobalModalsProps = {
  *
  * This includes:
  * - Profile settings modal
+ * - What else moves when dates change
  */
 export const GlobalModals = observer(function GlobalModals(_props: TGlobalModalsProps) {
   return (
-    <Suspense fallback={null}>
-      <ProfileSettingsModal />
-    </Suspense>
+    <>
+      <Suspense fallback={null}>
+        <ProfileSettingsModal />
+      </Suspense>
+      <ScheduleDialog />
+    </>
   );
 });

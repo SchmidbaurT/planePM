@@ -91,7 +91,7 @@
     "changed_reload": "Questo traguardo è stato modificato. Ricaricarlo prima di applicare modifiche.",
     "blocked_state": "Bloccato",
     "blocking_active": "Risolvere o rimuovere gli elementi di lavoro bloccanti prima di cambiare stato.",
-    "clear_blockers": "Rimuovere l’ultimo blocco e riportare questo elemento di lavoro nel backlog.",
+    "clear_blockers": "Rimuovere l’ultimo blocco e riportare questo elemento di lavoro allo stato precedente.",
     "project_overview": "Panoramica dei progetti",
     "phase": "Fase",
     "phases": "Fasi"

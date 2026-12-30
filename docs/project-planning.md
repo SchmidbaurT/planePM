@@ -24,15 +24,31 @@ Calendar and Kanban cards keep their actual date and state placement and expose 
 
 ## Timeline connections
 
-The **Dependencies** checkbox shows or hides connections in both timelines. The view selector offers all scheduling dependencies, a chosen task's predecessors/successors, or conflicts and actual blockers only. Contextual links and duplicates remain in task details rather than cluttering the timeline.
+The **Dependencies** selector offers all scheduling dependencies, those of the row under the mouse, conflicts and blockers only, or none; the choice is kept in the browser. Contextual links and duplicates remain in task details rather than cluttering the timeline.
 
 Scheduling choices use finish-to-start, start-to-start, and finish-to-finish anchors. Finish-to-start is stored as `finish_to_start` with the reverse display `start_after_finish`; existing start-before/finish-before records retain their stored meaning and use clearer labels. Existing manual blocked-by/blocking, related, and duplicate relationships are retained. A future finish-start prerequisite is planned; it becomes an operational blocker when its successor should already start or has started while the prerequisite remains open.
 
 Relationship writes reject self-links, cycles, invisible targets, and silent replacement of a different existing link. The selected tasks remain in the editor after a rejected save. Relationship activities run after commit. Reading/removing legacy links also respects both tasks' visibility.
 
-An open blocking relation is highlighted; a conflicting date constraint is red, while planned links stay neutral. The toolbar has scoped status counts. Clicking a connection, or activating it with the keyboard, opens a non-modal side inspector with the actual connected tasks and dates, preserving the plan's position. Missing dates are explicitly not assessable. Changing a relation or task refreshes the connection data.
+A line leaves at the end of the predecessor and drops into the start of the successor, behind the bars in between. In a plan that fits together no line runs backwards; planned links are light, finished ones lighter still, conflicts red and blockers dashed. The row under the mouse highlights its own connections. Collapsed tasks project their connections onto the visible parent, several between the same two rows are one line and the worst of them decides its colour.
 
-Collapsed tasks project their connections onto the visible parent. Collapsed projects show cross-project connections and an internal-relation indicator; expand them to inspect the concrete task arrows. Lines avoid intermediate task bars. No dependency action automatically shifts task dates or changes task status.
+**Overview** lists all dependencies of the project, conflicts first and in plain words. **Adjust dates** moves what no longer fits. **Only an order** turns a blocker into a finish-to-start relation. A warning sign also appears in lists, on boards, and on the page of the task.
+
+### When dates change
+
+One rule applies to lines, warnings, and moving (`plane/utils/scheduling.py`): a successor starts on the day after its predecessor ends at the earliest, the same day is a conflict. Done and cancelled tasks are never in conflict.
+
+Changing dates in any view first works out what follows. The project setting **When dates change** decides what happens: show it and ask (default), move at once, or only warn. Tasks are only moved to later dates, skip weekends, and keep their length in working days. Subtasks move along with their parent, parents go on covering their subtasks. Tasks that are done, already in progress, or in another project are not moved but reported, and neither are milestones. If a resource would be booked twice, nothing is saved. Everything is saved in one transaction, each moved task gets an entry in its history, and the change can be undone as long as nobody has changed the dates again.
+
+The public API still changes only the dates it is sent.
+
+### Blocked tasks
+
+"Blocked by" is for something that is in the way right now. When the last blocker is gone, the task returns to the state it had before, and to the backlog only if that state no longer exists.
+
+### Delivery and commissioning
+
+A milestone can be a delivery date, a commissioning, or a customer visit; the last two may take several days. Open ones are drawn as a thin line across the timeline, dashed at first and solid during the last 14 days. The project header counts down to the next delivery.
 
 ## Your work
 

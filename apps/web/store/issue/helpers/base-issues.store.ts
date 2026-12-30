@@ -8,7 +8,7 @@ import { isEqual, concat, get, indexOf, isEmpty, orderBy, pull, set, uniq, updat
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
 // plane constants
-import { ALL_ISSUES, ISSUE_PRIORITIES } from "@plane/constants";
+import { ALL_ISSUES, EUserPermissions, EUserPermissionsLevel, ISSUE_PRIORITIES } from "@plane/constants";
 // types
 import type {
   TIssue,
@@ -613,8 +613,26 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         ...data,
       } as TIssue);
 
+      const dates = this.getChangedDates(projectId, issueBeforeUpdate, data);
+      let others = data;
+      if (dates) {
+        const { start_date: _start, target_date: _target, ...rest } = data;
+        others = rest;
+        const outcome = await this.rootIssueStore.rootStore.schedule.change(workspaceSlug, projectId, [
+          { id: issueId, ...dates },
+        ]);
+        if (outcome === "cancelled")
+          void this.issueUpdate(
+            workspaceSlug,
+            projectId,
+            issueId,
+            { start_date: issueBeforeUpdate?.start_date, target_date: issueBeforeUpdate?.target_date },
+            false
+          );
+      }
+
       // call API to update the issue
-      await this.issueService.patchIssue(workspaceSlug, projectId, issueId, data);
+      if (Object.keys(others).length > 0) await this.issueService.patchIssue(workspaceSlug, projectId, issueId, others);
       if (data.blocker_issue_ids !== undefined) {
         const refreshed = await this.issueService.retrieve(workspaceSlug, projectId, issueId);
         this.rootIssueStore.issues.updateIssue(issueId, refreshed);
@@ -633,6 +651,22 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
       throw error;
     }
+  }
+
+  /** The dates that are really new. Others may depend on them, so they are saved by the schedule store. */
+  private getChangedDates(projectId: string, before: TIssue | undefined, data: Partial<TIssue>) {
+    if (!before || before.is_epic || before.archived_at || before.is_draft) return undefined;
+    const dates: Pick<Partial<TIssue>, "start_date" | "target_date"> = {};
+    for (const key of ["start_date", "target_date"] as const)
+      if (key in data && (data[key] ?? null) !== (before[key] ?? null)) dates[key] = data[key] ?? null;
+    // Guests may change their own work items, but do not plan the project
+    const isPlanner = this.rootIssueStore.rootStore.user.permission.allowPermissions(
+      [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
+      EUserPermissionsLevel.PROJECT,
+      this.rootIssueStore.rootStore.router.workspaceSlug,
+      projectId
+    );
+    return isPlanner && Object.keys(dates).length > 0 ? dates : undefined;
   }
 
   /** Shows at once what the server does: work items below without a phase take over the one of their parent. */
@@ -824,6 +858,11 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
   ) {
     if (!projectId) return;
     const issueDatesBeforeChange: { id: string; start_date: string | null; target_date: string | null }[] = [];
+    const restore = () =>
+      runInAction(() => {
+        for (const { id, ...dates } of issueDatesBeforeChange)
+          this.issueUpdate(workspaceSlug, projectId, id, dates, false);
+      });
     try {
       const getIssueById = this.rootIssueStore.issues.getIssueById;
       runInAction(() => {
@@ -847,22 +886,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         }
       });
 
-      await this.issueService.updateIssueDates(workspaceSlug, projectId, updates);
-      const { getIssueById: getIssue, refreshProgress } = this.rootIssueStore.issues;
-      refreshProgress(
-        workspaceSlug,
-        projectId,
-        updates.map(({ id }) => getIssue(id)?.parent_id)
-      );
+      const outcome = await this.rootIssueStore.rootStore.schedule.change(workspaceSlug, projectId, updates);
+      if (outcome === "cancelled") restore();
     } catch (e) {
-      runInAction(() => {
-        // oxlint-disable-next-line no-shadow
-        for (const update of issueDatesBeforeChange) {
-          const dates: Partial<TIssue> = { start_date: update.start_date, target_date: update.target_date };
-
-          this.issueUpdate(workspaceSlug, projectId, update.id, dates, false);
-        }
-      });
+      restore();
       console.error("error while updating Timeline dependencies");
       throw e;
     }

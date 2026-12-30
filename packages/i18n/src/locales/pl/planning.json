@@ -91,7 +91,7 @@
     "changed_reload": "Ten kamień milowy został zmieniony. Należy go ponownie wczytać przed edycją.",
     "blocked_state": "Zablokowane",
     "blocking_active": "Przed zmianą stanu należy rozwiązać lub usunąć blokujące elementy pracy.",
-    "clear_blockers": "Usunąć ostatnią blokadę i przywrócić ten element pracy do backlogu.",
+    "clear_blockers": "Usunąć ostatnią blokadę i przywrócić poprzedni stan tego elementu pracy.",
     "project_overview": "Przegląd projektów",
     "phase": "Etap",
     "phases": "Etapy"

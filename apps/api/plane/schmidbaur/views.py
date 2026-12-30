@@ -9,10 +9,13 @@ from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Workspace
-from plane.schmidbaur.models import IssueExtension, Phase
-from plane.schmidbaur.serializers import PhaseSerializer
+from plane.db.models import Issue, IssueRelation, Project, Workspace
+from plane.schmidbaur.models import IssueExtension, Phase, ProjectExtension
+from plane.schmidbaur.serializers import PhaseSerializer, PlanningSettingsSerializer
+from plane.utils.issue_blocking import set_blockers
 from plane.utils.phases import create_default_phases
+from plane.utils.portfolio import visible_issues
+from plane.utils.resource_booking import lock_resource_workspace
 
 
 class PhaseBaseView(BaseAPIView):
@@ -85,3 +88,62 @@ class DefaultPhasesEndpoint(PhaseBaseView):
             raise serializers.ValidationError({"code": "PHASES_EXIST"})
         create_default_phases(workspace)
         return self.list_response(workspace, status=201)
+
+
+class PlanningSettingsEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
+    def get(self, request, slug, project_id):
+        extension = ProjectExtension.objects.filter(project_id=project_id, project__workspace__slug=slug).first()
+        return Response(PlanningSettingsSerializer(extension or ProjectExtension()).data)
+
+    @allow_permission([ROLE.ADMIN])
+    def patch(self, request, slug, project_id):
+        project = get_object_or_404(Project, workspace__slug=slug, pk=project_id)
+        serializer = PlanningSettingsSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        ProjectExtension.objects.update_or_create(project=project, defaults=serializer.validated_data)
+        return Response(serializer.data)
+
+
+class ConvertBlockersEndpoint(BaseAPIView):
+    """Turns "blocked by" into "starts after the end of", for relations that were only meant as an order."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
+    @transaction.atomic
+    def post(self, request, slug, project_id):
+        ids = serializers.ListField(child=serializers.UUIDField(), min_length=1, max_length=1000).run_validation(
+            request.data.get("relation_ids")
+        )
+        project = get_object_or_404(Project.objects.select_related("workspace"), workspace__slug=slug, pk=project_id)
+        lock_resource_workspace(project.workspace_id)
+        visible = visible_issues(project.workspace, request.user)
+        relations = list(
+            IssueRelation.objects.filter(
+                pk__in=ids, relation_type="blocked_by", issue__project=project, related_issue__in=visible
+            )
+        )
+        if len(relations) != len(set(ids)):
+            raise serializers.ValidationError({"code": "RELATIONS_CHANGED"})
+        sources = {}
+        for relation in relations:
+            sources.setdefault(relation.issue_id, set()).add(relation.related_issue_id)
+        for issue_id, converted in sources.items():
+            blockers = set(
+                IssueRelation.objects.filter(issue_id=issue_id, relation_type="blocked_by").values_list(
+                    "related_issue_id", flat=True
+                )
+            )
+            set_blockers(Issue.objects.get(pk=issue_id), blockers - converted, request.user)
+            for source_id in converted:
+                IssueRelation.objects.get_or_create(
+                    issue_id=source_id,
+                    related_issue_id=issue_id,
+                    relation_type="finish_to_start",
+                    defaults={
+                        "project": project,
+                        "workspace": project.workspace,
+                        "created_by": request.user,
+                        "updated_by": request.user,
+                    },
+                )
+        return Response({"converted": len(relations)})

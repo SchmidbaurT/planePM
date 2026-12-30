@@ -7,12 +7,17 @@
 import { API_BASE_URL } from "@plane/constants";
 import { APIService } from "@/services/api.service";
 
+export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";
+
 export type TProjectMilestone = {
   id: string;
   project_id: string;
   name: string;
   description: string;
+  kind: TMilestoneKind;
   target_date: string;
+  /** Last day when it takes more than one */
+  end_date: string | null;
   original_target_date: string;
   owner_id: string;
   owner_name: string;
@@ -33,7 +38,7 @@ export type TProjectMilestone = {
   }[];
 };
 export type TMilestoneInput = Partial<
-  Pick<TProjectMilestone, "name" | "description" | "target_date" | "owner_id" | "issue_ids">
+  Pick<TProjectMilestone, "name" | "description" | "kind" | "target_date" | "end_date" | "owner_id" | "issue_ids">
 > & {
   reason?: string;
   reached?: boolean;

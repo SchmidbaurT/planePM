@@ -19,9 +19,10 @@ def django_db_setup(django_db_setup, django_db_blocker):  # noqa: F811
     from importlib import import_module
     from django.db import connection
 
-    # Tests run without migrations, so the functions behind the progress of work items are created here
+    # Tests run without migrations, so the functions of our own app are created here
     with django_db_blocker.unblock(), connection.cursor() as cursor:
         cursor.execute(import_module("plane.schmidbaur.migrations.0001_issue_progress").SQL)
+        cursor.execute(import_module("plane.schmidbaur.migrations.0003_scheduling").SQL)
 
 
 @pytest.fixture(scope="session")

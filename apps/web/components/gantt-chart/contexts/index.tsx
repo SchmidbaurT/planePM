@@ -8,11 +8,11 @@ import { createContext, useContext } from "react";
 import type { TTimelineType } from "@plane/types";
 
 export const TimeLineTypeContext = createContext<TTimelineType | undefined>(undefined);
-export const TimelineDependencyViewContext = createContext<{
-  mode: "all" | "focus" | "conflicts";
-  focusId: string;
-  setFocusId: (id: string) => void;
-}>({ mode: "all", focusId: "", setFocusId: () => undefined });
+
+/** Which dependencies are drawn: all, those of the row under the mouse, only what needs attention, or none. */
+export type TDependencyMode = "all" | "hover" | "conflicts" | "none";
+
+export const TimelineDependencyViewContext = createContext<{ mode: TDependencyMode }>({ mode: "all" });
 
 export const useTimeLineType = () => {
   const timelineType = useContext(TimeLineTypeContext);

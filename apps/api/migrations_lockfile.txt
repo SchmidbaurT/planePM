@@ -8,4 +8,4 @@ db: 0132_merge_plane_1_5_3
 
 license: 0006_instance_is_current_version_deprecated
 
-schmidbaur: 0002_phases
+schmidbaur: 0003_scheduling

@@ -52,9 +52,53 @@ class IssueExtension(models.Model):
     phase = models.ForeignKey(
         Phase, on_delete=models.SET_NULL, null=True, blank=True, related_name="issues", db_constraint=False
     )
+    # Written by the database when a work item becomes blocked, see schmidbaur_remember_state()
+    state_before_block = models.ForeignKey(
+        "db.State", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", db_constraint=False
+    )
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "schmidbaur_issue_extensions"
         verbose_name = "Issue Extension"
         verbose_name_plural = "Issue Extensions"
+
+
+class ProjectExtension(models.Model):
+    """Our own settings of a project. A project without a row has the default values."""
+
+    class DateChange(models.TextChoices):
+        ASK = "ask", "Show what follows and ask"
+        MOVE = "move", "Move what follows at once"
+        WARN = "warn", "Only warn"
+
+    project = models.OneToOneField(
+        "db.Project", on_delete=models.CASCADE, primary_key=True, related_name="extension", db_constraint=False
+    )
+    # What happens to the work items that depend on one whose dates change
+    date_change = models.CharField(max_length=10, choices=DateChange.choices, default=DateChange.ASK)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_project_extensions"
+
+
+class MilestoneExtension(models.Model):
+    """What a milestone stands for. A milestone without a row is an ordinary one."""
+
+    class Kind(models.TextChoices):
+        STANDARD = "standard", "Milestone"
+        DELIVERY = "delivery", "Delivery"
+        COMMISSIONING = "commissioning", "Commissioning"
+        VISIT = "visit", "Customer visit"
+
+    milestone = models.OneToOneField(
+        "db.ProjectMilestone", on_delete=models.CASCADE, primary_key=True, related_name="extension", db_constraint=False
+    )
+    kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.STANDARD)
+    # Last day when it takes more than one, target_date is the first one
+    end_date = models.DateField(null=True, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_milestone_extensions"

@@ -91,7 +91,7 @@
     "changed_reload": "Tento míľnik bol zmenený. Pred ďalšími úpravami ho znova načítajte.",
     "blocked_state": "Blokované",
     "blocking_active": "Pred zmenou stavu vyriešte alebo odstráňte blokujúce pracovné položky.",
-    "clear_blockers": "Odstrániť posledné blokovanie a vrátiť túto pracovnú položku do backlogu.",
+    "clear_blockers": "Odstrániť posledné blokovanie a vrátiť túto pracovnú položku do predchádzajúceho stavu.",
     "project_overview": "Prehľad projektov",
     "phase": "Fáza",
     "phases": "Fázy"

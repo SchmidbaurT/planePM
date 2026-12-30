@@ -4,23 +4,110 @@
  * See the LICENSE file for details.
  */
 
-import { describe, expect, it } from "vitest";
-import { getTimelineConnectionPath } from "./planning";
+import { sortBy } from "lodash-es";
+import { describe, expect, it, vi } from "vitest";
+import type { TTimelineRelation } from "@plane/types";
+import { describeRelationConflict, getDependencyPath, getRelationGroup } from "./timeline-dependencies";
 
-describe("timeline dependency routes", () => {
-  it("routes a predecessor into the successor's start", () => {
-    expect(getTimelineConnectionPath({ x: 100, y: 20 }, { x: 200, y: 60 })).toBe("M 100 20 H 150 V 60 H 200");
+vi.mock("@plane/i18n", () => ({
+  localText: (text: string, params: Record<string, string | number>) =>
+    text.replaceAll(/\{(\w+)\}/g, (_, key: string) => String(params[key])),
+}));
+
+const size = { rowHeight: 40, barHeight: 30 };
+const points = (path: string | undefined) =>
+  (path?.match(/-?[\d.]+ -?[\d.]+/g) ?? []).map((pair) => pair.split(" ").map(Number));
+
+describe("lines between dependent work items", () => {
+  it("never runs backwards when the successor starts right after", () => {
+    const path = getDependencyPath(
+      "finish_to_start",
+      { row: 0, left: 0, right: 100 },
+      { row: 1, left: 100, right: 200 },
+      size
+    );
+    const xs = points(path).map(([x]) => x);
+    expect(xs).toEqual(sortBy(xs));
+    // into the top edge of the bar below
+    expect(points(path).at(-1)).toEqual([110, 45]);
   });
-  it("uses a separate corridor for conflicting overlapping dates", () => {
-    expect(getTimelineConnectionPath({ x: 200, y: 20 }, { x: 100, y: 60 })).toBe("M 200 20 H 214 V 40 H 86 V 60 H 100");
+  it("enters from below when the successor is further up", () => {
+    const path = getDependencyPath(
+      "finish_to_start",
+      { row: 2, left: 0, right: 100 },
+      { row: 0, left: 150, right: 200 },
+      size
+    );
+    expect(points(path).at(-1)).toEqual([160, 35]);
   });
-  it("does not draw self connections or invalid geometry", () => {
-    expect(getTimelineConnectionPath({ x: 10, y: 20 }, { x: 10, y: 20 })).toBeUndefined();
-    expect(getTimelineConnectionPath({ x: Number.NaN, y: 20 }, { x: 20, y: 60 })).toBeUndefined();
+  it("goes back through the gap between the rows for a conflict", () => {
+    const path = getDependencyPath(
+      "finish_to_start",
+      { row: 0, left: 0, right: 100 },
+      { row: 2, left: 40, right: 200 },
+      size
+    );
+    expect(path).toContain("80");
+    expect(points(path).at(-1)).toEqual([50, 85]);
   });
-  it("avoids intermediate bars and uses the gap before the target row", () => {
-    expect(getTimelineConnectionPath({ x: 100, y: 22 }, { x: 80, y: 110 }, { laneX: 250, rowHeight: 44 })).toBe(
-      "M 100 22 H 250 V 88 H 66 V 110 H 80"
+  it("stays outside of the bars for start-start and finish-finish", () => {
+    const bars = [
+      { row: 0, left: 50, right: 100 },
+      { row: 1, left: 60, right: 140 },
+    ] as const;
+    expect(Math.min(...points(getDependencyPath("start_before", ...bars, size)).map(([x]) => x))).toBe(40);
+    expect(Math.max(...points(getDependencyPath("finish_before", ...bars, size)).map(([x]) => x))).toBe(150);
+  });
+  it("leaves the bar of a parent where the work item ends", () => {
+    const path = getDependencyPath(
+      "finish_to_start",
+      { row: 0, left: 0, right: 60, isInsideOther: true },
+      { row: 1, left: 20, right: 90 },
+      size
+    );
+    expect(points(path)[0]).toEqual([60, 35]);
+  });
+  it("draws nothing within a row or without a position", () => {
+    expect(
+      getDependencyPath("finish_to_start", { row: 1, left: 0, right: 1 }, { row: 1, left: 0, right: 1 }, size)
+    ).toBeUndefined();
+    expect(
+      getDependencyPath("finish_to_start", { row: 1, left: 0, right: Number.NaN }, { row: 2, left: 0, right: 1 }, size)
+    ).toBeUndefined();
+  });
+});
+
+const relation: TTimelineRelation = {
+  id: "1",
+  relation_type: "finish_to_start",
+  source_id: "a",
+  source_name: "Painting",
+  source_project_id: "p",
+  target_id: "b",
+  target_name: "Assembly",
+  target_project_id: "p",
+  source_date: "2027-03-31",
+  target_date: "2027-03-26",
+  date_conflict: true,
+  is_assessable: true,
+  is_blocking: false,
+  is_active: true,
+};
+
+describe("overview of the dependencies", () => {
+  it("puts every relation into one group", () => {
+    expect(getRelationGroup(relation)).toBe("conflict");
+    expect(getRelationGroup({ ...relation, relation_type: "blocked_by", is_blocking: true })).toBe("blocked");
+    expect(getRelationGroup({ ...relation, date_conflict: false })).toBe("planned");
+    expect(getRelationGroup({ ...relation, date_conflict: false, is_active: false })).toBe("done");
+  });
+  it("names the days, also over the change to summer time", () => {
+    expect(describeRelationConflict(relation)).toBe("Starts 5 days before the end of “Painting”.");
+    expect(describeRelationConflict({ ...relation, target_date: "2027-03-30" }, true)).toBe(
+      "“Assembly” starts one day before the end of “Painting”."
+    );
+    expect(describeRelationConflict({ ...relation, target_date: "2027-03-31" })).toBe(
+      "Starts on the day on which “Painting” ends."
     );
   });
 });

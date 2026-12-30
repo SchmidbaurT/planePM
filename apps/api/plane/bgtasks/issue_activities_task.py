@@ -329,6 +329,35 @@ def track_phase(
         )
 
 
+# Track which work item was the reason for new dates
+def track_moved_by(
+    requested_data,
+    current_instance,
+    issue_id,
+    project_id,
+    workspace_id,
+    actor_id,
+    issue_activities,
+    epoch,
+):
+    cause = requested_data["moved_by"]
+    issue_activities.append(
+        IssueActivity(
+            issue_id=issue_id,
+            actor_id=actor_id,
+            verb="updated",
+            old_value="",
+            new_value=cause["name"],
+            new_identifier=cause["id"],
+            field="moved_by",
+            project_id=project_id,
+            workspace_id=workspace_id,
+            comment="moved the dates because of",
+            epoch=epoch,
+        )
+    )
+
+
 # Track changes in issue start date
 def track_start_date(
     requested_data,
@@ -706,6 +735,7 @@ def update_issue_activity(
         "start_date": track_start_date,
         "progress": track_progress,
         "phase_id": track_phase,
+        "moved_by": track_moved_by,
         "label_ids": track_labels,
         "assignee_ids": track_assignees,
         "estimate_point": track_estimate_points,

@@ -91,7 +91,7 @@
     "changed_reload": "This milestone was changed by someone else. Reload it before applying your changes.",
     "blocked_state": "Blocked",
     "blocking_active": "Resolve or remove the blocking work items before changing this status.",
-    "clear_blockers": "Remove the last blocker and return this work item to Backlog.",
+    "clear_blockers": "Remove the last blocker and return this work item to its previous state.",
     "project_overview": "Project overview",
     "phase": "Phase",
     "phases": "Phases"

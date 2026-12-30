@@ -59,6 +59,7 @@ type Props = {
   isEpic?: boolean;
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   dependencyOverlay?: React.ReactNode;
+  deadlineOverlay?: React.ReactNode;
 };
 
 export const GanttChartMainContent = observer(function GanttChartMainContent(props: Props) {
@@ -86,6 +87,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
     isEpic = false,
     extraRows = [],
     dependencyOverlay,
+    deadlineOverlay,
   } = props;
   // refs
   const ganttContainerRef = useRef<HTMLDivElement>(null);
@@ -213,6 +215,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
               />
               <div className="relative h-max min-h-full flex-shrink-0 flex-grow">
                 <ActiveChartView />
+                {deadlineOverlay}
                 {currentViewData && (
                   <div
                     className="relative h-full"
