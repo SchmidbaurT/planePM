@@ -5,6 +5,10 @@
 from django.urls import path
 
 from plane.schmidbaur.views import (
+    CalendarEndpoint,
+    CalendarEntriesEndpoint,
+    CalendarEntryEndpoint,
+    CalendarHolidayEndpoint,
     ConvertBlockersEndpoint,
     DefaultPhasesEndpoint,
     PhaseEndpoint,
@@ -15,6 +19,18 @@ from plane.schmidbaur.views import (
 )
 
 urlpatterns = [
+    path("workspaces/<str:slug>/calendar/", CalendarEndpoint.as_view(), name="calendar"),
+    path("workspaces/<str:slug>/calendar/entries/", CalendarEntriesEndpoint.as_view(), name="calendar-entries"),
+    path(
+        "workspaces/<str:slug>/calendar/entries/<uuid:entry_id>/",
+        CalendarEntryEndpoint.as_view(),
+        name="calendar-entry",
+    ),
+    path(
+        "workspaces/<str:slug>/calendar/holidays/<slug:key>/",
+        CalendarHolidayEndpoint.as_view(),
+        name="calendar-holiday",
+    ),
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),
     path("workspaces/<str:slug>/phases/order/", PhaseOrderEndpoint.as_view(), name="phase-order"),
     path("workspaces/<str:slug>/phases/defaults/", DefaultPhasesEndpoint.as_view(), name="default-phases"),

@@ -4,7 +4,7 @@
 
 from rest_framework import serializers
 
-from plane.schmidbaur.models import Phase, ProjectExtension, ProjectPhase
+from plane.schmidbaur.models import CalendarEntry, Phase, ProjectExtension, ProjectPhase
 
 
 class PhaseSerializer(serializers.ModelSerializer):
@@ -50,3 +50,20 @@ class ProjectPhaseSerializer(serializers.ModelSerializer):
         fields = ["phase_id", "start_date", "end_date", "owner_id", "is_needed"]
         # The project comes from the address, so the view makes sure that there is one row per phase
         validators = []
+
+
+class CalendarEntrySerializer(serializers.ModelSerializer):
+    MAX_DAYS = 366
+
+    class Meta:
+        model = CalendarEntry
+        fields = ["id", "name", "start_date", "end_date", "is_day_off"]
+        read_only_fields = ["id"]
+
+    def validate(self, data):
+        start = data.get("start_date") or self.instance.start_date
+        end = data.get("end_date") or self.instance.end_date
+        # A typing error in the year must not turn whole years into days off
+        if not 0 <= (end - start).days < self.MAX_DAYS:
+            raise serializers.ValidationError({"code": "PERIOD_INVALID"})
+        return data

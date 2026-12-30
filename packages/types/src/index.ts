@@ -61,5 +61,6 @@ export * from "./workspace-views";
 export * from "./base-layouts";
 export * from "./pagination";
 export * from "./phase";
+export * from "./work-calendar";
 export * from "./schedule";
 export * from "./planning";

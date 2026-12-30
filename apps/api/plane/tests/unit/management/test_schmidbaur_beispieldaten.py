@@ -47,13 +47,14 @@ def blockier_regeln(resource_database_guard, transactional_db):
     ("heute", "abstand", "erwartet"),
     [
         (date(2026, 12, 29), 0, date(2026, 12, 29)),
-        (date(2026, 12, 31), 2, date(2027, 1, 4)),
-        (date(2026, 12, 28), -1, date(2026, 12, 25)),
+        # Neujahr und die Weihnachtstage zählen nicht mit
+        (date(2026, 12, 31), 2, date(2027, 1, 5)),
+        (date(2026, 12, 28), -1, date(2026, 12, 24)),
         (date(2027, 1, 2), 0, date(2027, 1, 4)),
         (date(2027, 1, 3), 1, date(2027, 1, 5)),
     ],
 )
-def test_arbeitstag_ueberspringt_wochenenden(heute, abstand, erwartet):
+def test_arbeitstag_ueberspringt_freie_tage(heute, abstand, erwartet):
     assert arbeitstag(heute, abstand) == erwartet
 
 

@@ -56,6 +56,24 @@ def test_workdays():
     assert add_workdays(day(6), 0) == day(6)
 
 
+def test_workdays_with_days_off():
+    off = frozenset({day(3), day(6), day(8)})
+    assert count_workdays(day(1), day(5), off) == 4
+    # A holiday on a weekend takes nothing away
+    assert count_workdays(day(1), day(7), off) == 4
+    assert count_workdays(day(3), day(3), off) == 1
+    assert add_workdays(day(5), 1, off) == day(9)
+
+
+def test_days_off_are_skipped_and_the_length_stays():
+    tasks = make(a=(1, 2), b=(3, 5), child=(3, 4, {"parent_id": "b"}))
+    links = [Link(FINISH_TO_START, "a", "b")]
+    plan = plan_changes(tasks, links, {"a": span(1, 4)}, frozenset({day(5), day(9)}))
+    # Two working days as before, because the Friday was a day off already
+    assert moved(plan)["b"] == dates(8, 10)
+    assert moved(plan)["child"] == dates(8, 10)
+
+
 @pytest.mark.parametrize(
     "relation, source, target, expected",
     [

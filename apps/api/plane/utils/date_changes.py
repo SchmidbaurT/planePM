@@ -21,6 +21,7 @@ from plane.schmidbaur.models import MilestoneExtension, ProjectExtension
 from plane.utils.portfolio import visible_issues
 from plane.utils.resource_booking import lock_resource_workspace, resource_error_response, validate_resource_workspace
 from plane.utils.scheduling import PLANNING_RELATIONS, Link, Span, Task, plan_changes
+from plane.utils.work_calendar import get_days_off
 
 CLOSED = ("completed", "cancelled")
 DATES = ("start_date", "target_date")
@@ -249,7 +250,9 @@ def change_dates(project, user, data, origin=None):
     lock_resource_workspace(project.workspace_id)
     ids = [update["id"] for update in data["updates"]]
     list(Issue.objects.select_for_update(of=("self",)).filter(project=project, id__in=ids).order_by("id"))
-    issues, others, tasks, links = _load(project, timezone.localdate(timezone=ZoneInfo(project.timezone)))
+    today = timezone.localdate(timezone=ZoneInfo(project.timezone))
+    issues, others, tasks, links = _load(project, today)
+    days_off = get_days_off(project.workspace_id, today)
     if any(issue_id not in issues for issue_id in ids):
         raise serializers.ValidationError("Invalid work item.")
     for item in data.get("current", []):
@@ -264,7 +267,7 @@ def change_dates(project, user, data, origin=None):
             raise serializers.ValidationError("Start date cannot exceed target date.")
         updates[issue.id] = span
 
-    plan = plan_changes(tasks, links, updates)
+    plan = plan_changes(tasks, links, updates, days_off)
     mode = (
         ProjectExtension.objects.filter(project=project).values_list("date_change", flat=True).first()
         or ProjectExtension.DateChange.ASK
@@ -295,7 +298,7 @@ def change_dates(project, user, data, origin=None):
         tasks_alone = {
             task_id: Task(task.id, task.span, task.parent_id, task.is_closed, True) for task_id, task in tasks.items()
         }
-        plan = plan_changes(tasks_alone, links, updates)
+        plan = plan_changes(tasks_alone, links, updates, days_off)
         plan.changes = {}
 
     description = _describe(project, user, issues, others, updates, plan)

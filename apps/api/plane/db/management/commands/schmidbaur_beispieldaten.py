@@ -13,7 +13,8 @@ Kunden, Personen und Projekte sind frei erfunden.
 # Python imports
 import os
 from collections import defaultdict
-from datetime import datetime, time, timedelta
+from datetime import date, datetime, time, timedelta
+from functools import cache
 from zoneinfo import ZoneInfo
 
 # Third party imports
@@ -45,10 +46,11 @@ from plane.db.models import (
     WorkspaceResource,
 )
 from plane.license.models import InstanceAdmin
-from plane.schmidbaur.models import IssueExtension, MilestoneExtension, ProjectPhase
+from plane.schmidbaur.models import CalendarEntry, IssueExtension, MilestoneExtension, ProjectPhase
 from plane.utils.phases import create_default_phases
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
+from plane.utils.work_calendar import HOLIDAYS
 
 SLUG = "beispiel"
 NAME = "Beispielbetrieb"
@@ -250,14 +252,25 @@ PROJEKTE = [
 ]
 
 
+@cache
+def feiertage(jahr):
+    return {datum(jahr) for _, datum in HOLIDAYS.values()}
+
+
+def ist_frei(tag):
+    return tag.weekday() > 4 or tag in feiertage(tag.year)
+
+
 def arbeitstag(heute, abstand):
-    """Datum, das so viele Arbeitstage (Mo bis Fr) von heute entfernt ist."""
-    # Am Wochenende zählt der folgende Montag als heute.
-    tag = heute + timedelta(days=max(0, 7 - heute.weekday())) if heute.weekday() > 4 else heute
+    """Datum, das so viele Arbeitstage (Mo bis Fr ohne Feiertage) von heute entfernt ist."""
+    # An einem freien Tag zählt der nächste Arbeitstag als heute.
+    tag = heute
+    while ist_frei(tag):
+        tag += timedelta(days=1)
     schritt = 1 if abstand > 0 else -1
     for _ in range(abs(abstand)):
         tag += timedelta(days=schritt)
-        while tag.weekday() > 4:
+        while ist_frei(tag):
             tag += timedelta(days=schritt)
     return tag
 
@@ -352,6 +365,14 @@ class Command(BaseCommand):
         }
         self.belegung = defaultdict(set)
         self.stufen = {stufe.name: stufe for stufe in create_default_phases(self.bereich)}
+
+        winter = self.heute.year if self.heute.month > 3 else self.heute.year - 1
+        for jahr in (winter, winter + 1):
+            for name, start, ende in (
+                ("Betriebsurlaub Weihnachten", date(jahr, 12, 24), date(jahr + 1, 1, 5)),
+                ("Betriebsurlaub Sommer", date(jahr + 1, 8, 9), date(jahr + 1, 8, 20)),
+            ):
+                CalendarEntry.objects.create(workspace=self.bereich, name=name, start_date=start, end_date=ende)
 
         projekte = [self.projekt(nummer, daten) for nummer, daten in enumerate(PROJEKTE)]
         self.wartung("Laserschneidanlage", 2, "Jährliche Wartung")

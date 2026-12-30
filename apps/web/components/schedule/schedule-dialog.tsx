@@ -21,8 +21,10 @@ import { localText, useTranslation } from "@plane/i18n";
 import type { TScheduleChange, TScheduleResult } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 import { describeConflict } from "@/helpers/timeline-dependencies";
+import { getEntriesWithin } from "@/helpers/work-calendar";
 import { useSchedule } from "@/hooks/store/use-schedule";
 import { useUser } from "@/hooks/store/user";
+import { useWorkCalendar } from "@/hooks/use-work-calendar";
 import { planningService } from "@/services/planning.service";
 
 const formatSpan = (start: string | null, end: string | null) =>
@@ -105,6 +107,7 @@ function Warnings({
 export const ScheduleDialog = observer(function ScheduleDialog() {
   const { t } = useTranslation();
   const { question } = useSchedule();
+  const { days } = useWorkCalendar();
   const captionId = useId();
   if (!question) return null;
   const { preview, workspaceSlug, isOwnChange, isUpdated, isBusy, decide } = question;
@@ -156,6 +159,11 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                         </td>
                         <td className="px-3 py-2 font-medium whitespace-nowrap">
                           {formatSpan(change.start_date, change.target_date)}
+                          {getEntriesWithin(change.start_date, change.target_date, days.entries).map((entry) => (
+                            <span key={entry.id} className="block text-11 font-regular text-tertiary">
+                              {entry.name}
+                            </span>
+                          ))}
                         </td>
                       </tr>
                     ))}
