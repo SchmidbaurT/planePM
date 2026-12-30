@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- unchanged from Plane */
+
 import { concat, get, set, uniq, update } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
@@ -63,6 +65,8 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   state: "state_id",
   "state_detail.group": "state_group" as keyof IIssue, // state_detail.group is only being used for state_group display,
   priority: "priority",
+  // phases are not shown on published boards
+  phase: "phase_id" as keyof IIssue,
   labels: "label_ids",
   created_by: "created_by",
   assignees: "assignee_ids",
