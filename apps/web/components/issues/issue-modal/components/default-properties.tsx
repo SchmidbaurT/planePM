@@ -38,6 +38,8 @@ import { useUserProfile } from "@/hooks/store/user";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 
 type TIssueDefaultPropertiesProps = {
+  /** "main" draws period and assignees, "more" everything else. */
+  part: "main" | "more";
   control: Control<TIssue>;
   id: string | undefined;
   projectId: string | null;
@@ -54,6 +56,7 @@ type TIssueDefaultPropertiesProps = {
 export const IssueDefaultProperties = observer(function IssueDefaultProperties(props: TIssueDefaultPropertiesProps) {
   const { setValue } = useFormContext<TIssue>();
   const {
+    part,
     control,
     id,
     projectId,
@@ -85,6 +88,73 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
 
   const maxDate = getDate(targetDate);
   maxDate?.setDate(maxDate.getDate());
+
+  if (part === "main")
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <Controller
+          control={control}
+          name="start_date"
+          render={({ field: { value, onChange } }) => (
+            <DateSelect
+              value={getDate(value) ?? null}
+              onChange={(date) => {
+                onChange(date ? renderFormattedPayloadDate(date) : null);
+                handleFormChange();
+              }}
+              maxDate={maxDate ?? undefined}
+              placeholder={t("start_date")}
+              icon={<CalendarOutline />}
+              weekStartsOn={userProfile?.start_of_the_week}
+              clearable
+              tabIndex={getIndex("start_date")}
+              variant="pill-md"
+              testId="create-work-item-start-date-select"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="target_date"
+          render={({ field: { value, onChange } }) => (
+            <DateSelect
+              value={getDate(value) ?? null}
+              onChange={(date) => {
+                onChange(date ? renderFormattedPayloadDate(date) : null);
+                handleFormChange();
+              }}
+              minDate={minDate ?? undefined}
+              placeholder={t("due_date")}
+              icon={<CalendarOutline />}
+              weekStartsOn={userProfile?.start_of_the_week}
+              clearable
+              tabIndex={getIndex("target_date")}
+              variant="pill-md"
+              testId="create-work-item-due-date-select"
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="assignee_ids"
+          render={({ field: { value, onChange } }) => (
+            <MemberSelect
+              testId="create-work-item-assignee-select"
+              projectId={projectId ?? undefined}
+              value={value}
+              onChange={(assigneeIds) => {
+                onChange(assigneeIds);
+                handleFormChange();
+              }}
+              placeholder={t("assignees")}
+              multiple
+              variant={value?.length ? "avatar-group-md" : "pill-md"}
+              tabIndex={getIndex("assignee_ids")}
+            />
+          )}
+        />
+      </div>
+    );
 
   return (
     <div className="flex flex-wrap items-center gap-2">
@@ -134,25 +204,6 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
       />
       <Controller
         control={control}
-        name="assignee_ids"
-        render={({ field: { value, onChange } }) => (
-          <MemberSelect
-            testId="create-work-item-assignee-select"
-            projectId={projectId ?? undefined}
-            value={value}
-            onChange={(assigneeIds) => {
-              onChange(assigneeIds);
-              handleFormChange();
-            }}
-            placeholder={t("assignees")}
-            multiple
-            variant={value?.length ? "avatar-group-md" : "pill-md"}
-            tabIndex={getIndex("assignee_ids")}
-          />
-        )}
-      />
-      <Controller
-        control={control}
         name="label_ids"
         render={({ field: { value, onChange } }) => (
           <LabelSelect
@@ -166,48 +217,6 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
             variant="pill-md"
             placeholder={t("labels")}
             tabIndex={getIndex("label_ids")}
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="start_date"
-        render={({ field: { value, onChange } }) => (
-          <DateSelect
-            value={getDate(value) ?? null}
-            onChange={(date) => {
-              onChange(date ? renderFormattedPayloadDate(date) : null);
-              handleFormChange();
-            }}
-            maxDate={maxDate ?? undefined}
-            placeholder={t("start_date")}
-            icon={<CalendarOutline />}
-            weekStartsOn={userProfile?.start_of_the_week}
-            clearable
-            tabIndex={getIndex("start_date")}
-            variant="pill-md"
-            testId="create-work-item-start-date-select"
-          />
-        )}
-      />
-      <Controller
-        control={control}
-        name="target_date"
-        render={({ field: { value, onChange } }) => (
-          <DateSelect
-            value={getDate(value) ?? null}
-            onChange={(date) => {
-              onChange(date ? renderFormattedPayloadDate(date) : null);
-              handleFormChange();
-            }}
-            minDate={minDate ?? undefined}
-            placeholder={t("due_date")}
-            icon={<CalendarOutline />}
-            weekStartsOn={userProfile?.start_of_the_week}
-            clearable
-            tabIndex={getIndex("target_date")}
-            variant="pill-md"
-            testId="create-work-item-due-date-select"
           />
         )}
       />

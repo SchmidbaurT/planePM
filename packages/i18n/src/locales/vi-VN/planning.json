@@ -91,6 +91,7 @@
     "changed_reload": "Cột mốc này đã thay đổi. Vui lòng tải lại trước khi chỉnh sửa.",
     "blocked_state": "Bị chặn",
     "blocking_active": "Giải quyết hoặc gỡ các mục công việc đang chặn trước khi đổi trạng thái này.",
-    "clear_blockers": "Gỡ trở ngại cuối cùng và đưa mục công việc này về danh sách chờ."
+    "clear_blockers": "Gỡ trở ngại cuối cùng và đưa mục công việc này về danh sách chờ.",
+    "project_overview": "Tổng quan dự án"
   }
 }

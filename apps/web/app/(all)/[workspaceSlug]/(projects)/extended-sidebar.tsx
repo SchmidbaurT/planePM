@@ -8,7 +8,11 @@ import { useCallback, useMemo, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
-import { WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS, EUserPermissionsLevel } from "@plane/constants";
+import {
+  EUserPermissionsLevel,
+  WORKSPACE_SIDEBAR_DYNAMIC_NAVIGATION_ITEMS_LINKS,
+  WORKSPACE_SIDEBAR_PERSONAL_NAVIGATION_ITEMS_LINKS,
+} from "@plane/constants";
 import type { EUserWorkspaceRoles } from "@plane/types";
 // hooks
 import { useAppTheme } from "@/hooks/store/use-app-theme";
@@ -61,6 +65,10 @@ export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
         })
     );
   }, [workspaceSlug, currentWorkspaceNavigationPreferences, allowPermissions]);
+
+  const personalNavigationItems = WORKSPACE_SIDEBAR_PERSONAL_NAVIGATION_ITEMS_LINKS.filter((item) =>
+    allowPermissions(item.access, EUserPermissionsLevel.WORKSPACE, workspaceSlug.toString())
+  );
 
   const sortedNavigationItemsKeys = sortedNavigationItems.map((item) => item.key);
 
@@ -127,6 +135,9 @@ export const ExtendedAppSidebar = observer(function ExtendedAppSidebar() {
       handleClose={handleClose}
       excludedElementId="extended-sidebar-toggle"
     >
+      {personalNavigationItems.map((item) => (
+        <ExtendedSidebarItem key={item.key} item={item} disableDrag disableDrop isLastChild={false} />
+      ))}
       {sortedNavigationItems.map((item, index) => (
         <ExtendedSidebarItem
           key={item.key}

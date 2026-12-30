@@ -25,11 +25,13 @@ import {
   DialogMain,
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
+import { ChevronDownOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { TIssue, TWorkspaceDraftIssue } from "@plane/types";
 // hooks
 import { Switch } from "@makeplane/propel/components/switch";
 import {
+  cn,
   convertWorkItemDataToSearchResponse,
   getUpdateFormDataForReset,
   getChangedIssuefields,
@@ -50,6 +52,7 @@ import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspaceDraftIssues } from "@/hooks/store/workspace-draft";
+import useLocalStorage from "@/hooks/use-local-storage";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 import { useProjectIssueProperties } from "@/hooks/use-project-issue-properties";
 import { IssueResourceFormField } from "@/components/resources/issue-resources";
@@ -108,6 +111,12 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
   const [gptAssistantModal, setGptAssistantModal] = useState(false);
   const [isMoving, setIsMoving] = useState<boolean>(false);
   const [planningError, setPlanningError] = useState<unknown>();
+  // New tasks show title, period and assignees. Whoever opens the rest finds it open next time.
+  const { storedValue: wereDetailsOpen, setValue: rememberDetailsOpen } = useLocalStorage(
+    "task_form_details_open",
+    false
+  );
+  const [areDetailsOpen, setAreDetailsOpen] = useState(!!data?.id || !!data?.sourceIssueId || !!wereDetailsOpen);
 
   // refs
   const editorRef = useRef<EditorRefApi>(null);
@@ -269,6 +278,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
       })
       .catch((error) => {
         setPlanningError(error);
+        // The cause is usually there: resources, state or parent
+        setAreDetailsOpen(true);
         console.error(error);
       });
   };
@@ -397,8 +408,48 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
               formState={formState}
               handleFormChange={handleFormChange}
             />
-            {/* `-mr-1.5` lets the body reach the title's end edge: the scrollport's x-clip otherwise leaves it a few px short. */}
-            <DialogBody tabIndex={0} render={<div className="vertical-scrollbar -mr-1.5 scrollbar-sm" />}>
+            <div className="shrink-0">
+              <IssueDefaultProperties
+                part="main"
+                control={control}
+                id={data?.id}
+                projectId={projectId}
+                workspaceSlug={workspaceSlug?.toString()}
+                selectedParentIssue={selectedParentIssue}
+                startDate={watch("start_date")}
+                targetDate={watch("target_date")}
+                parentId={watch("parent_id")}
+                isDraft={isDraft}
+                handleFormChange={handleFormChange}
+                setSelectedParentIssue={setSelectedParentIssue}
+              />
+            </div>
+            <div className="flex shrink-0">
+              <Button
+                variant="ghost"
+                size="sm"
+                stretch="auto"
+                aria-expanded={areDetailsOpen}
+                onClick={() => {
+                  setAreDetailsOpen(!areDetailsOpen);
+                  rememberDetailsOpen(!areDetailsOpen);
+                }}
+                icon={
+                  <ChevronDownOutline
+                    width={12}
+                    className={cn("transition-transform", { "rotate-180": areDetailsOpen })}
+                  />
+                }
+                iconPosition="end"
+                label={localText("More details")}
+              />
+            </div>
+            {/* Hidden rather than removed: the editor keeps its text and the form can always read it.
+                `-mr-1.5` lets the body reach the title's end edge: the scrollport's x-clip otherwise leaves it a few px short. */}
+            <DialogBody
+              tabIndex={areDetailsOpen ? 0 : -1}
+              render={<div className={cn("vertical-scrollbar -mr-1.5 scrollbar-sm", { hidden: !areDetailsOpen })} />}
+            >
               <IssueDescriptionEditor
                 control={control}
                 isDraft={isDraft}
@@ -420,7 +471,12 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                 onClose={onClose}
               />
             </DialogBody>
-            <div className="shrink-0">
+            {!!planningError && (
+              <div className="px-6 pb-3">
+                <PlanningError error={planningError} />
+              </div>
+            )}
+            <div className={cn("shrink-0", { hidden: !areDetailsOpen })}>
               {!isDraft && projectId && (
                 <IssueResourceFormField
                   workspace={workspaceSlug?.toString() ?? ""}
@@ -428,12 +484,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                   disabled={isDisabled}
                 />
               )}
-              {!!planningError && (
-                <div className="px-6 pb-3">
-                  <PlanningError error={planningError} />
-                </div>
-              )}
               <IssueDefaultProperties
+                part="more"
                 control={control}
                 id={data?.id}
                 projectId={projectId}

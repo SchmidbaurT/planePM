@@ -91,6 +91,7 @@
     "changed_reload": "이 마일스톤이 변경되었습니다. 수정하기 전에 다시 불러오십시오.",
     "blocked_state": "차단됨",
     "blocking_active": "이 상태를 변경하기 전에 차단하는 작업 항목을 해결하거나 제거하십시오.",
-    "clear_blockers": "마지막 차단을 제거하고 이 작업 항목을 백로그로 되돌립니다."
+    "clear_blockers": "마지막 차단을 제거하고 이 작업 항목을 백로그로 되돌립니다.",
+    "project_overview": "프로젝트 개요"
   }
 }

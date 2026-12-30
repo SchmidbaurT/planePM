@@ -91,6 +91,7 @@
     "changed_reload": "Deze mijlpaal is gewijzigd. Laad deze opnieuw voordat u wijzigingen toepast.",
     "blocked_state": "Geblokkeerd",
     "blocking_active": "Los de blokkerende werkitems op of verwijder ze voordat u deze status wijzigt.",
-    "clear_blockers": "De laatste blokkade verwijderen en dit werkitem terugzetten naar de backlog."
+    "clear_blockers": "De laatste blokkade verwijderen en dit werkitem terugzetten naar de backlog.",
+    "project_overview": "Projectoverzicht"
   }
 }
