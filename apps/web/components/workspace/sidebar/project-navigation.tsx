@@ -5,6 +5,7 @@
  */
 
 /* oxlint-disable no-shadow, no-array-sort -- unchanged from Plane */
+import { Diamond } from "lucide-react";
 import React, { useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
@@ -99,6 +100,16 @@ export const ProjectNavigation = observer(function ProjectNavigation(props: TPro
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: true,
         sortOrder: 1.5,
+      },
+      {
+        i18n_key: "planning.milestones",
+        key: "milestones",
+        name: "Milestones",
+        href: `/${workspaceSlug}/projects/${projectId}/milestones`,
+        icon: Diamond,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: true,
+        sortOrder: 1.6,
       },
       {
         i18n_key: "sidebar.cycles",

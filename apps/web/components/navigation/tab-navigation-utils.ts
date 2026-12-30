@@ -68,6 +68,7 @@ export const getTabUrl = (workspaceSlug: string, projectId: string, tabKey: stri
   const tabUrlMap: Record<string, string> = {
     work_items: `${baseUrl}/issues`,
     project_plan: `${baseUrl}/plan`,
+    milestones: `${baseUrl}/milestones`,
     cycles: `${baseUrl}/cycles`,
     modules: `${baseUrl}/modules`,
     views: `${baseUrl}/views`,

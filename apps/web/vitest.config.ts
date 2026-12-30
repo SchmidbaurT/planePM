@@ -20,6 +20,8 @@ export default defineConfig({
       "helpers/german-texts.test.ts",
       "helpers/issue-progress.test.ts",
       "helpers/logo-image.test.ts",
+      "helpers/milestone-axis.test.ts",
+      "helpers/milestone-axis.test.ts",
       "helpers/phase-plan.test.ts",
       "helpers/phase-view.test.ts",
       "helpers/work-calendar.test.ts",
