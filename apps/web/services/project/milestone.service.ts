@@ -37,6 +37,7 @@ export type TProjectMilestone = {
     changes?: Record<string, { from: string | string[]; to: string | string[] }>;
   }[];
 };
+export type TWorkspaceMilestone = Omit<TProjectMilestone, "history" | "description">;
 export type TMilestoneInput = Partial<
   Pick<TProjectMilestone, "name" | "description" | "kind" | "target_date" | "end_date" | "owner_id" | "issue_ids">
 > & {
@@ -88,6 +89,10 @@ class MilestoneService extends APIService {
   }
   async list(workspace: string, project: string): Promise<TProjectMilestone[]> {
     return (await this.get(this.root(workspace, project))).data;
+  }
+  /** Of all projects, for overviews */
+  async listAll(workspace: string): Promise<TWorkspaceMilestone[]> {
+    return (await this.get(`/api/workspaces/${encodeURIComponent(workspace)}/milestones/`)).data;
   }
   async create(workspace: string, project: string, data: TMilestoneInput): Promise<TProjectMilestone> {
     return (await this.post(this.root(workspace, project), data)).data;

@@ -44,6 +44,12 @@ export function useMilestones(workspace: string, project: string | undefined) {
   );
 }
 
+/** The milestones of every project the user is a member of */
+export function useWorkspaceMilestones(workspace: string) {
+  const { data: user } = useUser();
+  return useSWR(user ? ["milestones", workspace, "all", user.id] : null, () => milestoneService.listAll(workspace));
+}
+
 export function MilestoneStatus({ milestone }: { milestone: TProjectMilestone }) {
   const { t } = useTranslation();
   return (

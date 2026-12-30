@@ -10,17 +10,18 @@ import type { TIssue } from "@plane/types";
 import { onIssueWrite } from "@/helpers/issue-writes";
 import { StoreContext } from "@/lib/store-context";
 import { IssueService } from "@/services/issue";
+import { WorkspaceService } from "@/services/workspace.service";
 
 const issueService = new IssueService();
+const workspaceService = new WorkspaceService();
 const PAGE_SIZE = 500;
 /** A list that is never complete because someone keeps on saving must not be fetched forever. */
 const MAX_ATTEMPTS = 5;
 
-/**
- * All work items of the project, whatever filters the lists have. Puts them into the store and returns their
- * ids, so that every change shows here at once.
- */
-export const useAllIssues = (workspaceSlug: string, projectId: string) => {
+type TPage = { results: unknown; next_page_results?: boolean };
+
+/** Puts all pages of a list into the store and returns the ids, so that every change shows at once. */
+const useLoadedIssues = (key: string[], loadPage: (params: { per_page: string; cursor: string }) => Promise<TPage>) => {
   const { addIssue } = useContext(StoreContext).issue.issues;
   const writes = useRef(0);
   useEffect(
@@ -32,18 +33,13 @@ export const useAllIssues = (workspaceSlug: string, projectId: string) => {
   );
 
   return useSWR(
-    ["project-plan", workspaceSlug, projectId],
+    key,
     async () => {
       const load = async () => {
         const issues: TIssue[] = [];
         for (let page = 0; ; page++) {
           // oxlint-disable-next-line no-await-in-loop -- the next page is only known to exist after this one
-          const response = await issueService.getIssues(workspaceSlug, projectId, {
-            per_page: `${PAGE_SIZE}`,
-            cursor: `${PAGE_SIZE}:${page}:0`,
-            sub_issue: true,
-            order_by: "sort_order",
-          });
+          const response = await loadPage({ per_page: `${PAGE_SIZE}`, cursor: `${PAGE_SIZE}:${page}:0` });
           issues.push(...(response.results as TIssue[]));
           if (!response.next_page_results) return issues;
         }
@@ -62,3 +58,20 @@ export const useAllIssues = (workspaceSlug: string, projectId: string) => {
     { revalidateOnFocus: true, focusThrottleInterval: 60_000 }
   );
 };
+
+/** All work items of the project, whatever filters the lists have. */
+export const useAllIssues = (workspaceSlug: string, projectId: string) =>
+  useLoadedIssues(["project-plan", workspaceSlug, projectId], (params) =>
+    issueService.getIssues(workspaceSlug, projectId, { ...params, sub_issue: true, order_by: "sort_order" })
+  );
+
+/** What is still to do in a phase, from every project the user is a member of. */
+export const usePhaseIssues = (workspaceSlug: string, phaseId: string) =>
+  useLoadedIssues(["project-plan", workspaceSlug, "phase", phaseId], (params) =>
+    workspaceService.getViewIssues(workspaceSlug, {
+      ...params,
+      phase: phaseId,
+      state_group: "backlog,unstarted,started",
+      order_by: "target_date",
+    })
+  );
