@@ -20,6 +20,7 @@ import {
   ModuleOutline,
   StartDateOutline,
   SubWorkItemsOutline,
+  TrendUpOutline,
 } from "@makeplane/propel/icons";
 // i18n
 import { useTranslation } from "@plane/i18n";
@@ -51,6 +52,8 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { ProgressSelect } from "@/components/issues/progress/progress-select";
+import { formatProgress, getShownProgress } from "@/helpers/issue-progress";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
 import { useEstimate } from "@/hooks/store/estimates/use-estimate";
@@ -156,6 +159,10 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   const handleState = async (stateId: string) => {
     if (updateIssue) await updateIssue(issue.project_id, issue.id, { state_id: stateId });
+  };
+
+  const handleProgress = async (data: Partial<TIssue>) => {
+    if (updateIssue) await updateIssue(issue.project_id, issue.id, data);
   };
 
   const handlePriority = async (value: TIssuePriorities) => {
@@ -288,6 +295,33 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         preview: stateDetails?.name ?? none,
         disabled: isReadOnly,
         editor: ({ onEditorClose }) => renderState(getPropertyEditorProps(onEditorClose)),
+      },
+    });
+  }
+
+  // progress
+  if (isShown("progress") && !isEpic) {
+    const progress = getShownProgress(issue, stateDetails);
+    const renderProgress = (extra: TPropertyEditorProps) => (
+      <ProgressSelect
+        issue={issue}
+        onChange={handleProgress}
+        disabled={isReadOnly}
+        variant="pill-md"
+        className={extra.className}
+        onClose={extra.onClose}
+      />
+    );
+    entries.push({
+      key: "progress",
+      hidePriority: getWorkItemPropertyHidePriority("progress"),
+      measureKey: `${progress}`,
+      chip: chipShell(renderProgress({})),
+      menuRow: {
+        icon: <Icon icon={TrendUpOutline} />,
+        label: t("planning.progress"),
+        preview: formatProgress(progress, currentLocale),
+        editor: ({ onEditorClose }) => renderProgress(getPropertyEditorProps(onEditorClose)),
       },
     });
   }

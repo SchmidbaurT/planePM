@@ -14,6 +14,7 @@ import {
   LabelsOutline,
   ModuleOutline,
   ParentOutline,
+  TrendUpOutline,
   UpdatedAtOutline,
   UserOutline,
 } from "@makeplane/propel/icons";
@@ -23,6 +24,7 @@ import { calculateTimeAgo, cn, renderFormattedDate } from "@plane/utils";
 import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/property-list-item";
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { IssueParentSelectRoot } from "@/components/issues/parent-select-root";
+import { ProgressEditor } from "@/components/issues/progress/progress-editor";
 import { IssueResources } from "@/components/resources/issue-resources";
 // hooks
 import { useProjectEstimates } from "@/hooks/store/estimates";
@@ -116,6 +118,14 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
 
       <div className={cn("flex flex-col gap-5", { "opacity-60": disabled })}>
         <IssueDetailSidebarGroup label={t("common.details")}>
+          <SidebarPropertyListItem icon={TrendUpOutline} label={t("planning.progress")}>
+            <ProgressEditor
+              issue={issue}
+              onChange={(data) => issueOperations.update(workspaceSlug, projectId, issueId, data)}
+              disabled={disabled}
+            />
+          </SidebarPropertyListItem>
+
           <SidebarPropertyListItem icon={ParentOutline} label={t("common.parent")}>
             <IssueParentSelectRoot
               className="w-full grow"

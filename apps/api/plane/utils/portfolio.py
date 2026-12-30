@@ -12,6 +12,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from plane.db.models import Issue, Project, ProjectMember, WorkspaceMember
+from plane.utils.progress import project_progress, total_percent
 
 
 def visible_projects(workspace, user):
@@ -31,13 +32,14 @@ def visible_projects(workspace, user):
     return projects
 
 
-def visible_issues(workspace, user):
+def visible_issues(workspace, user, issues=None):
     projects = visible_projects(workspace, user)
     memberships = ProjectMember.objects.filter(workspace=workspace, member=user, is_active=True).values("project_id")
     restricted = ProjectMember.objects.filter(
         workspace=workspace, member=user, role=5, is_active=True, project__guest_view_all_features=False
     ).values("project_id")
-    return Issue.issue_objects.filter(project__in=projects, project_id__in=memberships).filter(
+    issues = Issue.issue_objects.all() if issues is None else issues
+    return issues.filter(project__in=projects, project_id__in=memberships).filter(
         ~Q(project_id__in=restricted) | Q(created_by=user)
     )
 
@@ -288,12 +290,13 @@ def build_portfolio(workspace, user, params):
             row["resource_ids"].append(requirement["resource_id"])
         if issue["state__group"] != "completed" and (not issue["start_date"] or not issue["target_date"]):
             row["pending_resources"] += 1
+    progress = project_progress(visible_issues(workspace, user, Issue.objects.filter(project_id__in=summaries)))
     for row in rows:
         dates = endpoints[row["id"]]
         row.update(
             start_date=min(dates) if dates else None,
             target_date=max(dates) if dates else None,
-            progress=round(100 * row["completed"] / row["total"]) if row["total"] else None,
+            progress=total_percent([progress[row["id"]]] if row["id"] in progress else []),
             people_overlap=row["id"] in overlap_projects,
         )
     if filters["risk"]:
@@ -366,6 +369,7 @@ def build_portfolio(workspace, user, params):
             "projects": len(rows),
             "total": sum(row["total"] for row in rows),
             "completed": sum(row["completed"] for row in rows),
+            "progress": total_percent([progress[row["id"]] for row in rows if row["id"] in progress]),
             "overdue_projects": sum(bool(row["overdue"]) for row in rows),
             "dependencies": len(dependencies),
             "pending_resources": sum(row["pending_resources"] for row in rows),

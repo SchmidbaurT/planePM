@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
+/* oxlint-disable no-shadow -- unchanged from Plane */
 
 import { pull, concat, uniq, set, update } from "lodash-es";
 import { action, makeObservable, observable, runInAction } from "mobx";
@@ -201,6 +202,7 @@ export class IssueSubIssuesStore implements IIssueSubIssuesStore {
       [parentIssueId, "sub_issues_count"],
       this.subIssues[parentIssueId].length
     );
+    this.rootIssueDetailStore.rootIssueStore.issues.refreshProgress(workspaceSlug, projectId, [parentIssueId]);
 
     return;
   };

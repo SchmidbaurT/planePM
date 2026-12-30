@@ -24,6 +24,7 @@ import {
   PriorityOutline,
   StartDateOutline,
   StateOutline,
+  TrendUpOutline,
   WorkItemsOutline,
 } from "@makeplane/propel/icons";
 // plane types
@@ -71,6 +72,7 @@ import {
   SpreadsheetPriorityColumn,
   SpreadsheetStartDateColumn,
   SpreadsheetStateColumn,
+  SpreadsheetProgressColumn,
   SpreadsheetSubIssueColumn,
   SpreadsheetUpdatedOnColumn,
 } from "@/components/issues/issue-layouts/spreadsheet/columns";
@@ -861,6 +863,7 @@ export const SpreadSheetPropertyIconMap: Record<string, FC<ISvgIcons>> = {
   Link2: LinkOutline,
   Paperclip: AttachOutline,
   LayersIcon: WorkItemsOutline,
+  ProgressIcon: TrendUpOutline,
 };
 
 export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpreadsheetColumn } = {
@@ -875,6 +878,7 @@ export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpr
   priority: SpreadsheetPriorityColumn,
   start_date: SpreadsheetStartDateColumn,
   state: SpreadsheetStateColumn,
+  progress: SpreadsheetProgressColumn,
   sub_issue_count: SpreadsheetSubIssueColumn,
   updated_on: SpreadsheetUpdatedOnColumn,
   attachment_count: SpreadsheetAttachmentColumn,

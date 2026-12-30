@@ -14,7 +14,9 @@ import { useTranslation } from "@plane/i18n";
 import type { TIssueServiceType, TStateGroups } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
 // hooks
+import { formatProgress, getShownProgress } from "@/helpers/issue-progress";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
+import { useProjectState } from "@/hooks/store/use-project-state";
 
 type Props = {
   parentIssueId: string;
@@ -30,21 +32,24 @@ const ORDERED_STATE_GROUPS: TStateGroups[] = ["backlog", "unstarted", "started",
 export const SubIssuesProgressChip = observer(function SubIssuesProgressChip(props: Props) {
   const { parentIssueId, issueServiceType = EIssueServiceType.ISSUES } = props;
   // translation
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
   // store hooks
   const {
+    issue: { getIssueById },
     subIssues: { subIssuesByIssueId, stateDistributionByIssueId },
   } = useIssueDetail(issueServiceType);
+  const { getStateById } = useProjectState();
   // derived values
+  const parentIssue = getIssueById(parentIssueId);
   const subIssuesDistribution = stateDistributionByIssueId(parentIssueId);
   const subIssues = subIssuesByIssueId(parentIssueId);
   // if there are no sub-issues, return null
   if (!subIssues?.length) return null;
 
-  // calculate percentage of completed sub-issues
   const completedCount = subIssuesDistribution?.completed?.length ?? 0;
   const totalCount = subIssues.length;
-  const percentage = completedCount && totalCount ? (completedCount / totalCount) * 100 : 0;
+  // The same progress the parent shows, weighted by duration
+  const percentage = getShownProgress(parentIssue, getStateById(parentIssue?.state_id));
   const stateGroupStats = ORDERED_STATE_GROUPS.map((group) => ({
     id: group,
     name: t(`workspace_projects.state.${group}`),
@@ -79,7 +84,7 @@ export const SubIssuesProgressChip = observer(function SubIssuesProgressChip(pro
         <div className="w-[26rem] space-y-2">
           <div className="flex items-center justify-between gap-2">
             <span className="text-body-sm-medium text-primary">{t("common.progress")}</span>
-            <span className="text-caption-md-medium text-secondary">{Math.round(percentage)}%</span>
+            <span className="text-caption-md-medium text-secondary">{formatProgress(percentage, currentLocale)}</span>
           </div>
           <SegmentedProgress data={stateGroupStats} aria-label={t("common.progress")} />
           <div className="grid grid-cols-5 gap-3">

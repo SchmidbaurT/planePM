@@ -22,6 +22,7 @@ from plane.db.models import (
     ModuleIssue,
     IssueLabel,
 )
+from plane.utils.progress import with_progress
 from typing import Optional, Dict, Tuple, Any, Union, List
 
 
@@ -87,7 +88,7 @@ def issue_queryset_grouper(
             continue
         default_annotations[key] = expression
 
-    return queryset.annotate(**default_annotations)
+    return with_progress(queryset.annotate(**default_annotations))
 
 
 def issue_on_results(
@@ -118,6 +119,8 @@ def issue_on_results(
         "parent_id",
         "cycle_id",
         "sub_issues_count",
+        "progress",
+        "is_progress_calculated",
         "created_at",
         "updated_at",
         "created_by",

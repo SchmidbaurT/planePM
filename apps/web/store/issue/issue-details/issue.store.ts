@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: AGPL-3.0-only
  * See the LICENSE file for details.
  */
+/* oxlint-disable promise/always-return -- unchanged from Plane */
 
 import { makeObservable, observable } from "mobx";
 import { computedFn } from "mobx-utils";
@@ -152,6 +153,8 @@ export class IssueStore implements IIssueStore {
       assignee_ids: issue?.assignee_ids,
       estimate_point: issue?.estimate_point,
       sub_issues_count: issue?.sub_issues_count,
+      progress: issue?.progress,
+      is_progress_calculated: issue?.is_progress_calculated,
       attachment_count: issue?.attachment_count,
       link_count: issue?.link_count,
       project_id: issue?.project_id,

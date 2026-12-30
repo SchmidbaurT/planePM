@@ -266,6 +266,35 @@ def track_target_date(
         )
 
 
+# Track changes in issue progress
+def track_progress(
+    requested_data,
+    current_instance,
+    issue_id,
+    project_id,
+    workspace_id,
+    actor_id,
+    issue_activities,
+    epoch,
+):
+    current, requested = current_instance.get("progress"), requested_data.get("progress")
+    if requested is not None and str(current) != str(requested):
+        issue_activities.append(
+            IssueActivity(
+                issue_id=issue_id,
+                actor_id=actor_id,
+                verb="updated",
+                old_value=current,
+                new_value=requested,
+                field="progress",
+                project_id=project_id,
+                workspace_id=workspace_id,
+                comment="updated the progress to",
+                epoch=epoch,
+            )
+        )
+
+
 # Track changes in issue start date
 def track_start_date(
     requested_data,
@@ -641,6 +670,7 @@ def update_issue_activity(
         "description_html": track_description,
         "target_date": track_target_date,
         "start_date": track_start_date,
+        "progress": track_progress,
         "label_ids": track_labels,
         "assignee_ids": track_assignees,
         "estimate_point": track_estimate_points,

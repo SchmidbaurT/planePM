@@ -45,6 +45,7 @@ from plane.db.models import (
     WorkspaceResource,
 )
 from plane.license.models import InstanceAdmin
+from plane.schmidbaur.models import IssueExtension
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
 
@@ -434,6 +435,10 @@ class Command(BaseCommand):
             start_date=arbeitstag(self.heute, start - daten["tag"]),
             target_date=faellig,
         )
+        if gruppe == "started" and eltern:
+            # Etwa so weit, wie Tage vergangen sind. Übergeordnete Aufgaben berechnen ihren Stand selbst.
+            stand = 5 * max(1, min(19, round(20 * (erreicht - start + 0.5) / dauer)))
+            IssueExtension.objects.create(issue=eintrag, progress=stand)
         if gruppe == "completed":
             Issue.objects.filter(pk=eintrag.pk).update(completed_at=self.nachmittag(faellig))
         return eintrag

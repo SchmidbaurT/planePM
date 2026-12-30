@@ -37,7 +37,7 @@ const getSteps = () => [
   {
     title: localText("Report progress"),
     text: localText(
-      "Open the task and choose its state at the top. Use “Blocked” only when work has stopped, and select the task that holds it up."
+      "Open the task and move the progress slider, or choose its state at the top. “Done” is always 100 %. Use “Blocked” only when work has stopped, and select the task that holds it up."
     ),
   },
   {

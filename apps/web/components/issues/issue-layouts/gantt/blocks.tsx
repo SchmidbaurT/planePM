@@ -17,6 +17,7 @@ import { findTotalDaysInRange, generateWorkItemLink } from "@plane/utils";
 // components
 import { SIDEBAR_WIDTH } from "@/components/gantt-chart/constants";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { getShownProgress } from "@/helpers/issue-progress";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
@@ -54,11 +55,16 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
   // hooks
   const { isMobile } = usePlatformOS();
   const { handleRedirection } = useIssuePeekOverviewRedirection(isEpic);
+  const storeType = useIssueStoreType() as GanttStoreType;
+  const { issuesFilter } = useIssues(storeType);
+  const isProgressShown = issuesFilter?.issueFilters?.displayProperties?.progress ?? true;
 
   // derived values
   const issueDetails = getIssueById(issueId);
   const stateDetails =
     issueDetails && getProjectStates(issueDetails?.project_id)?.find((state) => state?.id == issueDetails?.state_id);
+
+  const progress = getShownProgress(issueDetails, stateDetails);
 
   const { blockStyle } = getBlockViewDetails(issueDetails, stateDetails?.color ?? "");
 
@@ -85,6 +91,16 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
             onClick={handleIssuePeekOverview}
           >
             <div className="absolute top-0 left-0 h-full w-full bg-surface-1/50" />
+            {isProgressShown && progress > 0 && (
+              <div
+                className={`absolute top-0 left-0 h-full rounded-l-sm ${progress === 100 ? "rounded-r-sm" : ""} ${stateDetails?.is_blocked ? "bg-danger-primary" : ""}`}
+                style={{
+                  width: `${progress}%`,
+                  opacity: 0.4,
+                  backgroundColor: stateDetails?.is_blocked ? undefined : stateDetails?.color,
+                }}
+              />
+            )}
             <div
               className="sticky w-auto flex-1 truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
               style={{ left: `min(${SIDEBAR_WIDTH}px, 45vw)` }}
@@ -102,6 +118,7 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
               id: issueDetails.state_id ?? undefined,
             }}
             workItem={issueDetails}
+            progress={progress}
           />
         )}
       </PopoverContent>

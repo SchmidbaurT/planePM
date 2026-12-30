@@ -7,12 +7,15 @@
 import { observer } from "mobx-react";
 // plane imports
 import { PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
+import { useTranslation } from "@plane/i18n";
 import type { TIssue, TStateGroups } from "@plane/types";
 // hooks
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 // components
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { ProgressBar } from "@/components/issues/progress/progress-bar";
+import { formatProgress } from "@/helpers/issue-progress";
 // local imports
 import { WorkItemPreviewCardDate } from "./date";
 
@@ -24,10 +27,13 @@ type Props = {
     name?: string;
   };
   workItem: Pick<TIssue, "id" | "name" | "sequence_id" | "priority" | "start_date" | "target_date" | "type_id">;
+  /** In percent, left out where it is not known */
+  progress?: number;
 };
 
 export const WorkItemPreviewCard = observer(function WorkItemPreviewCard(props: Props) {
-  const { projectId, stateDetails, workItem } = props;
+  const { projectId, stateDetails, workItem, progress } = props;
+  const { t, currentLocale } = useTranslation();
   // store hooks
   const { getProjectIdentifierById } = useProject();
   const { getStateById } = useProjectState();
@@ -64,6 +70,13 @@ export const WorkItemPreviewCard = observer(function WorkItemPreviewCard(props: 
           targetDate={workItem.target_date}
         />
       </div>
+      {progress !== undefined && (
+        <div className="flex items-center gap-2 text-caption-sm-regular text-secondary">
+          <span>{t("planning.progress")}</span>
+          <ProgressBar value={progress} className="flex-1" />
+          <span className="tabular-nums">{formatProgress(progress, currentLocale)}</span>
+        </div>
+      )}
     </div>
   );
 });

@@ -16,7 +16,9 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceResource,
 )
+from plane.schmidbaur.models import IssueExtension
 from plane.tests.factories import ProjectFactory, UserFactory
+from plane.utils.progress import read_progress
 
 
 pytestmark = [
@@ -48,6 +50,7 @@ def test_save_apply_and_delete_template(session_client, workspace, template_sour
         owner=create_user,
     )
     milestone.issues.add(Issue.objects.get(project=template_source))
+    IssueExtension.objects.create(issue=Issue.objects.get(project=template_source), progress=60)
     response = session_client.post(
         f"{root}/project-templates/",
         {"name": "Small series", "source_project_id": str(template_source.id)},
@@ -76,6 +79,8 @@ def test_save_apply_and_delete_template(session_client, workspace, template_sour
     template_source.refresh_from_db()
     assert template_source.name == "API template source"
     assert Issue.objects.get(project=project).start_date == date(2026, 11, 1)
+    # A new project starts at 0 %
+    assert read_progress(Issue.objects.get(project=project)) == 0
     assert State.objects.filter(project=project).count() == 1
     copied = ProjectMilestone.objects.get(project=project)
     assert copied.target_date == date(2026, 11, 5)

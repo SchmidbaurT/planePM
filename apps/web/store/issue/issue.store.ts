@@ -12,6 +12,8 @@ import type { TIssue } from "@plane/types";
 // helpers
 import { getCurrentDateTimeInISO } from "@plane/utils";
 import { rootStore } from "@/lib/store-context";
+import { hasPendingIssueWrites } from "@/helpers/issue-writes";
+import { createProgressRefresh } from "@/helpers/progress-refresh";
 // services
 import { IssueService } from "@/services/issue";
 
@@ -25,6 +27,7 @@ export type IIssueStore = {
   addIssueIdentifier(issueIdentifier: string, issueId: string): void;
   updateIssue(issueId: string, issue: Partial<TIssue>): void;
   removeIssue(issueId: string): void;
+  refreshProgress(workspaceSlug: string, projectId: string, issueIds: (string | null | undefined)[]): void;
   // helper methods
   getIssueById(issueId: string): undefined | TIssue;
   getIssueIdByIdentifier(issueIdentifier: string): undefined | string;
@@ -125,6 +128,29 @@ export class IssueStore implements IIssueStore {
     runInAction(() => {
       delete this.issuesMap[issueId];
     });
+  };
+
+  private queueProgress = createProgressRefresh(async ({ workspaceSlug, projectId }, issueIds) => {
+    const issues = await this.issueService.retrieveIssues(workspaceSlug, projectId, issueIds);
+    // A change made in the meantime brings its own answer
+    if (hasPendingIssueWrites()) return this.queueProgress(workspaceSlug, projectId, issueIds);
+    runInAction(() => {
+      issues.forEach(({ id, progress, is_progress_calculated }) => {
+        if (this.issuesMap[id]) Object.assign(this.issuesMap[id], { progress, is_progress_calculated });
+      });
+    });
+  });
+
+  /**
+   * Gets the progress of these work items and of everything above them from the server, after a change
+   * that can affect it.
+   */
+  refreshProgress = (workspaceSlug: string, projectId: string, issueIds: (string | null | undefined)[]) => {
+    const ids = new Set<string>();
+    issueIds.forEach((issueId) => {
+      for (let id = issueId; id && !ids.has(id); id = this.issuesMap[id]?.parent_id) ids.add(id);
+    });
+    this.queueProgress(workspaceSlug, projectId, [...ids]);
   };
 
   // helper methods
