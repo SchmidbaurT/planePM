@@ -312,20 +312,23 @@ class InstanceAdminSignInEndpoint(View):
 
         # The form sends a name. Unknown or ambiguous names and wrong passwords
         # get the same answer, without the email address of the account.
+        first_name, last_name = request.POST.get("first_name", ""), request.POST.get("last_name", "")
         name = request.POST.get("name", "").strip()
+        typed = {"name": name[:255]} if name else {"first_name": first_name[:80], "last_name": last_name[:80]}
+        name = name or f"{first_name} {last_name}".strip()
         if name and not email:
             people = find_users(name)
             if len(people) != 1 or not password or not people[0].check_password(password):
                 exc = AuthenticationException(
                     error_code=AUTHENTICATION_ERROR_CODES["ADMIN_AUTHENTICATION_FAILED"],
                     error_message="ADMIN_AUTHENTICATION_FAILED",
-                    payload={"name": name},
+                    payload=typed,
                 )
                 url = urljoin(base_host(request=request, is_admin=True), "?" + urlencode(exc.get_error_dict()))
                 return HttpResponseRedirect(url)
             email = people[0].email
-        # What the visitor typed, for the address the error is sent back to.
-        typed = {"name": name} if name else {"email": email}
+        elif email:
+            typed = {"email": email}
 
         # return error if the email and password is not present
         if not email or not password:

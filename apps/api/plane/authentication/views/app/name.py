@@ -59,7 +59,11 @@ class NameSignInEndpoint(_NameView):
 
     @throttle_auth_redirect(is_app=True)
     def post(self, request):
+        # Two fields for the name, or one that holds the email address.
+        first_name, last_name = request.POST.get("first_name", ""), request.POST.get("last_name", "")
         name = request.POST.get("name", "").strip()
+        typed = {"name": name[:255]} if name else {"first_name": first_name[:80], "last_name": last_name[:80]}
+        name = name or f"{first_name} {last_name}".strip()
         password = request.POST.get("password", "")
         try:
             self.check_instance()
@@ -77,7 +81,7 @@ class NameSignInEndpoint(_NameView):
             )
             return self.signed_in(request, provider.authenticate())
         except AuthenticationException as exc:
-            return self.failed(request, exc, name=name)
+            return self.failed(request, exc, **typed)
 
 
 class NameSignUpEndpoint(_NameView):

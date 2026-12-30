@@ -19,14 +19,12 @@ import { MIN_PASSWORD_LENGTH } from "@plane/utils";
 import { EAuthModes } from "@/helpers/authentication.helper";
 // services
 import { AuthService } from "@/services/auth.service";
-// local imports
-import { AuthHeaderBase } from "./auth-header";
 
 const authService = new AuthService();
 
 const ERRORS: Record<string, string> = {
-  AUTHENTICATION_FAILED_SIGN_IN: "Name oder Passwort stimmt nicht.",
-  NAME_NOT_UNIQUE: "Diesen Namen gibt es mehrfach. Bitte mit der E-Mail-Adresse anmelden.",
+  AUTHENTICATION_FAILED_SIGN_IN: "Die Angaben stimmen nicht. Bitte prüfen und noch einmal versuchen.",
+  NAME_NOT_UNIQUE: "Diesen Namen gibt es mehrfach. Bitte mit der E-Mail anmelden.",
   REQUIRED_NAME_PASSWORD: "Bitte alle Felder ausfüllen. Namen bestehen aus Buchstaben.",
   USER_ALREADY_EXIST: "Für diesen Namen gibt es schon ein Konto. Bei gleichem Namen eine Zahl ergänzen, etwa Huber 2.",
   PASSWORD_TOO_WEAK: `Das Passwort braucht mindestens ${MIN_PASSWORD_LENGTH} Zeichen und darf nicht zu leicht zu erraten sein.`,
@@ -71,12 +69,15 @@ export function NameLogin({ mode, isSMTPConfigured, children }: Props) {
   // states
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Accounts from before this form may have no name, or share one.
+  const [byEmail, setByEmail] = useState(Boolean(searchParams.get("name")) || errorCode === "NAME_NOT_UNIQUE");
   const [error, setError] = useState(
     errorCode ? (ERRORS[errorCode] ?? "Das hat nicht geklappt. Bitte noch einmal versuchen.") : undefined
   );
   // derived values
   const isSignUp = mode === EAuthModes.SIGN_UP;
-  const typedBefore = isSignUp ? searchParams.get("first_name") : searchParams.get("name");
+  const typedBefore = Boolean(searchParams.get("first_name") || searchParams.get("name"));
+  const showEmail = !isSignUp && byEmail;
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -105,10 +106,7 @@ export function NameLogin({ mode, isSMTPConfigured, children }: Props) {
           onDismiss={() => setError(undefined)}
         />
       )}
-      <AuthHeaderBase
-        header={isSignUp ? "Konto anlegen" : "Anmelden"}
-        subHeader={isSignUp ? "Name und Passwort genügen." : "Willkommen bei SchmidbaurPM."}
-      />
+      <h1 className="text-h4-semibold text-primary">{isSignUp ? "Konto anlegen" : "Anmelden"}</h1>
       {children}
       <form
         className="space-y-4"
@@ -118,12 +116,12 @@ export function NameLogin({ mode, isSMTPConfigured, children }: Props) {
       >
         <input type="hidden" name="csrfmiddlewaretoken" />
         {nextPath && <input type="hidden" name="next_path" value={nextPath} />}
-        {isSignUp ? (
+        {!showEmail ? (
           <div className="grid gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:min-w-0">
             <TextField
               name="first_name"
               label="Vorname"
-              defaultValue={typedBefore ?? ""}
+              defaultValue={searchParams.get("first_name") ?? ""}
               autoComplete="given-name"
               // oxlint-disable-next-line jsx_a11y/no-autofocus -- the form is all there is on this page
               autoFocus={!typedBefore}
@@ -138,8 +136,8 @@ export function NameLogin({ mode, isSMTPConfigured, children }: Props) {
         ) : (
           <TextField
             name="name"
-            label="Vor- und Nachname"
-            defaultValue={typedBefore ?? ""}
+            label="E-Mail"
+            defaultValue={searchParams.get("name") ?? ""}
             autoComplete="username"
             // oxlint-disable-next-line jsx_a11y/no-autofocus -- the form is all there is on this page
             autoFocus={!typedBefore}
@@ -159,7 +157,7 @@ export function NameLogin({ mode, isSMTPConfigured, children }: Props) {
               minLength={isSignUp ? MIN_PASSWORD_LENGTH : undefined}
               autoComplete={isSignUp ? "new-password" : "current-password"}
               // oxlint-disable-next-line jsx_a11y/no-autofocus -- after an error only the password is missing
-              autoFocus={Boolean(typedBefore)}
+              autoFocus={typedBefore}
               aria-describedby="password-hint"
             />
             <button
@@ -196,6 +194,15 @@ export function NameLogin({ mode, isSMTPConfigured, children }: Props) {
           disabled={isSubmitting}
           label={isSignUp ? "Konto anlegen" : "Anmelden"}
         />
+        {!isSignUp && (
+          <button
+            type="button"
+            className="w-full text-13 text-tertiary underline underline-offset-4 hover:text-primary"
+            onClick={() => setByEmail((current) => !current)}
+          >
+            {byEmail ? "Mit Namen anmelden" : "Mit E-Mail anmelden"}
+          </button>
+        )}
       </form>
     </>
   );

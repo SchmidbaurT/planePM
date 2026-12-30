@@ -123,6 +123,16 @@ def test_wrong_password_and_unknown_name_look_the_same(client, instance):
     assert "_auth_user_id" not in client.session
 
 
+def test_sign_in_with_separate_name_fields(client, instance):
+    user = person("Anna Lena", "Müller-Groß")
+    url, name = reverse("name-sign-in"), {"first_name": "anna lena ", "last_name": " Müller-Groß"}
+    path, params = answer(client.post(url, {**name, "password": "falsch12"}))
+    assert path == "/" and params["first_name"] == "anna lena " and "name" not in params
+    client.post(url, {**name, "password": PASSWORD})
+    assert client.session["_auth_user_id"] == str(user.pk)
+    assert answer(client.post(url, {"password": PASSWORD}))[1]["error_message"] == "REQUIRED_NAME_PASSWORD"
+
+
 def test_two_people_with_one_name_need_their_email(client, instance):
     person()
     second = person(email="zweiter@example.com")
@@ -224,7 +234,7 @@ def test_setup_needs_only_name_and_password(client):
 
     other = Client(HTTP_USER_AGENT="Mozilla/5.0")
     signin = "/api/instances/admins/sign-in/"
-    path, _ = answer(other.post(signin, {"name": "tobias schmidbaur", "password": PASSWORD}))
+    path, _ = answer(other.post(signin, {"first_name": "tobias", "last_name": "schmidbaur", "password": PASSWORD}))
     assert path.endswith("/general/")
     _, params = answer(other.post(signin, {"name": "Tobias Schmidbaur", "password": "falsch12"}))
     assert params["error_message"] == "ADMIN_AUTHENTICATION_FAILED" and "email" not in params

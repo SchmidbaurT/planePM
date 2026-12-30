@@ -23,7 +23,7 @@ const authService = new AuthService();
 
 const ERRORS: Record<string, string> = {
   ADMIN_ALREADY_EXIST: "SchmidbaurPM ist schon eingerichtet. Bitte anmelden.",
-  ADMIN_AUTHENTICATION_FAILED: "Name oder Passwort stimmt nicht, oder das Konto ist kein Admin.",
+  ADMIN_AUTHENTICATION_FAILED: "Die Angaben stimmen nicht, oder das Konto ist kein Admin.",
   ADMIN_USER_ALREADY_EXIST: "Für diesen Namen gibt es schon ein Konto.",
   ADMIN_USER_DEACTIVATED: "Dieses Konto ist gesperrt.",
   INSTANCE_NOT_CONFIGURED: "Der Server ist noch nicht bereit. Bitte kurz warten und neu laden.",
@@ -67,6 +67,7 @@ export function InstanceNameForm({ isSetup }: { isSetup: boolean }) {
   const searchParams = useSearchParams();
   const errorCode = searchParams.get("error_message");
   // states
+  const [byEmail, setByEmail] = useState(Boolean(searchParams.get("name")));
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState(
@@ -95,7 +96,7 @@ export function InstanceNameForm({ isSetup }: { isSetup: boolean }) {
         <div className="relative flex w-full max-w-[22.5rem] flex-col gap-6">
           <FormHeader
             heading={isSetup ? "SchmidbaurPM einrichten" : "Verwaltung"}
-            subHeading={isSetup ? "Du legst das erste Konto an. Es verwaltet SchmidbaurPM." : "Nur für Admins."}
+            subHeading={isSetup ? "Das erste Konto wird Admin." : "Nur für Admins."}
           />
           {error && <Banner type="error" message={error} />}
           <form
@@ -105,7 +106,7 @@ export function InstanceNameForm({ isSetup }: { isSetup: boolean }) {
             onSubmit={(event) => void handleSubmit(event)}
           >
             <input type="hidden" name="csrfmiddlewaretoken" />
-            {isSetup ? (
+            {isSetup || !byEmail ? (
               <div className="grid gap-4 sm:grid-cols-2 [&_input]:w-full [&_input]:min-w-0">
                 {/* oxlint-disable-next-line jsx_a11y/no-autofocus -- the form is all there is on this page */}
                 <TextField name="first_name" label="Vorname" autoComplete="given-name" autoFocus={!errorCode} />
@@ -113,7 +114,7 @@ export function InstanceNameForm({ isSetup }: { isSetup: boolean }) {
               </div>
             ) : (
               // oxlint-disable-next-line jsx_a11y/no-autofocus -- the form is all there is on this page
-              <TextField name="name" label="Vor- und Nachname" autoComplete="username" autoFocus={!errorCode} />
+              <TextField name="name" label="E-Mail" autoComplete="username" autoFocus={!errorCode} />
             )}
             <div className="w-full space-y-1">
               <label className="text-13 font-medium text-tertiary" htmlFor="password">
@@ -157,6 +158,15 @@ export function InstanceNameForm({ isSetup }: { isSetup: boolean }) {
                 disabled={isSubmitting}
                 label={isSetup ? "Konto anlegen" : "Anmelden"}
               />
+              {!isSetup && (
+                <button
+                  type="button"
+                  className="mt-4 w-full text-13 text-tertiary underline underline-offset-4 hover:text-primary"
+                  onClick={() => setByEmail((current) => !current)}
+                >
+                  {byEmail ? "Mit Namen anmelden" : "Mit E-Mail anmelden"}
+                </button>
+              )}
             </div>
           </form>
         </div>
