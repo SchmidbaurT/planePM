@@ -6,8 +6,9 @@
 
 import { describe, expect, it } from "vitest";
 import type { TPhase, TProjectPhase } from "@plane/types";
-import { getMovedAlong, getPhaseSummary, getPlanRows, getWorkdaysBetween } from "./phase-plan";
+import { getMovedAlong, getPhaseSummary, getPlanRows } from "./phase-plan";
 import type { TPlanIssue } from "./phase-plan";
+import { getWorkdaysBetween } from "./work-calendar";
 
 // The 1st of March 2027 is a Monday
 const day = (number: number) => `2027-03-${String(number).padStart(2, "0")}`;

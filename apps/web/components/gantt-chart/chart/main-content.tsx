@@ -27,6 +27,7 @@ import { GanttChartBlocksList } from "@/components/gantt-chart/blocks/blocks-lis
 import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
+import { CalendarBands } from "../calendar-bands";
 import { BLOCK_HEIGHT, DEFAULT_BLOCK_WIDTH, GANTT_SELECT_GROUP, HEADER_HEIGHT } from "../constants";
 import { getItemPositionWidth } from "../views";
 import { TimelineDragHelper } from "./timeline-drag-helper";
@@ -215,6 +216,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
               />
               <div className="relative h-max min-h-full flex-shrink-0 flex-grow">
                 <ActiveChartView />
+                <CalendarBands />
                 {deadlineOverlay}
                 {currentViewData && (
                   <div

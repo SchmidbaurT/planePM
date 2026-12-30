@@ -21,26 +21,35 @@ PLANNING_RELATIONS = (FINISH_TO_START, START_TO_START, FINISH_TO_FINISH)
 ONE_DAY = timedelta(days=1)
 
 
-def next_workday(day: date) -> date:
-    """The day itself, or the Monday after when it is on a weekend."""
-    while day.weekday() > 4:
+# Public holidays and the like, apart from weekends. See work_calendar.py
+NO_DAYS_OFF: frozenset[date] = frozenset()
+
+
+def is_workday(day: date, days_off=NO_DAYS_OFF) -> bool:
+    return day.weekday() < 5 and day not in days_off
+
+
+def next_workday(day: date, days_off=NO_DAYS_OFF) -> date:
+    """The day itself, or the next one on which there is work."""
+    while not is_workday(day, days_off):
         day += ONE_DAY
     return day
 
 
-def add_workdays(day: date, count: int) -> date:
+def add_workdays(day: date, count: int, days_off=NO_DAYS_OFF) -> date:
     while count > 0:
-        day = next_workday(day + ONE_DAY)
+        day = next_workday(day + ONE_DAY, days_off)
         count -= 1
     return day
 
 
-def count_workdays(start: date, end: date) -> int:
+def count_workdays(start: date, end: date, days_off=NO_DAYS_OFF) -> int:
     """Working days from start to end, both included. Something that only takes a weekend counts as one."""
     days = (end - start).days + 1
     weeks, rest = divmod(days, 7)
     extra = sum((start + timedelta(days=offset)).weekday() < 5 for offset in range(rest))
-    return max(1, weeks * 5 + extra)
+    free = sum(start <= day <= end and day.weekday() < 5 for day in days_off)
+    return max(1, weeks * 5 + extra - free)
 
 
 def has_date_conflict(relation_type, source, target) -> bool:
@@ -97,32 +106,34 @@ class Plan:
     is_circular: bool = False
 
 
-def _after(relation_type, source: Span, target: Span) -> Span:
+def _after(relation_type, source: Span, target: Span, days_off) -> Span:
     """The first dates of the target that fit the relation."""
     if relation_type == FINISH_TO_FINISH:
         if target.start is None:
-            return Span(None, next_workday(source.end))
-        length = count_workdays(target.start, target.end)
-        start = next_workday(target.start)
-        while add_workdays(start, length - 1) < source.end:
-            start = add_workdays(start, 1)
-        return Span(start, add_workdays(start, length - 1))
-    start = next_workday(source.end + ONE_DAY if relation_type == FINISH_TO_START else source.start)
+            return Span(None, next_workday(source.end, days_off))
+        length = count_workdays(target.start, target.end, days_off)
+        start = next_workday(target.start, days_off)
+        while add_workdays(start, length - 1, days_off) < source.end:
+            start = add_workdays(start, 1, days_off)
+        return Span(start, add_workdays(start, length - 1, days_off))
+    start = next_workday(source.end + ONE_DAY if relation_type == FINISH_TO_START else source.start, days_off)
     if target.end is None:
         return Span(start, None)
-    return Span(start, add_workdays(start, count_workdays(target.start, target.end) - 1))
+    return Span(start, add_workdays(start, count_workdays(target.start, target.end, days_off) - 1, days_off))
 
 
-def _shifted(span: Span, days: int) -> Span:
-    start = add_workdays(span.start, days)
-    return Span(start, add_workdays(start, count_workdays(span.start, span.end) - 1))
+def _shifted(span: Span, days: int, days_off) -> Span:
+    start = add_workdays(span.start, days, days_off)
+    return Span(start, add_workdays(start, count_workdays(span.start, span.end, days_off) - 1, days_off))
 
 
 def _cover(spans) -> Span:
     return Span(min(span.start for span in spans), max(span.end for span in spans))
 
 
-def plan_changes(tasks: dict[UUID, Task], links: list[Link], updates: dict[UUID, Span]) -> Plan:
+def plan_changes(
+    tasks: dict[UUID, Task], links: list[Link], updates: dict[UUID, Span], days_off: frozenset[date] = NO_DAYS_OFF
+) -> Plan:
     """What has to move when the work items in updates get new dates."""
     spans = {task_id: task.span for task_id, task in tasks.items()} | updates
     outgoing, children = defaultdict(list), defaultdict(list)
@@ -177,7 +188,7 @@ def plan_changes(tasks: dict[UUID, Task], links: list[Link], updates: dict[UUID,
                 if target.is_closed or target.is_fixed or target.id in updates:
                     continue
                 if has_date_conflict(link.relation_type, span, spans[target.id]):
-                    move(target.id, _after(link.relation_type, span, spans[target.id]), "relation", task_id)
+                    move(target.id, _after(link.relation_type, span, spans[target.id], days_off), "relation", task_id)
 
         old = task.span
         is_later = bool(old.start and old.end and span.start and span.end) and (
@@ -185,12 +196,12 @@ def plan_changes(tasks: dict[UUID, Task], links: list[Link], updates: dict[UUID,
         )
         # What a work item is made of moves along with it
         if is_later and reason != "children":
-            days = count_workdays(old.start, span.start) - (1 if old.start.weekday() < 5 else 0)
+            days = count_workdays(old.start, span.start, days_off) - (1 if is_workday(old.start, days_off) else 0)
             for child_id in children[task_id]:
                 child = tasks[child_id]
                 if child.is_closed or child.is_fixed or child_id in updates:
                     continue
-                moved = _shifted(child.span, days)
+                moved = _shifted(child.span, days, days_off)
                 if moved.start > spans[child_id].start:
                     move(child_id, moved, "parent", task_id)
 

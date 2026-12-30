@@ -3,19 +3,34 @@
 # See the LICENSE file for details.
 
 from django.db import transaction
+from django.http import Http404
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import serializers
 from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
 from plane.db.models import Issue, IssueRelation, Project, ProjectMember, Workspace
-from plane.schmidbaur.models import IssueExtension, Phase, ProjectExtension, ProjectPhase
-from plane.schmidbaur.serializers import PhaseSerializer, PlanningSettingsSerializer, ProjectPhaseSerializer
+from plane.schmidbaur.models import (
+    CalendarEntry,
+    IssueExtension,
+    Phase,
+    ProjectExtension,
+    ProjectPhase,
+    WorkCalendar,
+)
+from plane.schmidbaur.serializers import (
+    CalendarEntrySerializer,
+    PhaseSerializer,
+    PlanningSettingsSerializer,
+    ProjectPhaseSerializer,
+)
 from plane.utils.issue_blocking import set_blockers
 from plane.utils.phases import create_default_phases
 from plane.utils.portfolio import visible_issues
 from plane.utils.resource_booking import lock_resource_workspace
+from plane.utils.work_calendar import HOLIDAYS, get_years
 
 
 class PhaseBaseView(BaseAPIView):
@@ -189,3 +204,59 @@ class PhasePlanEndpoint(BaseAPIView):
                 raise serializers.ValidationError({"code": "OWNER_UNAVAILABLE"})
             plan.save()
         return self.plan_response(project_id)
+
+
+class CalendarEndpoint(BaseAPIView):
+    """Public holidays with their dates over the years, and the periods the workspace has entered."""
+
+    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
+    def get(self, request, slug):
+        workspace = get_object_or_404(Workspace, slug=slug)
+        calendar = WorkCalendar.objects.filter(workspace=workspace).first()
+        ignored = calendar.ignored_holidays if calendar else []
+        years = get_years(timezone.localdate())
+        holidays = [
+            {"key": key, "name": name, "is_active": key not in ignored, "dates": [get_date(year) for year in years]}
+            for key, (name, get_date) in HOLIDAYS.items()
+        ]
+        entries = CalendarEntrySerializer(CalendarEntry.objects.filter(workspace=workspace), many=True).data
+        return Response({"holidays": holidays, "entries": entries})
+
+
+class CalendarHolidayEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    @transaction.atomic
+    def patch(self, request, slug, key):
+        if key not in HOLIDAYS:
+            raise Http404
+        is_active = serializers.BooleanField().run_validation(request.data.get("is_active", serializers.empty))
+        workspace = get_object_or_404(Workspace.objects.select_for_update(of=("self",)), slug=slug)
+        calendar, _ = WorkCalendar.objects.get_or_create(workspace=workspace)
+        others = [item for item in calendar.ignored_holidays if item != key]
+        calendar.ignored_holidays = others if is_active else [*others, key]
+        calendar.save()
+        return Response(status=204)
+
+
+class CalendarEntriesEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def post(self, request, slug):
+        serializer = CalendarEntrySerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(workspace=get_object_or_404(Workspace, slug=slug))
+        return Response(serializer.data, status=201)
+
+
+class CalendarEntryEndpoint(BaseAPIView):
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def patch(self, request, slug, entry_id):
+        entry = get_object_or_404(CalendarEntry, workspace__slug=slug, pk=entry_id)
+        serializer = CalendarEntrySerializer(entry, data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data)
+
+    @allow_permission([ROLE.ADMIN], level="WORKSPACE")
+    def delete(self, request, slug, entry_id):
+        get_object_or_404(CalendarEntry, workspace__slug=slug, pk=entry_id).delete()
+        return Response(status=204)

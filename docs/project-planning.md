@@ -26,11 +26,21 @@ Calendar and Kanban cards keep their actual date and state placement and expose 
 
 **Project plan** shows a project by its phases, in the order the workspace has set, each with the work items that belong to it. Everything about a phase is derived: its bar runs from the first to the last day of its work items, its progress is weighted by duration, and its state is one of _nothing begun_, _in progress_, _late_, or _completed_. A phase is late when its agreed or planned end has passed, or when it should have begun and has not. Cancelled work items do not count. Work items without a phase follow in a group of their own, so none can be missing. The plan ignores the filters of the lists.
 
-A project can agree on a period and a responsible person for each phase. The agreed period is a thin line below the bar; the deviation of the end is given in working days (Monday to Friday, public holidays are not considered yet). **Record as agreed** takes over the current dates for all phases at once. Phases that a project does without can be left out as long as they contain no work items.
+A project can agree on a period and a responsible person for each phase. The agreed period is a thin line below the bar; the deviation of the end is given in working days (see [Work calendar](#work-calendar)). **Record as agreed** takes over the current dates for all phases at once. Phases that a project does without can be left out as long as they contain no work items.
 
 Bars of work items can be moved like in the timeline, with the same question about what follows. The bar of a phase cannot be moved, as it only sums up. Dragging a row to another phase moves the work item and its subtasks there and leaves the dates alone. Guests can look but not change anything.
 
 Agreed periods are part of project templates and are shifted like all other dates; the responsible persons are not copied.
+
+## Work calendar
+
+**Settings → Work calendar** shows a year with the public holidays in Bavaria and the periods the workspace has entered itself. Administrators edit it, members can look. It applies to every project.
+
+Holidays are worked out for each year (`plane/utils/work_calendar.py`), nothing has to be entered. Each can be switched off and is an ordinary working day then, for example Assumption Day, which only applies to some towns.
+
+An own period, such as a company vacation, is **only a hint** at first: it is shown on every timeline, in the calendar, on the page of a task that falls into it, and when dates are moved, but planning goes on as usual because some people work during that time. With **Day off for everyone** planning skips it like a public holiday.
+
+Days off count in two places: moving what follows skips them and keeps the length in working days, and the deviation of a phase leaves them out. They never forbid a date that someone enters, and existing dates are not changed when the calendar is. Durations in the lists and the weight of a task for the progress remain calendar days.
 
 ## Timeline connections
 
@@ -48,7 +58,7 @@ A line leaves at the end of the predecessor and drops into the start of the succ
 
 One rule applies to lines, warnings, and moving (`plane/utils/scheduling.py`): a successor starts on the day after its predecessor ends at the earliest, the same day is a conflict. Done and cancelled tasks are never in conflict.
 
-Changing dates in any view first works out what follows. The project setting **When dates change** decides what happens: show it and ask (default), move at once, or only warn. Tasks are only moved to later dates, skip weekends, and keep their length in working days. Subtasks move along with their parent, parents go on covering their subtasks. Tasks that are done, already in progress, or in another project are not moved but reported, and neither are milestones. If a resource would be booked twice, nothing is saved. Everything is saved in one transaction, each moved task gets an entry in its history, and the change can be undone as long as nobody has changed the dates again.
+Changing dates in any view first works out what follows. The project setting **When dates change** decides what happens: show it and ask (default), move at once, or only warn. Tasks are only moved to later dates, skip weekends and days off, and keep their length in working days. Subtasks move along with their parent, parents go on covering their subtasks. Tasks that are done, already in progress, or in another project are not moved but reported, and neither are milestones. If a resource would be booked twice, nothing is saved. Everything is saved in one transaction, each moved task gets an entry in its history, and the change can be undone as long as nobody has changed the dates again.
 
 The public API still changes only the dates it is sent.
 

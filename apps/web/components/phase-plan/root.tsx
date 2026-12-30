@@ -51,6 +51,7 @@ import { useUserPermissions } from "@/hooks/store/user";
 import { useAllIssues } from "@/hooks/use-all-issues";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
 import { useTimeLineChart } from "@/hooks/use-timeline-chart";
+import { useWorkCalendar } from "@/hooks/use-work-calendar";
 import type { IPlanTimeLineStore } from "@/store/timeline/plan-timeline.store";
 // local imports
 import { AgreedPeriods } from "./agreed-periods";
@@ -89,6 +90,7 @@ export const PhasePlanRoot = observer(function PhasePlanRoot({ workspaceSlug, pr
   const { data: issueIds, error } = useAllIssues(workspaceSlug, projectId);
   const { plans, isLoaded, save } = usePhasePlan(workspaceSlug, projectId);
   const { data: milestones } = useMilestones(workspaceSlug, projectId);
+  const { days } = useWorkCalendar();
   useSWR(
     `PROJECT_ISSUES_${workspaceSlug}_${projectId}`,
     async () => {
@@ -126,7 +128,7 @@ export const PhasePlanRoot = observer(function PhasePlanRoot({ workspaceSlug, pr
   const issuesOf: Record<string, Set<string>> = {};
   for (const { id } of rows.filter((row) => isPhaseRow(row.id))) {
     const own = planIssues.filter((issue) => getPhaseRowId(phaseOf.get(issue.id)) === id);
-    summaries[id] = getPhaseSummary(own, plans[getPhaseIdOfRow(id) ?? ""], today);
+    summaries[id] = getPhaseSummary(own, plans[getPhaseIdOfRow(id) ?? ""], today, days.daysOff);
     issuesOf[id] = new Set(own.map((issue) => issue.id));
   }
   const bars = Object.entries(summaries).map(([id, { start_date, end_date }]) => ({

@@ -26,6 +26,8 @@ import type { IModuleIssuesFilter } from "@/store/issue/module";
 import type { IProjectIssuesFilter } from "@/store/issue/project";
 import type { IProjectViewIssuesFilter } from "@/store/issue/project-views";
 import type { TRenderQuickActions } from "../list/list-view-types";
+import { getEntriesWithin } from "@/helpers/work-calendar";
+import { useWorkCalendar } from "@/hooks/use-work-calendar";
 import { CalendarIssueBlocks } from "./issue-blocks";
 
 type Props = {
@@ -77,6 +79,7 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
   } = props;
 
   const [isDraggingOver, setIsDraggingOver] = useState(false);
+  const { days } = useWorkCalendar();
 
   const calendarLayout = issuesFilterStore?.issueFilters?.displayFilters?.calendar?.layout ?? "month";
 
@@ -139,7 +142,15 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
   const isToday = date.date.toDateString() === new Date().toDateString();
   const isSelectedDate = date.date.toDateString() == selectedDate.toDateString();
 
-  const isWeekend = [0, 6].includes(date.date.getDay());
+  // A public holiday looks like a weekend, a company vacation is only named
+  const holiday = days.holidays.get(formattedDatePayload);
+  const isWeekend = [0, 6].includes(date.date.getDay()) || !!holiday;
+  const dayNames = [
+    holiday,
+    ...getEntriesWithin(formattedDatePayload, formattedDatePayload, days.entries).map(({ name }) => name),
+  ]
+    .filter(Boolean)
+    .join(", ");
   const isMonthLayout = calendarLayout === "month";
 
   const normalBackground = isWeekend ? "bg-layer-1" : "bg-layer-transparent";
@@ -158,6 +169,11 @@ export const CalendarDayTile = observer(function CalendarDayTile(props: Props) {
               : "font-medium" // if week layout, highlight all days
           } ${isWeekend ? "bg-layer-1" : "bg-layer-transparent"} `}
         >
+          {dayNames && (
+            <span className="mr-auto min-w-0 truncate text-11 font-regular text-tertiary" title={dayNames}>
+              {dayNames}
+            </span>
+          )}
           {date.date.getDate() === 1 && <span>{localText(MONTHS_LIST[date.date.getMonth() + 1].shortTitle)}</span>}
           {isToday ? (
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-accent-primary text-on-color">

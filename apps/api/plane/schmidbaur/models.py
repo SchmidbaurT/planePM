@@ -133,3 +133,37 @@ class ProjectPhase(models.Model):
     class Meta:
         db_table = "schmidbaur_project_phases"
         constraints = [models.UniqueConstraint(fields=["project", "phase"], name="schmidbaur_project_phase_unique")]
+
+
+class WorkCalendar(models.Model):
+    """Which public holidays a workspace does not observe. Without a row all of them are days off."""
+
+    # Created in the migration with ON DELETE CASCADE, see IssueExtension
+    workspace = models.OneToOneField(
+        "db.Workspace", on_delete=models.CASCADE, primary_key=True, related_name="work_calendar", db_constraint=False
+    )
+    ignored_holidays = models.JSONField(default=list)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_work_calendars"
+
+
+class CalendarEntry(models.Model):
+    """A period of the workspace's own, such as a company vacation."""
+
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    # Created in the migration with ON DELETE CASCADE, see IssueExtension
+    workspace = models.ForeignKey(
+        "db.Workspace", on_delete=models.CASCADE, related_name="calendar_entries", db_constraint=False
+    )
+    name = models.CharField(max_length=60)
+    start_date = models.DateField()
+    end_date = models.DateField()
+    # Only shown as a hint unless this is set, as some people do work during a company vacation
+    is_day_off = models.BooleanField(default=False)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_calendar_entries"
+        ordering = ("start_date", "end_date", "name")

@@ -8,6 +8,7 @@ import { sortBy } from "lodash-es";
 import type { TIssue, TPhase, TProjectPhase, TStateGroups } from "@plane/types";
 import { getHierarchyRows } from "./planning";
 import { getDaysBetween } from "./timeline-dependencies";
+import { getWorkdaysBetween } from "./work-calendar";
 
 export type TPlanIssue = Pick<
   TIssue,
@@ -36,19 +37,6 @@ export const getPhaseIdOfRow = (rowId: string) => {
   return id === WITHOUT_PHASE ? null : id;
 };
 
-const isWeekday = (day: number) => day !== 0 && day !== 6;
-
-/** Working days from one date to another. Negative when the second one is earlier. */
-export const getWorkdaysBetween = (from: string, to: string): number => {
-  const days = getDaysBetween(from, to);
-  if (days < 0) return -getWorkdaysBetween(to, from);
-  const first = new Date(`${from}T00:00:00Z`).getUTCDay();
-  const weeks = Math.floor(days / 7);
-  let count = weeks * 5;
-  for (let day = weeks * 7 + 1; day <= days; day++) if (isWeekday((first + day) % 7)) count += 1;
-  return count;
-};
-
 const getWeight = ({ start_date, target_date }: TPlanIssue) =>
   start_date && target_date && target_date >= start_date ? getDaysBetween(start_date, target_date) + 1 : 1;
 
@@ -66,7 +54,8 @@ const isStarted = ({ group, progress }: TPlanIssue) => group === "started" || gr
 export const getPhaseSummary = (
   issues: TPlanIssue[],
   plan: Pick<TProjectPhase, "start_date" | "end_date"> | undefined,
-  today: string
+  today: string,
+  daysOff?: Set<string>
 ): TPhaseSummary => {
   const counted = issues.filter(isCounted);
   const dates = counted.flatMap(({ start_date, target_date }) => [start_date, target_date]).filter((date) => !!date);
@@ -94,7 +83,7 @@ export const getPhaseSummary = (
     progress,
     total: counted.length,
     state,
-    deviation: plan?.end_date && end ? getWorkdaysBetween(plan.end_date, end) : 0,
+    deviation: plan?.end_date && end ? getWorkdaysBetween(plan.end_date, end, daysOff) : 0,
   };
 };
 
