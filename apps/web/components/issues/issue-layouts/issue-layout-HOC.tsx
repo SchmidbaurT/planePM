@@ -54,10 +54,20 @@ export const IssueLayoutHOC = observer(function IssueLayoutHOC(props: Props) {
   const { fetchIssues } = useIssuesActions(storeType);
   const { workspaceSlug, viewId, profileViewId } = useParams();
   useEffect(() => {
-    const refresh = (event: Event) => { if (event.type === "focus" || (event as CustomEvent<{ workspace: string }>).detail.workspace === workspaceSlug) void fetchIssues("mutation", { canGroup: layout !== EIssueLayoutTypes.GANTT, perPageCount: 100 }, (viewId ?? profileViewId)?.toString()).catch(() => undefined); };
+    const refresh = (event: Event) => {
+      if (event.type === "focus" || (event as CustomEvent<{ workspace: string }>).detail.workspace === workspaceSlug)
+        void fetchIssues(
+          "mutation",
+          { canGroup: layout !== EIssueLayoutTypes.GANTT, perPageCount: 100 },
+          (viewId ?? profileViewId)?.toString()
+        ).catch(() => undefined);
+    };
     window.addEventListener("plane:issues-changed", refresh);
     window.addEventListener("focus", refresh);
-    return () => { window.removeEventListener("plane:issues-changed", refresh); window.removeEventListener("focus", refresh); };
+    return () => {
+      window.removeEventListener("plane:issues-changed", refresh);
+      window.removeEventListener("focus", refresh);
+    };
   }, [fetchIssues, workspaceSlug, viewId, profileViewId, layout]);
 
   const issueCount = issues.getGroupIssueCount(undefined, undefined, false);

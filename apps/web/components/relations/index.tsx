@@ -82,4 +82,7 @@ export const ISSUE_RELATION_OPTIONS: Record<TIssueRelationTypes, TRelationObject
   },
 };
 
-export const useTimeLineRelationOptions = (): Partial<Record<TIssueRelationTypes, TRelationObject>> => Object.fromEntries(Object.entries(ISSUE_RELATION_OPTIONS).filter(([key]) => !["relates_to", "duplicate", "blocking"].includes(key)));
+export const useTimeLineRelationOptions = (): Partial<Record<TIssueRelationTypes, TRelationObject>> =>
+  Object.fromEntries(
+    Object.entries(ISSUE_RELATION_OPTIONS).filter(([key]) => !["relates_to", "duplicate", "blocking"].includes(key))
+  );

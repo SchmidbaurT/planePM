@@ -11,11 +11,17 @@
       "delete_project": {
         "title": "Zmazať projekt",
         "description": "Zmazaním projektu odstránite všetky dáta. Akcia je nevratná.",
-        "button": "Zmazať projekt"
+        "button": "Zmazať projekt",
+        "confirm_description": "Naozaj chcete zmazať projekt {projectName}? Všetky údaje v tomto projekte budú natrvalo odstránené. Túto akciu nemožno vrátiť späť.",
+        "success_message": "Projekt bol úspešne zmazaný."
       },
       "toast": {
         "success": "Projekt aktualizovaný",
         "error": "Aktualizácia zlyhala. Skúste to znova."
+      },
+      "confirm_project_name_label": "Ak chcete pokračovať, zadajte názov projektu.",
+      "leave_project": {
+        "confirm_description": "Naozaj chcete opustiť projekt {projectName}? Pracovné položky, ktoré sú s vami spojené, prestanú byť dostupné."
       }
     },
     "members": {
@@ -182,18 +188,18 @@
       "description": "Nakonfigurujte automatizované akcie na zefektívnenie riadenia projektu a zníženie manuálnej práce.",
       "auto-archive": {
         "title": "Automaticky archivovať uzavreté položky",
-        "description": "SchmidbaurPM bude archivovať dokončené alebo zrušené položky.",
+        "description": "Plane bude archivovať dokončené alebo zrušené položky.",
         "duration": "Archivovať položky uzavreté dlhšie ako"
       },
       "auto-close": {
         "title": "Automaticky uzatvárať položky",
-        "description": "SchmidbaurPM uzavrie neaktívne položky.",
+        "description": "Plane uzavrie neaktívne položky.",
         "duration": "Uzatvoriť položky neaktívne dlhšie ako",
         "auto_close_status": "Stav pre automatické uzatvorenie"
       },
       "auto-remind": {
         "title": "Automatické upozornenia",
-        "description": "SchmidbaurPM automaticky bude poslať upozornenia cez email a notifikácie v aplikácii, aby vaša ekipa zostala na ceste s termínmi.",
+        "description": "Plane automaticky bude poslať upozornenia cez email a notifikácie v aplikácii, aby vaša ekipa zostala na ceste s termínmi.",
         "duration": "Poslať upozornenie pred"
       }
     },
@@ -371,7 +377,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Zhromažďujte nové pracovné položky od každého, kto pošle e-mail na SchmidbaurPM e-mailovú adresu.",
+          "description": "Zhromažďujte nové pracovné položky od každého, kto pošle e-mail na Plane e-mailovú adresu.",
           "fieldName": "ID e-mailu"
         },
         "form": {

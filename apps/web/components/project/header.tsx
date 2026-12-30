@@ -57,11 +57,13 @@ export const ProjectsBaseHeader = observer(function ProjectsBaseHeader() {
         </Breadcrumbs>
       </Header.LeftItem>
       <Header.RightItem>
-        {!isArchived && <div className="hidden md:flex"><ProjectViewControls /></div>}
+        {!isArchived && (
+          <div className="hidden md:flex">
+            <ProjectViewControls />
+          </div>
+        )}
         {!isOverview && <ProjectSearch />}
-        <div className="hidden md:flex">
-          {!isOverview && <HeaderFilters />}
-        </div>
+        <div className="hidden md:flex">{!isOverview && <HeaderFilters />}</div>
         {isAuthorizedUser && !isArchived ? (
           <>
             <span className="hidden sm:inline-block">

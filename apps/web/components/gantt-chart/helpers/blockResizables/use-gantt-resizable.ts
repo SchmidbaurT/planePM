@@ -62,6 +62,7 @@ export const useGanttResizable = (
       if (currMouseEvent.current) handleMouseMove(currMouseEvent.current);
     };
 
+    // oxlint-disable-next-line no-shadow -- unchanged from Plane
     const handleMouseMove = (e: MouseEvent) => {
       currMouseEvent.current = e;
       setIsMoving(dragDirection);
@@ -71,6 +72,7 @@ export const useGanttResizable = (
 
       const { left: containerLeft } = ganttContainerDimensions.current;
 
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       const mouseX = e.clientX - containerLeft - SIDEBAR_WIDTH + ganttContainerElement.scrollLeft;
 
       let width = initialPositionRef.current.width;
@@ -135,7 +137,9 @@ export const useGanttResizable = (
         setToast({
           type: "error",
           title: t("error"),
-          message: conflict ? t(conflict.code === "RESOURCE_IN_USE" ? "planning.in_use" : "planning.conflict") : t("planning.error"),
+          message: conflict
+            ? t(conflict.code === "RESOURCE_IN_USE" ? "planning.in_use" : "planning.conflict")
+            : t("planning.error"),
         });
       } finally {
         setIsDragging(false);

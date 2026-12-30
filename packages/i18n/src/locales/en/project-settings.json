@@ -11,11 +11,17 @@
       "delete_project": {
         "title": "Delete project",
         "description": "When deleting a project, all of the data and resources within that project will be permanently removed and cannot be recovered.",
-        "button": "Delete my project"
+        "button": "Delete my project",
+        "confirm_description": "Are you sure you want to delete the project {projectName}? All data in this project will be permanently removed. This action cannot be undone.",
+        "success_message": "Project deleted successfully."
       },
       "toast": {
         "success": "Project updated successfully",
         "error": "Project could not be updated. Please try again."
+      },
+      "confirm_project_name_label": "Type the project name to continue.",
+      "leave_project": {
+        "confirm_description": "Are you sure you want to leave the project {projectName}? Work items associated with you will become inaccessible."
       }
     },
     "members": {
@@ -182,18 +188,18 @@
       "description": "Configure automated actions to streamline your project management workflow and reduce manual tasks.",
       "auto-archive": {
         "title": "Auto-archive closed work items",
-        "description": "SchmidbaurPM will auto archive work items that have been completed or canceled.",
+        "description": "Plane will auto archive work items that have been completed or canceled.",
         "duration": "Auto-archive work items that are closed for"
       },
       "auto-close": {
         "title": "Auto-close work items",
-        "description": "SchmidbaurPM will automatically close work items that haven't been completed or canceled.",
+        "description": "Plane will automatically close work items that haven't been completed or canceled.",
         "duration": "Auto-close work items that are inactive for",
         "auto_close_status": "Auto-close status"
       },
       "auto-remind": {
         "title": "Auto-reminders",
-        "description": "SchmidbaurPM will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
+        "description": "Plane will automatically send reminders via email and in-app notifications to keep your team on track with deadlines.",
         "duration": "Send reminder before"
       }
     },
@@ -371,7 +377,7 @@
         },
         "email": {
           "title": "Email",
-          "description": "Collect new work items from anyone who sends an email to a SchmidbaurPM email address.",
+          "description": "Collect new work items from anyone who sends an email to a Plane email address.",
           "fieldName": "Email ID"
         },
         "form": {

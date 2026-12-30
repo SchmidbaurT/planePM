@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 from django.shortcuts import get_object_or_404
 from django.db.models import F
 from rest_framework.response import Response
@@ -36,11 +40,16 @@ class PortfolioEndpoint(BaseAPIView):
                 offset = max(0, int(request.query_params.get("cursor", "0")))
             except ValueError:
                 offset = 0
-            issues = visible_issues(workspace, request.user).filter(project=project).annotate(is_blocked=F("state__is_blocked")).order_by("target_date", "id")
+            issues = (
+                visible_issues(workspace, request.user)
+                .filter(project=project)
+                .annotate(is_blocked=F("state__is_blocked"))
+                .order_by("target_date", "id")
+            )
             rows = list(
-                issues.values("id", "name", "sequence_id", "start_date", "target_date", "state__group", "parent_id", "is_blocked")[
-                    offset : offset + 101
-                ]
+                issues.values(
+                    "id", "name", "sequence_id", "start_date", "target_date", "state__group", "parent_id", "is_blocked"
+                )[offset : offset + 101]
             )
             return Response({"results": rows[:100], "next_cursor": str(offset + 100) if len(rows) > 100 else None})
         return Response(build_portfolio(workspace, request.user, request.query_params))

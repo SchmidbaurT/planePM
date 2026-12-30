@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { startTransition, useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useParams, useSearchParams } from "react-router";
@@ -221,8 +227,7 @@ const ProjectTimeline = observer(function ProjectTimeline({
           </div>
         )}
         blockToRender={(project: TPortfolioTimelineRow) => {
-          const className =
-            `relative flex h-full w-full min-w-0 items-center overflow-hidden rounded border px-2 text-left text-12 ${project.is_blocked ? "border-danger-strong bg-danger-subtle text-danger-primary" : "border-accent-primary bg-accent-primary/10 text-primary"}`;
+          const className = `relative flex h-full w-full min-w-0 items-center overflow-hidden rounded border px-2 text-left text-12 ${project.is_blocked ? "border-danger-strong bg-danger-subtle text-danger-primary" : "border-accent-primary bg-accent-primary/10 text-primary"}`;
           const title = `${project.name}: ${formattedDate(project.start_date)} - ${formattedDate(project.target_date)}`;
           const content = (
             <>

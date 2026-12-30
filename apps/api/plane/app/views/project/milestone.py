@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
@@ -243,12 +247,6 @@ class UserWorkPlanEndpoint(BaseAPIView):
             .exclude(state__group__in=["completed", "cancelled"])
             .distinct()
         )
-        blockers = IssueRelation.objects.filter(
-            relation_type="blocked_by",
-            related_issue__in=visible_issues(workspace, request.user).exclude(
-                state__group__in=["completed", "cancelled"]
-            ),
-        ).values("issue_id")
         planned_blockers = IssueRelation.objects.filter(
             relation_type="finish_to_start",
             issue__in=visible_issues(workspace, request.user).exclude(state__group__in=["completed", "cancelled"]),
@@ -266,7 +264,9 @@ class UserWorkPlanEndpoint(BaseAPIView):
                 raise ValidationError("Invalid cursor.")
             count = query.count()
             items = list(
-                query.annotate(is_blocked=F("state__is_blocked")).order_by("target_date", "id").values(
+                query.annotate(is_blocked=F("state__is_blocked"))
+                .order_by("target_date", "id")
+                .values(
                     "id",
                     "name",
                     "project_id",
@@ -358,5 +358,9 @@ class BlockingWorkItemsEndpoint(BaseAPIView):
                 match |= Q(sequence_id=int(search))
             query = query.filter(match)
         count = query.count()
-        rows = list(query.order_by("project__name", "sequence_id", "id").values("id", "name", "project_id", "project__name", "project__identifier", "sequence_id", "state__name")[offset:offset + 25])
+        rows = list(
+            query.order_by("project__name", "sequence_id", "id").values(
+                "id", "name", "project_id", "project__name", "project__identifier", "sequence_id", "state__name"
+            )[offset : offset + 25]
+        )
         return Response({"results": rows, "count": count, "next_cursor": offset + 25 if offset + 25 < count else None})

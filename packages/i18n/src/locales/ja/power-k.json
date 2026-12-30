@@ -140,7 +140,7 @@
     },
     "help_actions": {
       "open_keyboard_shortcuts": "キーボードショートカットを開く",
-      "open_plane_documentation": "SchmidbaurPMのドキュメントを開く",
+      "open_plane_documentation": "Planeのドキュメントを開く",
       "join_forum": "フォーラムに参加",
       "report_bug": "バグを報告",
       "chat_with_us": "チャットでお問い合わせ"
@@ -171,7 +171,8 @@
     "search_menu": {
       "no_results": "結果が見つかりません",
       "clear_search": "検索をクリア",
-      "go_to_advanced_search": "詳細検索に移動"
+      "go_to_advanced_search": "詳細検索に移動",
+      "search_commands": "コマンドを検索…"
     },
     "footer": {
       "workspace_level": "ワークスペースレベル"

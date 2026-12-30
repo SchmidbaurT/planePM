@@ -7,6 +7,8 @@
     }
   },
   "sidebar": {
+    "more": "Více",
+    "hide": "Skrýt",
     "stickies": "Poznámky",
     "your_work": "Vaše práce",
     "projects": "Projekty",
@@ -25,10 +27,10 @@
     "favorites": "Oblíbené",
     "pro": "Pro",
     "upgrade": "Upgrade",
-    "pi_chat": "SchmidbaurPM AI",
+    "pi_chat": "Plane AI",
     "epics": "Epiky",
     "upgrade_plan": "Plán upgradu",
-    "plane_pro": "SchmidbaurPM Pro",
+    "plane_pro": "Plane Pro",
     "business": "Byznys"
   }
 }

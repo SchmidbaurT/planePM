@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { useDeferredValue, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import useSWR, { useSWRConfig } from "swr";
@@ -183,6 +189,7 @@ function MilestoneWorkItemPicker({
                 >
                   <input
                     type="checkbox"
+                    aria-label={`${item.identifier} ${item.name}`}
                     checked={false}
                     disabled={disabled || search.trim() !== query}
                     onChange={() => select(item)}

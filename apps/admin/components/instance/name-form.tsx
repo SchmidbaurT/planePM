@@ -8,6 +8,7 @@ import type { FormEvent } from "react";
 import { useState } from "react";
 import { useSearchParams } from "next/navigation";
 // plane imports
+import { Banner } from "@makeplane/propel/components/banner";
 import { Button } from "@makeplane/propel/components/button";
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { HideOutline, ShowOutline } from "@makeplane/propel/icons";
@@ -16,7 +17,6 @@ import { AuthService } from "@plane/services";
 import { MIN_PASSWORD_LENGTH } from "@plane/utils";
 // components
 import { AuthHeader } from "@/app/(all)/(home)/auth-header";
-import { Banner } from "@/components/common/banner";
 import { FormHeader } from "./form-header";
 
 const authService = new AuthService();
@@ -98,7 +98,7 @@ export function InstanceNameForm({ isSetup }: { isSetup: boolean }) {
             heading={isSetup ? "SchmidbaurPM einrichten" : "Verwaltung"}
             subHeading={isSetup ? "Das erste Konto wird Admin." : "Nur für Admins."}
           />
-          {error && <Banner type="error" message={error} />}
+          {error && <Banner placement="inline" variant="danger" role="alert" description={error} />}
           <form
             className="space-y-4"
             method="POST"

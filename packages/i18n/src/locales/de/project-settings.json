@@ -11,11 +11,17 @@
       "delete_project": {
         "title": "Projekt löschen",
         "description": "Durch das Löschen des Projekts werden alle zugehörigen Daten entfernt. Diese Aktion ist nicht umkehrbar.",
-        "button": "Projekt löschen"
+        "button": "Projekt löschen",
+        "confirm_description": "Möchten Sie das Projekt {projectName} wirklich löschen? Alle Daten in diesem Projekt werden dauerhaft entfernt. Diese Aktion kann nicht rückgängig gemacht werden.",
+        "success_message": "Projekt erfolgreich gelöscht."
       },
       "toast": {
         "success": "Projekt aktualisiert",
         "error": "Aktualisierung fehlgeschlagen. Bitte versuchen Sie es erneut."
+      },
+      "confirm_project_name_label": "Geben Sie zum Fortfahren den Projektnamen ein.",
+      "leave_project": {
+        "confirm_description": "Möchten Sie das Projekt {projectName} wirklich verlassen? Arbeitselemente, die Ihnen zugeordnet sind, sind dann nicht mehr zugänglich."
       }
     },
     "members": {
@@ -182,18 +188,18 @@
       "description": "Konfigurieren Sie automatisierte Aktionen, um Ihren Projektmanagement-Workflow zu optimieren und manuelle Aufgaben zu reduzieren.",
       "auto-archive": {
         "title": "Geschlossene Arbeitselemente automatisch archivieren",
-        "description": "SchmidbaurPM archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
+        "description": "Plane archiviert automatisch Arbeitselemente, die abgeschlossen oder abgebrochen wurden.",
         "duration": "Arbeitselemente automatisch archivieren, die geschlossen sind seit"
       },
       "auto-close": {
         "title": "Arbeitselemente automatisch schließen",
-        "description": "SchmidbaurPM schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
+        "description": "Plane schließt automatisch Arbeitselemente, die nicht abgeschlossen oder abgebrochen wurden.",
         "duration": "Arbeitselemente automatisch schließen, die inaktiv sind seit",
         "auto_close_status": "Auto-Schließ-Status"
       },
       "auto-remind": {
         "title": "Automatische Erinnerungen",
-        "description": "SchmidbaurPM wird automatische Erinnerungen via E-Mail und in-App-Benachrichtigungen senden, um Ihr Team auf den Lauf der Dinge zu halten.",
+        "description": "Plane wird automatische Erinnerungen via E-Mail und in-App-Benachrichtigungen senden, um Ihr Team auf den Lauf der Dinge zu halten.",
         "duration": "Erinnerung vor"
       }
     },
@@ -371,7 +377,7 @@
         },
         "email": {
           "title": "E-Mail",
-          "description": "Sammeln Sie neue Arbeitselemente von allen, die eine E-Mail an eine SchmidbaurPM-E-Mail-Adresse senden.",
+          "description": "Sammeln Sie neue Arbeitselemente von allen, die eine E-Mail an eine Plane-E-Mail-Adresse senden.",
           "fieldName": "E-Mail-ID"
         },
         "form": {

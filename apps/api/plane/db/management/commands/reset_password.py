@@ -9,7 +9,7 @@ import getpass
 from django.core.management import BaseCommand, CommandError
 
 # Module imports
-from plane.authentication.utils.password import is_password_acceptable
+from plane.authentication.utils.password import is_password_strong
 from plane.db.models import User
 
 
@@ -51,7 +51,7 @@ class Command(BaseCommand):
             self.stderr.write("Error: Blank passwords aren't allowed.")
             return
 
-        if not is_password_acceptable(password):
+        if not is_password_strong(password):
             raise CommandError("Password is too short or too common, use at least 6 characters")
 
         # Set user password

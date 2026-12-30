@@ -140,7 +140,7 @@
     },
     "help_actions": {
       "open_keyboard_shortcuts": "Buka pintasan keyboard",
-      "open_plane_documentation": "Buka dokumentasi SchmidbaurPM",
+      "open_plane_documentation": "Buka dokumentasi Plane",
       "join_forum": "Gabung dengan Forum kami",
       "report_bug": "Laporkan bug",
       "chat_with_us": "Ngobrol dengan kami"
@@ -171,7 +171,8 @@
     "search_menu": {
       "no_results": "Tidak ada hasil yang ditemukan",
       "clear_search": "Hapus pencarian",
-      "go_to_advanced_search": "Ke pencarian lanjutan"
+      "go_to_advanced_search": "Ke pencarian lanjutan",
+      "search_commands": "Cari perintah..."
     },
     "footer": {
       "workspace_level": "Tingkat ruang kerja"

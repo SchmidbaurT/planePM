@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 from django.db import transaction
 from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
@@ -103,26 +107,52 @@ class ResourceIssueSerializerMixin:
                 lock_resource_workspace(workspace_id)
             from plane.utils.issue_blocking import set_blockers, blocking_states, reconcile_blockers
             from plane.db.models import Project
+
             if expected is not None and self.instance is not None:
                 from plane.db.models import Issue
+
                 current = Issue.objects.select_for_update(of=("self",)).get(pk=self.instance.pk)
                 if current.updated_at != expected:
                     raise serializers.ValidationError({"code": "BLOCKING_CHANGED"})
             request = self.context.get("request")
             actor = getattr(request, "user", None)
             desired = self.validated_data.get("state", getattr(self.instance, "state", None))
-            if desired and desired.is_blocked and blockers is None and not (self.instance and (self.instance.blocking_legacy or self.instance.issue_relation.filter(relation_type="blocked_by").exists())):
+            if (
+                desired
+                and desired.is_blocked
+                and blockers is None
+                and not (
+                    self.instance
+                    and (
+                        self.instance.blocking_legacy
+                        or self.instance.issue_relation.filter(relation_type="blocked_by").exists()
+                    )
+                )
+            ):
                 raise serializers.ValidationError({"code": "BLOCKING_REQUIRED"})
             if self.instance and blockers is not None:
                 self.instance = set_blockers(self.instance, blockers, actor)
                 self.validated_data["state"] = self.instance.state
-            elif self.instance and desired and self.instance.state and self.instance.state.is_blocked and desired.id != self.instance.state_id and desired.group != "cancelled" and self.instance.issue_relation.filter(relation_type="blocked_by").exists():
+            elif (
+                self.instance
+                and desired
+                and self.instance.state
+                and self.instance.state.is_blocked
+                and desired.id != self.instance.state_id
+                and desired.group != "cancelled"
+                and self.instance.issue_relation.filter(relation_type="blocked_by").exists()
+            ):
                 raise serializers.ValidationError({"code": "BLOCKING_ACTIVE"})
             elif blockers is not None:
                 project = Project.objects.get(pk=self.context["project_id"])
                 self.validated_data["state"] = blocking_states(project)[1]
             instance = super().save(**kwargs)
-            if blockers is not None and self.instance is instance and not instance.issue_relation.filter(relation_type="blocked_by").exists() and blockers:
+            if (
+                blockers is not None
+                and self.instance is instance
+                and not instance.issue_relation.filter(relation_type="blocked_by").exists()
+                and blockers
+            ):
                 instance = set_blockers(instance, blockers, actor)
                 self.instance = instance
             reconcile_blockers(instance.workspace_id, actor)

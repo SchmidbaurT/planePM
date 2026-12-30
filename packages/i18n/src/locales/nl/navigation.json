@@ -7,6 +7,8 @@
     }
   },
   "sidebar": {
+    "more": "Meer",
+    "hide": "Verbergen",
     "stickies": "Stickies",
     "your_work": "Jouw werk",
     "projects": "Projecten",
@@ -25,10 +27,10 @@
     "favorites": "Favorieten",
     "pro": "Pro",
     "upgrade": "Upgraden",
-    "pi_chat": "SchmidbaurPM AI",
+    "pi_chat": "Plane AI",
     "epics": "Epics",
     "upgrade_plan": "Abonnement upgraden",
-    "plane_pro": "SchmidbaurPM Pro",
+    "plane_pro": "Plane Pro",
     "business": "Business"
   }
 }

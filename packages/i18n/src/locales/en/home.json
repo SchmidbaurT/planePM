@@ -5,7 +5,7 @@
       "not_right_now": "Not right now",
       "create_project": {
         "title": "Create a project",
-        "description": "Most things start with a project in SchmidbaurPM.",
+        "description": "Most things start with a project in Plane.",
         "cta": "Get started"
       },
       "invite_team": {
@@ -19,7 +19,7 @@
         "cta": "Configure this workspace"
       },
       "personalize_account": {
-        "title": "Make SchmidbaurPM yours.",
+        "title": "Make Plane yours.",
         "description": "Choose your picture, colors, and more.",
         "cta": "Personalize now"
       },
@@ -33,7 +33,7 @@
     },
     "quick_links": {
       "empty": "Save links to work things that you'd like handy.",
-      "add": "Add quick Link",
+      "add": "Add quick link",
       "title": "Quicklink",
       "title_plural": "Quicklinks"
     },
@@ -53,7 +53,7 @@
       }
     },
     "new_at_plane": {
-      "title": "New at SchmidbaurPM"
+      "title": "New at Plane"
     },
     "quick_tutorial": {
       "title": "Quick tutorial"

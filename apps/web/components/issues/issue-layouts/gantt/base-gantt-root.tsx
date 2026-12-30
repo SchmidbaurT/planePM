@@ -83,6 +83,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
 
   useEffect(() => {
     initGantt();
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- unchanged from Plane
   }, []);
 
   const loadedIds = (issues.groupedIssueIds?.[ALL_ISSUES] as string[]) ?? [];
@@ -128,6 +129,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
     const payload: any = { ...data };
     if (data.sort_order) payload.sort_order = data.sort_order.newSortOrder;
 
+    // oxlint-disable-next-line no-unused-expressions -- unchanged from Plane
     updateIssue && (await updateIssue(issue.project_id, issue.id, payload));
   };
 
@@ -147,6 +149,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
           message: "Error while updating work item dates, Please try again Later",
         });
       }),
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- unchanged from Plane
     [issues, projectId, workspaceSlug]
   );
 
@@ -196,6 +199,7 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
                 }
                 blockUpdateHandler={updateIssueBlockStructure}
                 blockToRender={(data: TIssue) => <IssueGanttBlock issueId={data.id} isEpic={isEpic} />}
+                // oxlint-disable-next-line no-shadow -- unchanged from Plane
                 sidebarToRender={(props) => <IssueGanttSidebar {...props} showAllBlocks isEpic={isEpic} />}
                 enableBlockLeftResize={isAllowed}
                 enableBlockRightResize={isAllowed}

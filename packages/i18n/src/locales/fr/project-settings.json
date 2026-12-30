@@ -11,11 +11,17 @@
       "delete_project": {
         "title": "Supprimer le projet",
         "description": "Lors de la suppression d’un projet, toutes les données et ressources de ce projet seront définitivement supprimées et ne pourront pas être récupérées.",
-        "button": "Supprimer mon projet"
+        "button": "Supprimer mon projet",
+        "confirm_description": "Êtes-vous sûr de vouloir supprimer le projet {projectName} ? Toutes les données de ce projet seront définitivement supprimées. Cette action est irréversible.",
+        "success_message": "Projet supprimé avec succès."
       },
       "toast": {
         "success": "Projet mis à jour avec succès",
         "error": "Le projet n’a pas pu être mis à jour. Veuillez réessayer."
+      },
+      "confirm_project_name_label": "Saisissez le nom du projet pour continuer.",
+      "leave_project": {
+        "confirm_description": "Êtes-vous sûr de vouloir quitter le projet {projectName} ? Les éléments de travail qui vous sont associés deviendront inaccessibles."
       }
     },
     "members": {
@@ -182,18 +188,18 @@
       "description": "Configurez des actions automatisées pour fluidifier votre flux de gestion de projet et réduire les tâches manuelles.",
       "auto-archive": {
         "title": "Archiver automatiquement les éléments de travail fermés",
-        "description": "SchmidbaurPM archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
+        "description": "Plane archivera automatiquement les éléments de travail qui ont été complétés ou annulés.",
         "duration": "Archiver automatiquement les éléments de travail fermés depuis"
       },
       "auto-close": {
         "title": "Fermer automatiquement les éléments de travail",
-        "description": "SchmidbaurPM fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
+        "description": "Plane fermera automatiquement les éléments de travail qui n’ont pas été complétés ou annulés.",
         "duration": "Fermer automatiquement les éléments de travail inactifs depuis",
         "auto_close_status": "Statut de fermeture automatique"
       },
       "auto-remind": {
         "title": "Rappels automatiques",
-        "description": "SchmidbaurPM enverra automatiquement des rappels via e-mail et notifications dans l'application pour garder votre équipe sur le bon chemin des délais.",
+        "description": "Plane enverra automatiquement des rappels via e-mail et notifications dans l'application pour garder votre équipe sur le bon chemin des délais.",
         "duration": "Envoyer un rappel avant"
       }
     },
@@ -371,7 +377,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Collectez de nouveaux éléments de travail de toute personne envoyant un e-mail à une adresse SchmidbaurPM.",
+          "description": "Collectez de nouveaux éléments de travail de toute personne envoyant un e-mail à une adresse Plane.",
           "fieldName": "ID e-mail"
         },
         "form": {

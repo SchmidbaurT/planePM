@@ -76,6 +76,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
   // update the timeline store with updated blockIds
   useEffect(() => {
     setBlockIds(blockIds);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- unchanged from Plane
   }, [blockIds]);
 
   return (

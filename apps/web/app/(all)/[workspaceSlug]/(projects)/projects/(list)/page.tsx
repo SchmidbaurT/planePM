@@ -17,9 +17,19 @@ function ProjectsPage() {
   const { preferences } = useProjectOverviewPreferences(workspaceSlug);
   useEffect(() => {
     const view = search.get("layout") || preferences.default_layout;
-    if (view === "dashboard" || view === "timeline") navigate(`/${workspaceSlug}/projects/${view}?${search}`, { replace: true });
+    if (view === "dashboard" || view === "timeline")
+      navigate(`/${workspaceSlug}/projects/${view}?${search}`, { replace: true });
   }, [preferences.default_layout, search, navigate, workspaceSlug]);
-  return <div className="flex h-full flex-col"><div className="border-b border-subtle p-3 md:hidden"><ProjectViewControls /></div><div className="min-h-0 flex-1"><ProjectPageRoot /></div></div>;
+  return (
+    <div className="flex h-full flex-col">
+      <div className="border-b border-subtle p-3 md:hidden">
+        <ProjectViewControls />
+      </div>
+      <div className="min-h-0 flex-1">
+        <ProjectPageRoot />
+      </div>
+    </div>
+  );
 }
 
 export default ProjectsPage;

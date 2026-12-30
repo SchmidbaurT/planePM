@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from plane.authentication.utils.name_login import PLACEHOLDER_DOMAIN, clean_name, placeholder_email
-from plane.authentication.utils.password import is_password_acceptable
+from plane.authentication.utils.password import is_password_strong
 from plane.db.models import Profile, User, Workspace, WorkspaceMember
 from plane.license.bgtasks.telemetry_metrics import _collect_and_push_metrics
 from plane.license.models import Instance, InstanceAdmin
@@ -73,14 +73,14 @@ def sign_up(client, first="Anna", last="Muster", password=PASSWORD):
 
 @pytest.mark.parametrize("password", ["lackierer", "Halle2", "schweissen", "x7!kQ2pa"])
 def test_simple_passwords_are_accepted(password):
-    assert is_password_acceptable(password)
+    assert is_password_strong(password)
 
 
 @pytest.mark.parametrize(
     "password", ["", None, "kurz1", "      ", "123456", "password", "qwertz", "Passwort1", "schmidbaur"]
 )
 def test_too_short_or_notorious_passwords_are_refused(password):
-    assert not is_password_acceptable(password)
+    assert not is_password_strong(password)
 
 
 @pytest.mark.parametrize(

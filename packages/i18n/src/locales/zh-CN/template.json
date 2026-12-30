@@ -170,7 +170,7 @@
           },
           "company_name": {
             "label": "公司名称",
-            "placeholder": "SchmidbaurPM",
+            "placeholder": "Plane",
             "validation": {
               "required": "公司名称是必填项",
               "maxLength": "公司名称应少于255个字符"
@@ -186,7 +186,7 @@
           },
           "privacy_policy_url": {
             "label": "隐私政策链接",
-            "placeholder": "https://planes.so/privacy-policy",
+            "placeholder": "https://plane.so/privacy-policy",
             "validation": {
               "invalid": "无效的URL",
               "maxLength": "URL应少于800个字符"
@@ -194,7 +194,7 @@
           },
           "terms_of_service_url": {
             "label": "使用条款链接",
-            "placeholder": "https://planes.so/terms-of-use",
+            "placeholder": "https://plane.so/terms-of-use",
             "validation": {
               "invalid": "无效的URL",
               "maxLength": "URL应少于800个字符"

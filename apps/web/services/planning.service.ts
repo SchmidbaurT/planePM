@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { API_BASE_URL } from "@plane/constants";
 import { sortBy } from "lodash-es";
 import type {
@@ -77,14 +83,14 @@ class PlanningService extends APIService {
     for (let index = 0; index < ids.length; index += 100) {
       let cursor: number | null = 0;
       do {
-        const response: { results: TTimelineRelation[]; next_cursor: number | null } = (
-          await this.get(`${this.root(workspace)}/timeline-relations/`, {
-            params: {
-              [projectIds.length ? "project_ids" : "issue_ids"]: ids.slice(index, index + 100).join(","),
-              cursor,
-            },
-          })
-        ).data;
+        // oxlint-disable-next-line no-await-in-loop -- each page needs the cursor of the one before
+        const page = await this.get(`${this.root(workspace)}/timeline-relations/`, {
+          params: {
+            [projectIds.length ? "project_ids" : "issue_ids"]: ids.slice(index, index + 100).join(","),
+            cursor,
+          },
+        });
+        const response: { results: TTimelineRelation[]; next_cursor: number | null } = page.data;
         for (const edge of response.results) result.set(edge.id, edge);
         cursor = response.next_cursor;
       } while (cursor !== null);

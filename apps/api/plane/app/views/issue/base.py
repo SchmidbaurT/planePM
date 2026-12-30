@@ -34,7 +34,7 @@ from rest_framework import status, serializers
 from rest_framework.response import Response
 
 # Module imports
-from plane.app.permissions import ROLE, allow_permission
+from plane.app.permissions import ROLE, allow_permission, visible_relation_prefetches
 from plane.app.serializers import (
     IssueCreateSerializer,
     IssueDetailSerializer,
@@ -55,12 +55,12 @@ from plane.db.models import (
     IssueLabel,
     IssueLink,
     IssueReaction,
-    IssueRelation,
     IssueSubscriber,
     ProjectUserProperty,
     ModuleIssue,
     Project,
     ProjectMember,
+    WorkspaceMember,
     UserRecentVisit,
 )
 from plane.utils.filters import ComplexFilterBackend, IssueFilterSet
@@ -71,6 +71,8 @@ from plane.utils.grouper import (
     issue_queryset_grouper,
 )
 from plane.utils.host import base_host
+from plane.utils.issue_delete import detach_sub_issues_not_created_by
+from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
@@ -119,7 +121,7 @@ class IssueListEndpoint(BaseAPIView):
         # Add select_related, prefetch_related if fields or expand is not None
         if self.fields or self.expand:
             issue_queryset = issue_queryset.select_related("workspace", "project", "state", "parent").prefetch_related(
-                "assignees", "labels", "issue_module__module"
+                "assignees", "labels", "issue_module__module", *visible_relation_prefetches(request.user, self.expand)
             )
 
         # Add annotations
@@ -579,6 +581,7 @@ class IssueViewSet(BaseViewSet):
                     queryset=IssueLink.objects.select_related("created_by"),
                 )
             )
+            .prefetch_related(*visible_relation_prefetches(request.user, self.expand))
             .annotate(
                 is_subscribed=Exists(
                     IssueSubscriber.objects.filter(
@@ -598,7 +601,7 @@ class IssueViewSet(BaseViewSet):
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
-        the requesting user then dont show the issue
+        the requesting user then don't show the issue
         """
 
         if (
@@ -680,17 +683,20 @@ class IssueViewSet(BaseViewSet):
 
         current_instance = json.dumps(IssueDetailSerializer(issue).data, cls=DjangoJSONEncoder)
 
-        requested_data = json.dumps(self.request.data, cls=DjangoJSONEncoder)
-        serializer = IssueCreateSerializer(issue, data=request.data, partial=True, context={"project_id": project_id, "request": request})
+        serializer = IssueCreateSerializer(
+            issue, data=request.data, partial=True, context={"project_id": project_id, "request": request}
+        )
         if serializer.is_valid():
             serializer.save()
+            # Read-only fields are ignored on save, so they are not reported as changes either.
+            accepted_data = writable_data(serializer, request.data)
             # Check if the update is a migration description update
             is_migration_description_update = skip_activity and is_description_update
             # Log all the updates
             if not is_migration_description_update:
                 issue_activity.delay(
                     type="issue.activity.updated",
-                    requested_data=requested_data,
+                    requested_data=json.dumps(accepted_data, cls=DjangoJSONEncoder),
                     actor_id=str(request.user.id),
                     issue_id=str(pk),
                     project_id=str(project_id),
@@ -702,7 +708,7 @@ class IssueViewSet(BaseViewSet):
                 model_activity.delay(
                     model_name="issue",
                     model_id=str(serializer.data.get("id", None)),
-                    requested_data=request.data,
+                    requested_data=accepted_data,
                     current_instance=current_instance,
                     actor_id=request.user.id,
                     slug=slug,
@@ -720,6 +726,18 @@ class IssueViewSet(BaseViewSet):
     @allow_permission([ROLE.ADMIN], creator=True, model=Issue)
     def destroy(self, request, slug, project_id, pk=None):
         issue = Issue.objects.get(workspace__slug=slug, project_id=project_id, pk=pk)
+
+        # Only admins may delete work items they did not create, through the sub-work-item cascade too
+        is_admin = (
+            ProjectMember.objects.filter(
+                workspace__slug=slug, project_id=project_id, member=request.user, is_active=True, role=ROLE.ADMIN.value
+            ).exists()
+            or WorkspaceMember.objects.filter(
+                workspace__slug=slug, member=request.user, is_active=True, role=ROLE.ADMIN.value
+            ).exists()
+        )
+        if not is_admin:
+            detach_sub_issues_not_created_by(issue.id, request.user.id)
 
         issue.delete()
         # delete the issue from recent visits
@@ -748,21 +766,11 @@ class ProjectUserDisplayPropertyEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST])
     def patch(self, request, slug, project_id):
         try:
-            issue_property = ProjectUserProperty.objects.get(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.get(user=request.user, project_id=project_id)
         except ProjectUserProperty.DoesNotExist:
-            issue_property = ProjectUserProperty.objects.create(
-                user=request.user, 
-                project_id=project_id
-            )
+            issue_property = ProjectUserProperty.objects.create(user=request.user, project_id=project_id)
 
-        serializer = ProjectUserPropertySerializer(
-            issue_property, 
-            data=request.data,
-            partial=True
-        )
+        serializer = ProjectUserPropertySerializer(issue_property, data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         serializer.save()
         return Response(serializer.data, status=status.HTTP_200_OK)
@@ -1064,21 +1072,7 @@ class IssueDetailEndpoint(BaseAPIView):
         )
 
         # Add additional prefetch based on expand parameter
-        if self.expand:
-            if "issue_relation" in self.expand:
-                issue = issue.prefetch_related(
-                    Prefetch(
-                        "issue_relation",
-                        queryset=IssueRelation.objects.select_related("related_issue"),
-                    )
-                )
-            if "issue_related" in self.expand:
-                issue = issue.prefetch_related(
-                    Prefetch(
-                        "issue_related",
-                        queryset=IssueRelation.objects.select_related("issue"),
-                    )
-                )
+        issue = issue.prefetch_related(*visible_relation_prefetches(request.user, self.expand))
 
         # Apply filtering from filterset
         issue = self.filter_queryset(issue)
@@ -1158,10 +1152,18 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
                     setattr(issue, key, value)
                 if issue.start_date and issue.target_date and issue.start_date > issue.target_date:
                     raise serializers.ValidationError("Start date cannot exceed target date.")
-                transaction.on_commit(partial(issue_activity.delay,
-                    type="issue.activity.updated", requested_data=json.dumps(new_dates, cls=DjangoJSONEncoder),
-                    current_instance=json.dumps(old_dates, cls=DjangoJSONEncoder), issue_id=str(issue.id),
-                    actor_id=str(request.user.id), project_id=str(project_id), epoch=int(timezone.now().timestamp())))
+                transaction.on_commit(
+                    partial(
+                        issue_activity.delay,
+                        type="issue.activity.updated",
+                        requested_data=json.dumps(new_dates, cls=DjangoJSONEncoder),
+                        current_instance=json.dumps(old_dates, cls=DjangoJSONEncoder),
+                        issue_id=str(issue.id),
+                        actor_id=str(request.user.id),
+                        project_id=str(project_id),
+                        epoch=int(timezone.now().timestamp()),
+                    )
+                )
             Issue.objects.bulk_update(issues, ["start_date", "target_date"])
             validate_resource_workspace(project.workspace_id)
         return Response({"message": "Issues updated successfully"}, status=status.HTTP_200_OK)
@@ -1198,20 +1200,14 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Fetch the project
-        project = Project.objects.get(identifier__iexact=project_identifier, workspace__slug=slug)
-
-        # Check if the user is a member of the project
-        if not ProjectMember.objects.filter(
+        # Resolve the project through the caller's active membership so a
+        # missing and a non-member project are indistinguishable (404)
+        project = Project.objects.get(
+            identifier__iexact=project_identifier,
             workspace__slug=slug,
-            project_id=project.id,
-            member=request.user,
-            is_active=True,
-        ).exists():
-            return Response(
-                {"error": "You are not allowed to view this issue"},
-                status=status.HTTP_403_FORBIDDEN,
-            )
+            project_projectmember__member=request.user,
+            project_projectmember__is_active=True,
+        )
 
         # Fetch the issue
         issue = (
@@ -1288,6 +1284,7 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
                     queryset=IssueLink.objects.select_related("created_by"),
                 )
             )
+            .prefetch_related(*visible_relation_prefetches(request.user, self.expand))
             .annotate(
                 is_subscribed=Exists(
                     IssueSubscriber.objects.filter(
@@ -1319,7 +1316,7 @@ class IssueDetailIdentifierEndpoint(BaseAPIView):
 
         """
         if the role is guest and guest_view_all_features is false and owned by is not
-        the requesting user then dont show the issue
+        the requesting user then don't show the issue
         """
 
         if (

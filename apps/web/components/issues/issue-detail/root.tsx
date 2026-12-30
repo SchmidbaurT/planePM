@@ -85,6 +85,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
 
   const issueOperations: TIssueOperations = useMemo(
     () => ({
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       fetch: async (workspaceSlug: string, projectId: string, issueId: string) => {
         try {
           await fetchIssue(workspaceSlug, projectId, issueId);
@@ -92,6 +93,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           console.error("Error fetching the parent issue:", error);
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       update: async (workspaceSlug: string, projectId: string, issueId: string, data: Partial<TIssue>) => {
         try {
           await updateIssue(workspaceSlug, projectId, issueId, data);
@@ -101,10 +103,13 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           setToast({
             title: t("common.error.label"),
             type: "error",
-            message: conflict ? `${t(conflict.code === "RESOURCE_IN_USE" ? "planning.in_use" : "planning.conflict")}${conflict.date ? ` (${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(`${conflict.date}T12:00:00`))})` : ""}` : t("entity.update.failed", { entity: t("issue.label") }),
+            message: conflict
+              ? `${t(conflict.code === "RESOURCE_IN_USE" ? "planning.in_use" : "planning.conflict")}${conflict.date ? ` (${new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(`${conflict.date}T12:00:00`))})` : ""}`
+              : t("entity.update.failed", { entity: t("issue.label") }),
           });
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       remove: async (workspaceSlug: string, projectId: string, issueId: string) => {
         try {
           if (is_archived) await removeArchivedIssue(workspaceSlug, projectId, issueId);
@@ -123,6 +128,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           });
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       archive: async (workspaceSlug: string, projectId: string, issueId: string) => {
         try {
           await archiveIssue(workspaceSlug, projectId, issueId);
@@ -130,6 +136,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           console.log("Error in archiving issue:", error);
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       addCycleToIssue: async (workspaceSlug: string, projectId: string, cycleId: string, issueId: string) => {
         try {
           await addCycleToIssue(workspaceSlug, projectId, cycleId, issueId);
@@ -141,6 +148,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           });
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       addIssueToCycle: async (workspaceSlug: string, projectId: string, cycleId: string, issueIds: string[]) => {
         try {
           await addIssueToCycle(workspaceSlug, projectId, cycleId, issueIds);
@@ -152,6 +160,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           });
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       removeIssueFromCycle: async (workspaceSlug: string, projectId: string, cycleId: string, issueId: string) => {
         try {
           const removeFromCyclePromise = removeIssueFromCycle(workspaceSlug, projectId, cycleId, issueId);
@@ -171,6 +180,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           console.log("Error in removing issue from cycle:", error);
         }
       },
+      // oxlint-disable-next-line no-shadow -- unchanged from Plane
       removeIssueFromModule: async (workspaceSlug: string, projectId: string, moduleId: string, issueId: string) => {
         try {
           const removeFromModulePromise = removeIssueFromModule(workspaceSlug, projectId, moduleId, issueId);
@@ -191,8 +201,11 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
         }
       },
       changeModulesInIssue: async (
+        // oxlint-disable-next-line no-shadow -- unchanged from Plane
         workspaceSlug: string,
+        // oxlint-disable-next-line no-shadow -- unchanged from Plane
         projectId: string,
+        // oxlint-disable-next-line no-shadow -- unchanged from Plane
         issueId: string,
         addModuleIds: string[],
         removeModuleIds: string[]
@@ -240,8 +253,8 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
           }}
         />
       ) : (
-        <div className="flex h-full w-full overflow-hidden">
-          <div className="h-full w-full space-y-6 overflow-y-auto px-9 py-5">
+        <div className="relative flex h-full w-full overflow-hidden">
+          <div className="h-full min-w-0 flex-1 overflow-y-auto px-8 py-6">
             <IssueMainContent
               workspaceSlug={workspaceSlug}
               projectId={projectId}
@@ -252,7 +265,7 @@ export const IssueDetailRoot = observer(function IssueDetailRoot(props: TIssueDe
             />
           </div>
           <div
-            className="fixed right-0 z-[5] h-full w-full min-w-[300px] border-l border-subtle bg-surface-1 sm:w-1/2 md:relative md:w-1/4 lg:min-w-80 xl:min-w-96"
+            className="fixed right-0 z-[5] h-full w-full min-w-[300px] shrink-0 border-l border-subtle bg-surface-1 sm:w-1/2 md:relative md:w-80"
             style={issueDetailSidebarCollapsed ? { right: "-100vw" } : {}}
           >
             <IssueDetailsSidebar

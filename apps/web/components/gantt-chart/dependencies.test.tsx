@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { SWRConfig } from "swr";
@@ -44,6 +50,7 @@ function renderEdges(
   return render(
     <MemoryRouter>
       <SWRConfig value={{ provider: () => new Map() }}>
+        {/* oxlint-disable-next-line react/jsx-no-constructed-context-values -- rendered once per test */}
         <TimelineDependencyViewContext.Provider value={{ ...view, setFocusId: () => undefined }}>
           <TimelineDependencies
             workspace="workspace"

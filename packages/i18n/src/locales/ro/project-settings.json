@@ -11,11 +11,17 @@
       "delete_project": {
         "title": "Șterge proiectul",
         "description": "La ștergerea unui proiect, toate datele și resursele din cadrul proiectului vor fi eliminate definitiv și nu vor putea fi recuperate.",
-        "button": "Șterge proiectul meu"
+        "button": "Șterge proiectul meu",
+        "confirm_description": "Ești sigur că vrei să ștergi proiectul {projectName}? Toate datele din acest proiect vor fi eliminate definitiv. Această acțiune nu poate fi anulată.",
+        "success_message": "Proiectul a fost șters cu succes."
       },
       "toast": {
         "success": "Proiect actualizat cu succes",
         "error": "Proiectul nu a putut fi actualizat. Te rugăm să încerci din nou."
+      },
+      "confirm_project_name_label": "Introdu numele proiectului pentru a continua.",
+      "leave_project": {
+        "confirm_description": "Ești sigur că vrei să părăsești proiectul {projectName}? Activitățile asociate cu tine nu vor mai fi accesibile."
       }
     },
     "members": {
@@ -182,18 +188,18 @@
       "description": "Configurează acțiuni automate pentru a-ți eficientiza fluxul de lucru al proiectului și a reduce sarcinile manuale.",
       "auto-archive": {
         "title": "Auto-arhivează activitățile finalizate",
-        "description": "SchmidbaurPM va arhiva automat activitățile care au fost finalizate sau anulate.",
+        "description": "Plane va arhiva automat activitățile care au fost finalizate sau anulate.",
         "duration": "Auto-arhivează activitățile finalizate de"
       },
       "auto-close": {
         "title": "Închide automat activitățile",
-        "description": "SchmidbaurPM va închide automat activitățile care nu au fost finalizate sau anulate.",
+        "description": "Plane va închide automat activitățile care nu au fost finalizate sau anulate.",
         "duration": "Închide automat activitățile inactive de",
         "auto_close_status": "Stare închidere automată"
       },
       "auto-remind": {
         "title": "Avertismente automate",
-        "description": "SchmidbaurPM va trimite avertizări automate prin e-mail și notificări în aplicație pentru a menține echipa pe calea termenelor.",
+        "description": "Plane va trimite avertizări automate prin e-mail și notificări în aplicație pentru a menține echipa pe calea termenelor.",
         "duration": "Trimite avertizare înainte"
       }
     },
@@ -371,7 +377,7 @@
         },
         "email": {
           "title": "E-mail",
-          "description": "Colectați elemente de lucru noi de la oricine trimite un e-mail la o adresă SchmidbaurPM.",
+          "description": "Colectați elemente de lucru noi de la oricine trimite un e-mail la o adresă Plane.",
           "fieldName": "ID e-mail"
         },
         "form": {

@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 import importlib
 import pytest
 from django.db import connection
@@ -27,7 +31,9 @@ def test_last_blocker_releases_to_backlog(workspace, create_user):
     ProjectMember.objects.get_or_create(project=project, member=create_user, defaults={"role": 20})
     state = State.objects.create(project=project, name="Working", group="started", color="#888888")
     done = State.objects.create(project=project, name="Done", group="completed", color="#888888")
-    target, first, second = [Issue.objects.create(project=project, state=state, name=name) for name in ["Target", "First", "Second"]]
+    target, first, second = [
+        Issue.objects.create(project=project, state=state, name=name) for name in ["Target", "First", "Second"]
+    ]
     target = set_blockers(target, [first.id, second.id], create_user)
     assert target.state.is_blocked
     first.state = done
@@ -75,7 +81,9 @@ def test_app_api_requires_causes_and_relation_entry_sets_status(session_client, 
     blocked, release = blocking_states(project)
     root = f"/api/workspaces/{workspace.slug}/projects/{project.id}/issues/{target.id}/"
     assert session_client.patch(root, {"state_id": str(blocked.id)}, format="json").status_code == 400
-    response = session_client.post(f"{root}issue-relation/", {"relation_type": "blocked_by", "issues": [str(source.id)]}, format="json")
+    response = session_client.post(
+        f"{root}issue-relation/", {"relation_type": "blocked_by", "issues": [str(source.id)]}, format="json"
+    )
     assert response.status_code == 201, response.data
     target.refresh_from_db()
     assert target.state_id == blocked.id
@@ -88,7 +96,9 @@ def test_app_api_requires_causes_and_relation_entry_sets_status(session_client, 
 
 @pytest.mark.parametrize("operation", ["completed", "cancelled", "archive", "delete", "hard_delete"])
 def test_database_lifecycle_releases_bulk_paths(workspace, create_user, blocking_guard, operation):
-    project = ProjectFactory(workspace=workspace, name=f"Bulk blocking {operation}", identifier=f"B{operation[:6].upper()}")
+    project = ProjectFactory(
+        workspace=workspace, name=f"Bulk blocking {operation}", identifier=f"B{operation[:6].upper()}"
+    )
     ProjectMember.objects.get_or_create(project=project, member=create_user, defaults={"role": 20})
     state = State.objects.create(project=project, name="Open", group="unstarted", color="#888888")
     target = Issue.objects.create(project=project, state=state, name="Target")
@@ -118,8 +128,11 @@ def test_parallel_last_blockers_release_once(workspace, create_user, blocking_gu
     ProjectMember.objects.get_or_create(project=project, member=create_user, defaults={"role": 20})
     state = State.objects.create(project=project, name="Open", group="unstarted", color="#888888")
     done = State.objects.create(project=project, name="Done", group="completed", color="#888888")
-    target, first, second = [Issue.objects.create(project=project, state=state, name=name) for name in ["Target", "First", "Second"]]
+    target, first, second = [
+        Issue.objects.create(project=project, state=state, name=name) for name in ["Target", "First", "Second"]
+    ]
     set_blockers(target, [first.id, second.id], create_user)
+
     def finish(issue_id):
         close_old_connections()
         try:
@@ -128,6 +141,7 @@ def test_parallel_last_blockers_release_once(workspace, create_user, blocking_gu
                 Issue.objects.filter(pk=issue_id).update(state_id=done.id)
         finally:
             close_old_connections()
+
     with ThreadPoolExecutor(max_workers=2) as pool:
         list(pool.map(finish, [first.id, second.id]))
     target.refresh_from_db()

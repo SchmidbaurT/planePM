@@ -22,8 +22,8 @@ import { useProjectState } from "@/hooks/store/use-project-state";
 type StateSelectWebProps = {
   /** Project whose states are offered. */
   projectId: string | undefined;
-    issueId?: string;
-    onBlockingChange?: (data: Partial<TIssue>) => Promise<void> | void;
+  issueId?: string;
+  onBlockingChange?: (data: Partial<TIssue>) => Promise<void> | void;
   /** Current state id (`null` / `undefined` when none). */
   value: string | null | undefined;
   /** Emits the next state id. */
@@ -104,7 +104,7 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
         .map((stateId) => getStateById(stateId))
         .filter((state): state is IState => !!state && (!state.is_blocked || !!onBlockingChange || state.id === value))
         .filter((state) => !query || state.name.toLowerCase().includes(query))
-        .map((state) => ({ ...toOption(state), name: state.is_blocked ? t("planning.blocked_state") : state.name }));
+        .map((state) => Object.assign(toOption(state), state.is_blocked && { name: t("planning.blocked_state") }));
       return { results, next_page_results: false };
     },
     [workspaceSlug, projectId, getProjectStateIds, fetchProjectStates, getStateById, onBlockingChange, value, t]
@@ -112,30 +112,54 @@ export const StateSelect = observer(function StateSelect(props: StateSelectWebPr
 
   // Resolved in the observer render (not in a memo) so MobX re-renders when the state loads.
   const selectedState = value ? getStateById(value) : undefined;
-  const selected = selectedState ? { ...toOption(selectedState), name: selectedState.is_blocked ? t("planning.blocked_state") : selectedState.name } : null;
+  const selected = selectedState
+    ? { ...toOption(selectedState), name: selectedState.is_blocked ? t("planning.blocked_state") : selectedState.name }
+    : null;
 
   return (
     <>
-    <StateSelectBlock
-            onChange={(id) => {
-              const next = getStateById(id);
-              if (next?.is_blocked && onBlockingChange) { setBlockingOpen(true); return; }
-              if (selectedState?.is_blocked && next?.group !== "cancelled") { setToast({ type: "error", title: t("toast.error"), message: t("planning.blocking_active") }); return; }
-              onChange(id);
-            }}
-      getValues={getValues}
-      value={selected}
-      variant={variant}
-      disabled={disabled}
-      placeholder={placeholder ?? t("state")}
-      onClose={onClose}
-      className={[className, selectedState?.is_blocked ? "bg-danger-subtle text-danger-primary" : ""].filter(Boolean).join(" ")}
-      tooltip={resolvedTooltip}
-      appendElement={appendElement}
-      testId={testId}
-      tabIndex={tabIndex}
-    />
-    {blockingOpen && projectId && workspaceSlug && onBlockingChange && <BlockingDialog workspace={workspaceSlug.toString()} project={projectId} issueId={issueId} allowClear={!!selectedState?.is_blocked} close={() => setBlockingOpen(false)} save={async (ids, version) => { const blocked = (getProjectStateIds(projectId) ?? []).map((id) => getStateById(id)).find((state) => state?.is_blocked); await onBlockingChange({ blocker_issue_ids: ids, state_id: blocked?.id, expected_updated_at: version }); }} />}
+      <StateSelectBlock
+        onChange={(id) => {
+          const next = getStateById(id);
+          if (next?.is_blocked && onBlockingChange) {
+            setBlockingOpen(true);
+            return;
+          }
+          if (selectedState?.is_blocked && next?.group !== "cancelled") {
+            setToast({ type: "error", title: t("toast.error"), message: t("planning.blocking_active") });
+            return;
+          }
+          onChange(id);
+        }}
+        getValues={getValues}
+        value={selected}
+        variant={variant}
+        disabled={disabled}
+        placeholder={placeholder ?? t("state")}
+        onClose={onClose}
+        className={[className, selectedState?.is_blocked ? "bg-danger-subtle text-danger-primary" : ""]
+          .filter(Boolean)
+          .join(" ")}
+        tooltip={resolvedTooltip}
+        appendElement={appendElement}
+        testId={testId}
+        tabIndex={tabIndex}
+      />
+      {blockingOpen && projectId && workspaceSlug && onBlockingChange && (
+        <BlockingDialog
+          workspace={workspaceSlug.toString()}
+          project={projectId}
+          issueId={issueId}
+          allowClear={!!selectedState?.is_blocked}
+          close={() => setBlockingOpen(false)}
+          save={async (ids, version) => {
+            const blocked = (getProjectStateIds(projectId) ?? [])
+              .map((id) => getStateById(id))
+              .find((state) => state?.is_blocked);
+            await onBlockingChange({ blocker_issue_ids: ids, state_id: blocked?.id, expected_updated_at: version });
+          }}
+        />
+      )}
     </>
   );
 });

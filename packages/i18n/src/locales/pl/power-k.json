@@ -140,7 +140,7 @@
     },
     "help_actions": {
       "open_keyboard_shortcuts": "Otwórz skróty klawiszowe",
-      "open_plane_documentation": "Otwórz dokumentację SchmidbaurPM",
+      "open_plane_documentation": "Otwórz dokumentację Plane",
       "join_forum": "Dołącz do naszego forum",
       "report_bug": "Zgłoś błąd",
       "chat_with_us": "Napisz do nas"
@@ -171,7 +171,8 @@
     "search_menu": {
       "no_results": "Nie znaleziono wyników",
       "clear_search": "Wyczyść wyszukiwanie",
-      "go_to_advanced_search": "Przejdź do wyszukiwania zaawansowanego"
+      "go_to_advanced_search": "Przejdź do wyszukiwania zaawansowanego",
+      "search_commands": "Wyszukiwanie poleceń..."
     },
     "footer": {
       "workspace_level": "Poziom przestrzeni roboczej"

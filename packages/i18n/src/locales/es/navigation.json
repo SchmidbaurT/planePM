@@ -7,7 +7,9 @@
     }
   },
   "sidebar": {
-    "stickies": "Notas adhesivas",
+    "more": "Más",
+    "hide": "Ocultar",
+    "stickies": "Stickies",
     "your_work": "Tu trabajo",
     "projects": "Proyectos",
     "pages": "Páginas",
@@ -25,10 +27,10 @@
     "favorites": "Favoritos",
     "pro": "Pro",
     "upgrade": "Mejorar",
-    "pi_chat": "SchmidbaurPM AI",
+    "pi_chat": "Plane AI",
     "epics": "Epics",
     "upgrade_plan": "Actualizar plan",
-    "plane_pro": "SchmidbaurPM Pro",
+    "plane_pro": "Plane Pro",
     "business": "Business"
   }
 }

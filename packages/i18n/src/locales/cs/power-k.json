@@ -140,7 +140,7 @@
     },
     "help_actions": {
       "open_keyboard_shortcuts": "Otevřít klávesové zkratky",
-      "open_plane_documentation": "Otevřít dokumentaci SchmidbaurPM",
+      "open_plane_documentation": "Otevřít dokumentaci Plane",
       "join_forum": "Připojte se k našemu fóru",
       "report_bug": "Nahlásit chybu",
       "chat_with_us": "Chatovat s námi"
@@ -171,7 +171,8 @@
     "search_menu": {
       "no_results": "Nenalezeny žádné výsledky",
       "clear_search": "Vymazat hledání",
-      "go_to_advanced_search": "Přejít na pokročilé hledání"
+      "go_to_advanced_search": "Přejít na pokročilé hledání",
+      "search_commands": "Hledat příkazy..."
     },
     "footer": {
       "workspace_level": "Úroveň pracovního prostoru"

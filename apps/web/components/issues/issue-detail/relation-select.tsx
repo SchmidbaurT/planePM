@@ -88,7 +88,8 @@ export const IssueRelationSelect = observer(function IssueRelationSelect(props: 
               : code === "RELATION_EXISTS"
                 ? "planning.relation_exists"
                 : "planning.error"
-        )
+        ),
+        { cause: error }
       );
     }
   };

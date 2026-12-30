@@ -11,11 +11,17 @@
       "delete_project": {
         "title": "Projeyi sil",
         "description": "Bir proje silindiğinde, içindeki tüm veri ve kaynaklar kalıcı olarak kaldırılır ve kurtarılamaz.",
-        "button": "Projemi sil"
+        "button": "Projemi sil",
+        "confirm_description": "{projectName} projesini silmek istediğinizden emin misiniz? Bu projedeki tüm veriler kalıcı olarak kaldırılacak. Bu işlem geri alınamaz.",
+        "success_message": "Proje başarıyla silindi."
       },
       "toast": {
         "success": "Proje başarıyla güncellendi",
         "error": "Proje güncellenemedi. Lütfen tekrar deneyin."
+      },
+      "confirm_project_name_label": "Devam etmek için proje adını yazın.",
+      "leave_project": {
+        "confirm_description": "{projectName} projesinden ayrılmak istediğinizden emin misiniz? Sizinle ilişkili iş öğelerine artık erişilemeyecek."
       }
     },
     "members": {
@@ -182,18 +188,18 @@
       "description": "Proje yönetimi iş akışınızı kolaylaştırmak ve manuel görevleri azaltmak için otomatik eylemleri yapılandırın.",
       "auto-archive": {
         "title": "Tamamlanan iş öğelerini otomatik arşivle",
-        "description": "SchmidbaurPM, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
+        "description": "Plane, tamamlanan veya iptal edilen iş öğelerini otomatik arşivleyecek.",
         "duration": "Şu süre kapalı kalan iş öğelerini otomatik arşivle"
       },
       "auto-close": {
         "title": "İş öğelerini otomatik kapat",
-        "description": "SchmidbaurPM, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
+        "description": "Plane, tamamlanmamış veya iptal edilmemiş iş öğelerini otomatik kapatacak.",
         "duration": "Şu süre etkin olmayan iş öğelerini otomatik kapat",
         "auto_close_status": "Otomatik kapatma durumu"
       },
       "auto-remind": {
         "title": "Otomatik hatırlatmalar",
-        "description": "SchmidbaurPM, e-posta ve uygulama bildirimleri aracılığıyla otomatik olarak takımınızı zamanlama yolunda tutacaktır.",
+        "description": "Plane, e-posta ve uygulama bildirimleri aracılığıyla otomatik olarak takımınızı zamanlama yolunda tutacaktır.",
         "duration": "Hatırlatma gönderimi öncesi"
       }
     },
@@ -371,7 +377,7 @@
         },
         "email": {
           "title": "E-posta",
-          "description": "SchmidbaurPM e-posta adresine e-posta gönderen herkesten yeni iş öğeleri toplayın.",
+          "description": "Plane e-posta adresine e-posta gönderen herkesten yeni iş öğeleri toplayın.",
           "fieldName": "E-posta ID"
         },
         "form": {

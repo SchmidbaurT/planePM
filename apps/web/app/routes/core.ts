@@ -124,14 +124,22 @@ export const coreRoutes: RouteConfigEntry[] = [
         // Project List
         layout("./(all)/[workspaceSlug]/(projects)/projects/(list)/layout.tsx", [
           route(":workspaceSlug/projects", "./(all)/[workspaceSlug]/(projects)/projects/(list)/page.tsx"),
-          route(":workspaceSlug/projects/dashboard", "./(all)/[workspaceSlug]/(projects)/projects/(list)/dashboard/page.tsx"),
-          route(":workspaceSlug/projects/timeline", "./(all)/[workspaceSlug]/(projects)/projects/(list)/timeline/page.tsx"),
+          route(
+            ":workspaceSlug/projects/dashboard",
+            "./(all)/[workspaceSlug]/(projects)/projects/(list)/dashboard/page.tsx"
+          ),
+          route(
+            ":workspaceSlug/projects/timeline",
+            "./(all)/[workspaceSlug]/(projects)/projects/(list)/timeline/page.tsx"
+          ),
         ]),
 
         // Project Detail
         layout("./(all)/[workspaceSlug]/(projects)/resources/layout.tsx", [
           route(":workspaceSlug/resources", "./(all)/[workspaceSlug]/(projects)/resources/page.tsx"),
-          route(":workspaceSlug/resources/:resourceId", "./(all)/[workspaceSlug]/(projects)/resources/page.tsx", { id: "resource-detail" }),
+          route(":workspaceSlug/resources/:resourceId", "./(all)/[workspaceSlug]/(projects)/resources/page.tsx", {
+            id: "resource-detail",
+          }),
         ]),
         layout("./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/layout.tsx", [
           // Project Issues List

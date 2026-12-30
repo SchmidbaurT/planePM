@@ -64,6 +64,7 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
 
   const handleIssuePeekOverview = () => handleRedirection(workspaceSlug, issueDetails, isMobile);
 
+  // oxlint-disable-next-line no-unused-vars -- unchanged from Plane
   const duration = findTotalDaysInRange(issueDetails?.start_date, issueDetails?.target_date) || 0;
 
   return (
@@ -75,13 +76,17 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
           // oxlint-disable-next-line jsx_a11y/click-events-have-key-events oxlint-disable-next-line jsx_a11y/no-static-element-interactions
           <div
             id={`issue-${issueId}`}
-            className={`space-between relative flex h-full w-full cursor-pointer items-center rounded-sm ${stateDetails?.is_blocked ? "bg-danger-subtle text-danger-primary border-danger-strong" : ""}`}
-            style={stateDetails?.is_blocked ? { ...blockStyle, backgroundColor: undefined, borderColor: undefined, color: undefined } : blockStyle}
+            className={`space-between relative flex h-full w-full cursor-pointer items-center rounded-sm ${stateDetails?.is_blocked ? "border-danger-strong bg-danger-subtle text-danger-primary" : ""}`}
+            style={
+              stateDetails?.is_blocked
+                ? { ...blockStyle, backgroundColor: undefined, borderColor: undefined, color: undefined }
+                : blockStyle
+            }
             onClick={handleIssuePeekOverview}
           >
             <div className="absolute top-0 left-0 h-full w-full bg-surface-1/50" />
             <div
-              className="sticky w-auto flex-1 truncate overflow-hidden px-2.5 py-1 text-13 text-primary"
+              className="sticky w-auto flex-1 truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
               style={{ left: `min(${SIDEBAR_WIDTH}px, 45vw)` }}
             >
               {issueDetails?.name}
@@ -163,7 +168,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
         id={`issue-${issueId}`}
         href={workItemLink}
         onClick={handleIssuePeekOverview}
-        className="line-clamp-1 w-full cursor-pointer text-13 text-primary"
+        className="line-clamp-1 w-full cursor-pointer text-body-xs-regular text-primary"
         disabled={!!issueDetails?.tempId}
       >
         <div className="relative flex h-full w-full cursor-pointer items-center gap-2">
@@ -177,7 +182,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
             />
           )}
           <Tooltip label={issueDetails?.name ?? ""} layout="stacked" disabled={isMobile}>
-            <span className="flex-grow truncate text-13 font-medium">{issueDetails?.name}</span>
+            <span className="flex-grow truncate text-body-xs-medium">{issueDetails?.name}</span>
           </Tooltip>
         </div>
       </ControlLink>

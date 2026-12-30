@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { describe, expect, it } from "vitest";
 import {
   getHierarchyRootIds,
@@ -43,7 +49,11 @@ describe("work item hierarchy", () => {
   it("only loads children reachable from the current view", () => {
     const children: Record<string, string[]> = { parent: ["child"], child: ["grandchild"], old: ["old-child"] };
     const expanded = new Set(["parent", "child", "old"]);
-    expect(getExpandedHierarchyIds(["parent"], expanded, (id) => children[id])).toEqual(["parent", "child", "grandchild"]);
+    expect(getExpandedHierarchyIds(["parent"], expanded, (id) => children[id])).toEqual([
+      "parent",
+      "child",
+      "grandchild",
+    ]);
   });
 });
 

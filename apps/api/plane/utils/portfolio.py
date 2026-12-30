@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 from django.db.models import Q
 from collections import defaultdict
 from datetime import date
@@ -87,9 +91,7 @@ def timeline_relations(workspace, user, issue_ids, offset=0, project_ids=()):
                 "target_date": target_date,
                 "date_conflict": bool(source_date and target_date and source_date > target_date),
                 "is_assessable": bool(source_date and target_date),
-                "is_blocking": bool(
-                    active and relation.relation_type == "blocked_by"
-                ),
+                "is_blocking": bool(active and relation.relation_type == "blocked_by"),
             }
         )
     return {"results": result, "next_cursor": offset + 200 if len(rows) > 200 else None}

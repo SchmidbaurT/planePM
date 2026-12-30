@@ -19,7 +19,8 @@ export class IssueRelationService extends APIService {
   override async post(url: string, data = {}, config: AxiosRequestConfig = {}) {
     const response = await super.post(url, data, config);
     const workspace = url.match(/^\/api\/workspaces\/([^/]+)\//)?.[1];
-    if (workspace && typeof window !== "undefined") window.dispatchEvent(new CustomEvent("plane:issues-changed", { detail: { workspace } }));
+    if (workspace && typeof window !== "undefined")
+      window.dispatchEvent(new CustomEvent("plane:issues-changed", { detail: { workspace } }));
     if (workspace)
       void mutate(
         (key) =>

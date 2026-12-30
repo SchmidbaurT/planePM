@@ -7,6 +7,8 @@
     }
   },
   "sidebar": {
+    "more": "Altro",
+    "hide": "Nascondi",
     "stickies": "Stickies",
     "your_work": "Il tuo lavoro",
     "projects": "Progetti",
@@ -25,10 +27,10 @@
     "favorites": "Preferiti",
     "pro": "Pro",
     "upgrade": "Aggiorna",
-    "pi_chat": "SchmidbaurPM AI",
+    "pi_chat": "Plane AI",
     "epics": "Epiche",
     "upgrade_plan": "Piano di aggiornamento",
-    "plane_pro": "SchmidbaurPM Pro",
+    "plane_pro": "Plane Pro",
     "business": "Business"
   }
 }

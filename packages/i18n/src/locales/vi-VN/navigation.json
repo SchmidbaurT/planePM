@@ -7,6 +7,8 @@
     }
   },
   "sidebar": {
+    "more": "Thêm",
+    "hide": "Ẩn",
     "stickies": "Ghi chú nhanh",
     "your_work": "Công việc của tôi",
     "projects": "Dự án",
@@ -25,10 +27,10 @@
     "favorites": "Yêu thích",
     "pro": "Phiên bản Pro",
     "upgrade": "Nâng cấp",
-    "pi_chat": "SchmidbaurPM AI",
+    "pi_chat": "Plane AI",
     "epics": "Epics",
     "upgrade_plan": "Nâng cấp gói",
-    "plane_pro": "SchmidbaurPM Pro",
+    "plane_pro": "Plane Pro",
     "business": "Doanh nghiệp"
   }
 }

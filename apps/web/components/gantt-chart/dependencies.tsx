@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { useContext, useEffect, useId, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { createPortal } from "react-dom";
@@ -209,6 +215,7 @@ export const TimelineDependencies = observer(function TimelineDependencies({
             return (
               <g
                 key={edge.id}
+                // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- SVG has no button element
                 role="button"
                 tabIndex={0}
                 aria-label={title}
@@ -262,6 +269,7 @@ export const TimelineDependencies = observer(function TimelineDependencies({
           return (
             <g
               key={edge.id}
+              // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- SVG has no button element
               role="button"
               tabIndex={0}
               aria-label={title}
@@ -306,79 +314,81 @@ export const TimelineDependencies = observer(function TimelineDependencies({
           );
         })}
       </svg>
-      {selected && createPortal(
-        <aside
-          aria-label={t("planning.dependencies")}
-          className="shadow-lg pointer-events-auto fixed top-0 right-0 z-[30] h-dvh w-full max-w-96 overflow-y-auto border-l border-subtle bg-surface-1 p-5"
-        >
-          <div className="mb-5 flex items-center justify-between gap-2">
-            <h2 className="text-16 font-medium">{t("planning.dependencies")}</h2>
-            <button
-              type="button"
-              className="size-8 rounded-sm p-2 hover:bg-layer-1"
-              aria-label={t("close")}
-              ref={closeRef}
-              title={t("close")}
-              onClick={() => setSelected(undefined)}
-            >
-              <X size={16} />
-            </button>
-          </div>
-          <div className="space-y-3 text-13">
-            <Link
-              className="block break-words text-accent-primary underline"
-              to={`/${workspace}/projects/${selected.source_project_id}/issues/${selected.source_id}/`}
-            >
-              {selected.source_name}
-            </Link>
-            <p className="flex items-center gap-2">
-              <ArrowRight size={16} />
-              {relationLabel(selected)}
-            </p>
-            <Link
-              className="block break-words text-accent-primary underline"
-              to={`/${workspace}/projects/${selected.target_project_id}/issues/${selected.target_id}/`}
-            >
-              {selected.target_name}
-            </Link>
-            {selected.date_conflict && (
-              <p className="flex items-center gap-2 text-danger-primary">
-                <TriangleAlert size={16} />
-                {t("planning.date_conflict")}
-              </p>
-            )}
-            {selected.is_blocking && (
-              <p className="text-warning-primary">
-                {t("issue.relation.blocked_by")}: {selected.source_name}
-              </p>
-            )}
-            {!selected.is_assessable && <p className="text-secondary">{t("planning.undated")}</p>}
-            <div className="flex flex-wrap gap-3 text-12 text-secondary">
-              {Array.from(new Set([selected.source_date, selected.target_date])).map(
-                (date) =>
-                  date && (
-                    <time key={date} dateTime={date}>
-                      {new Date(`${date}T12:00:00`).toLocaleDateString()}
-                    </time>
-                  )
-              )}
+      {selected &&
+        createPortal(
+          <aside
+            aria-label={t("planning.dependencies")}
+            className="shadow-lg pointer-events-auto fixed top-0 right-0 z-[30] h-dvh w-full max-w-96 overflow-y-auto border-l border-subtle bg-surface-1 p-5"
+          >
+            <div className="mb-5 flex items-center justify-between gap-2">
+              <h2 className="text-16 font-medium">{t("planning.dependencies")}</h2>
+              <button
+                type="button"
+                className="size-8 rounded-sm p-2 hover:bg-layer-1"
+                aria-label={t("close")}
+                ref={closeRef}
+                title={t("close")}
+                onClick={() => setSelected(undefined)}
+              >
+                <X size={16} />
+              </button>
             </div>
-          </div>
-          <ul className="mt-5 divide-y divide-subtle border-t border-subtle text-12">
-            {scoped.map((edge) => (
-              <li key={edge.id}>
-                <button
-                  type="button"
-                  className="w-full px-1 py-3 text-left break-words hover:bg-layer-1"
-                  onClick={() => setSelected(edge)}
-                >
-                  {edge.source_name} / {relationLabel(edge)} / {edge.target_name}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </aside>, document.body
-      )}
+            <div className="space-y-3 text-13">
+              <Link
+                className="block break-words text-accent-primary underline"
+                to={`/${workspace}/projects/${selected.source_project_id}/issues/${selected.source_id}/`}
+              >
+                {selected.source_name}
+              </Link>
+              <p className="flex items-center gap-2">
+                <ArrowRight size={16} />
+                {relationLabel(selected)}
+              </p>
+              <Link
+                className="block break-words text-accent-primary underline"
+                to={`/${workspace}/projects/${selected.target_project_id}/issues/${selected.target_id}/`}
+              >
+                {selected.target_name}
+              </Link>
+              {selected.date_conflict && (
+                <p className="flex items-center gap-2 text-danger-primary">
+                  <TriangleAlert size={16} />
+                  {t("planning.date_conflict")}
+                </p>
+              )}
+              {selected.is_blocking && (
+                <p className="text-warning-primary">
+                  {t("issue.relation.blocked_by")}: {selected.source_name}
+                </p>
+              )}
+              {!selected.is_assessable && <p className="text-secondary">{t("planning.undated")}</p>}
+              <div className="flex flex-wrap gap-3 text-12 text-secondary">
+                {Array.from(new Set([selected.source_date, selected.target_date])).map(
+                  (date) =>
+                    date && (
+                      <time key={date} dateTime={date}>
+                        {new Date(`${date}T12:00:00`).toLocaleDateString()}
+                      </time>
+                    )
+                )}
+              </div>
+            </div>
+            <ul className="mt-5 divide-y divide-subtle border-t border-subtle text-12">
+              {scoped.map((edge) => (
+                <li key={edge.id}>
+                  <button
+                    type="button"
+                    className="w-full px-1 py-3 text-left break-words hover:bg-layer-1"
+                    onClick={() => setSelected(edge)}
+                  >
+                    {edge.source_name} / {relationLabel(edge)} / {edge.target_name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </aside>,
+          document.body
+        )}
     </>
   );
 });

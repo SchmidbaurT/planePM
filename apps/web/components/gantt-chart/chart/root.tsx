@@ -4,7 +4,7 @@
  * See the LICENSE file for details.
  */
 
-import { useEffect, useState, useRef, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { observer } from "mobx-react";
 import { createPortal } from "react-dom";
 // plane imports
@@ -95,6 +95,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
   const [focusId, setFocusId] = useState("");
   const dependencyView = useMemo(() => ({ mode: dependencyMode, focusId, setFocusId }), [dependencyMode, focusId]);
   const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollLeftBeforeFullScreenToggle = useRef<number | null>(null);
   // hooks
   const {
     currentView,
@@ -157,6 +158,13 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
 
   const handleToday = () => updateCurrentViewRenderPayload(null, currentView);
 
+  const toggleFullScreenMode = () => {
+    const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement | null;
+    scrollLeftBeforeFullScreenToggle.current = scrollContainer?.scrollLeft ?? null;
+
+    setFullScreenMode((prevData) => !prevData);
+  };
+
   // handling the scroll positioning from left and right
   useEffect(() => {
     updateCurrentViewRenderPayload(null, initialView ?? currentView);
@@ -166,12 +174,24 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialView]);
 
+  useLayoutEffect(() => {
+    const scrollLeft = scrollLeftBeforeFullScreenToggle.current;
+    if (scrollLeft === null) return;
+
+    const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement | null;
+    if (!scrollContainer) return;
+
+    scrollContainer.scrollLeft = scrollLeft;
+    scrollLeftBeforeFullScreenToggle.current = null;
+  }, [fullScreenMode]);
+
   const updateItemsContainerWidth = (width: number) => {
     const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement;
     if (!scrollContainer) return;
     setItemsContainerWidth(width + scrollContainer?.scrollLeft);
   };
 
+  // oxlint-disable-next-line unicorn/consistent-function-scoping -- unchanged from Plane
   const updateCurrentLeftScrollPosition = (width: number) => {
     const scrollContainer = document.querySelector("#gantt-container") as HTMLDivElement;
     if (!scrollContainer) return;
@@ -210,7 +230,7 @@ export const ChartViewRoot = observer(function ChartViewRoot(props: ChartViewRoo
         <GanttChartHeader
           blockIds={blockIds}
           fullScreenMode={fullScreenMode}
-          toggleFullScreenMode={() => setFullScreenMode((prevData) => !prevData)}
+          toggleFullScreenMode={toggleFullScreenMode}
           handleChartView={(key) => updateCurrentViewRenderPayload(null, key)}
           handleToday={handleToday}
           loaderTitle={loaderTitle}

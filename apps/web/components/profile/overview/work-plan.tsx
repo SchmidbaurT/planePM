@@ -1,3 +1,9 @@
+/**
+ * Copyright (c) 2023-present Plane Software, Inc. and contributors
+ * SPDX-License-Identifier: AGPL-3.0-only
+ * See the LICENSE file for details.
+ */
+
 import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowLeft, ArrowRight, Diamond, RefreshCw } from "lucide-react";
@@ -105,7 +111,10 @@ export function ProfileWorkPlan({ workspace, userId }: { workspace: string; user
                         </li>
                       ))
                     : data.sections[key].items.map((issue) => (
-                        <li key={issue.id} className={issue.is_blocked ? "rounded-sm bg-danger-subtle px-2 py-2" : "py-2"}>
+                        <li
+                          key={issue.id}
+                          className={issue.is_blocked ? "rounded-sm bg-danger-subtle px-2 py-2" : "py-2"}
+                        >
                           <Link
                             to={`/${workspace}/projects/${issue.project_id}/issues/${issue.id}/`}
                             className="block text-13 break-words hover:text-accent-primary"
@@ -117,7 +126,11 @@ export function ProfileWorkPlan({ workspace, userId }: { workspace: string; user
                               <StateSelect
                                 value={issue.state_id}
                                 issueId={issue.id}
-                                onBlockingChange={async (data) => { await issueService.patchIssue(workspace, issue.project_id, issue.id, data); await mutate(); await invalidate(USER_PROFILE_DATA(workspace, userId)); }}
+                                onBlockingChange={async (change) => {
+                                  await issueService.patchIssue(workspace, issue.project_id, issue.id, change);
+                                  await mutate();
+                                  await invalidate(USER_PROFILE_DATA(workspace, userId));
+                                }}
                                 projectId={issue.project_id}
                                 onChange={(state) => void changeState(issue, state)}
                                 variant="pill-sm"

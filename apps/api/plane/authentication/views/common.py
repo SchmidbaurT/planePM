@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 ## Module imports
 from plane.app.serializers import UserSerializer
 from plane.authentication.utils.login import user_login
+from plane.authentication.utils.password import is_password_strong
 from plane.db.models import User
 from plane.authentication.adapter.error import (
     AuthenticationException,
@@ -22,7 +23,7 @@ from plane.authentication.adapter.error import (
 from django.middleware.csrf import get_token
 from plane.utils.cache import invalidate_cache
 from plane.authentication.utils.host import base_host
-from plane.authentication.utils.password import is_password_acceptable
+from plane.authentication.rate_limit import AuthenticationThrottle
 
 
 class CSRFTokenEndpoint(APIView):
@@ -45,6 +46,8 @@ def csrf_failure(request, reason=""):
 
 
 class ChangePasswordEndpoint(APIView):
+    throttle_classes = [AuthenticationThrottle]
+
     def post(self, request):
         user = User.objects.get(pk=request.user.id)
 
@@ -80,7 +83,7 @@ class ChangePasswordEndpoint(APIView):
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
         # check the password score
-        if not is_password_acceptable(new_password):
+        if not is_password_strong(new_password):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["PASSWORD_TOO_WEAK"],
                 error_message="PASSWORD_TOO_WEAK",
@@ -118,7 +121,7 @@ class SetUserPasswordEndpoint(APIView):
             )
             return Response(exc.get_error_dict(), status=status.HTTP_400_BAD_REQUEST)
 
-        if not is_password_acceptable(password):
+        if not is_password_strong(password):
             exc = AuthenticationException(
                 error_code=AUTHENTICATION_ERROR_CODES["INVALID_PASSWORD"],
                 error_message="INVALID_PASSWORD",

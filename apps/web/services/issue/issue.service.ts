@@ -34,7 +34,8 @@ export class IssueService extends APIService {
   private refreshPlanning(url: string) {
     const workspace = url.match(/^\/api\/workspaces\/([^/]+)\//)?.[1];
     if (!workspace) return;
-    if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent("plane:issues-changed", { detail: { workspace } }));
+    if (typeof window !== "undefined")
+      window.dispatchEvent(new CustomEvent("plane:issues-changed", { detail: { workspace } }));
     void mutate(
       (key) =>
         Array.isArray(key) &&
@@ -499,7 +500,10 @@ export class IssueService extends APIService {
         return response?.data;
       })
       .catch((error) => {
-        throw error?.response?.data;
+        const data = error?.response?.data;
+        // keep the HTTP status alongside the payload so callers can tell "no access" from "not found"
+        if (data && typeof data === "object") throw { ...data, status: error?.response?.status };
+        throw data;
       });
   }
 }

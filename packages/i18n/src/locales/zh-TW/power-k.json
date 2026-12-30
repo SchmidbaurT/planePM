@@ -140,7 +140,7 @@
     },
     "help_actions": {
       "open_keyboard_shortcuts": "開啟鍵盤快速鍵",
-      "open_plane_documentation": "開啟 SchmidbaurPM 文件",
+      "open_plane_documentation": "開啟 Plane 文件",
       "join_forum": "加入我們的 Forum",
       "report_bug": "回報錯誤",
       "chat_with_us": "與我們聊天"
@@ -171,7 +171,8 @@
     "search_menu": {
       "no_results": "找不到結果",
       "clear_search": "清除搜尋",
-      "go_to_advanced_search": "前往進階搜尋"
+      "go_to_advanced_search": "前往進階搜尋",
+      "search_commands": "搜尋指令…"
     },
     "footer": {
       "workspace_level": "工作區層級"

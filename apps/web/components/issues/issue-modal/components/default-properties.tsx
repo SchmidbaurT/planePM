@@ -95,7 +95,15 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
           <StateSelect
             testId="create-work-item-state-select"
             issueId={!isDraft ? id : undefined}
-            onBlockingChange={isDraft ? undefined : (data) => { if (data.state_id) onChange(data.state_id); setValue("blocker_issue_ids", data.blocker_issue_ids, { shouldDirty: true, shouldValidate: true }); handleFormChange(); }}
+            onBlockingChange={
+              isDraft
+                ? undefined
+                : (data) => {
+                    if (data.state_id) onChange(data.state_id);
+                    setValue("blocker_issue_ids", data.blocker_issue_ids, { shouldDirty: true, shouldValidate: true });
+                    handleFormChange();
+                  }
+            }
             // an empty state shows the project's default state, as the legacy dropdown did
             value={value || getProjectDefaultStateId(projectId)}
             onChange={(stateId) => {
