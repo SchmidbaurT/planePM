@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 // plane imports
@@ -89,7 +90,7 @@ export function PowerKModalSearchMenu(props: Props) {
               "animate-pulse": isSearching,
             })}
           >
-            Search results for{" "}
+            {localText("Search results for")}{" "}
             <span className="font-medium">
               {'"'}
               {searchTerm}

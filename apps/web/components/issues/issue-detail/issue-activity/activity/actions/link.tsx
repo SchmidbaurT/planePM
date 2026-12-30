@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { ChatOutline } from "@makeplane/propel/icons";
 // hooks
@@ -44,7 +45,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
           </>
         ) : activity.verb === "updated" ? (
           <>
-            <span>updated the </span>
+            <span>{localText("updated the ")}</span>
             <a
               href={`${activity.old_value}`}
               target="_blank"
@@ -56,7 +57,7 @@ export const IssueLinkActivity = observer(function IssueLinkActivity(props: TIss
           </>
         ) : (
           <>
-            <span>removed this </span>
+            <span>{localText("removed this ")}</span>
             <a
               href={`${activity.old_value}`}
               target="_blank"

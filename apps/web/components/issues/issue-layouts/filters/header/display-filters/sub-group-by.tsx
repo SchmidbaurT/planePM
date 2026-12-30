@@ -13,7 +13,7 @@ import {
   MenuSubmenuTrigger,
 } from "@makeplane/propel/components/menu";
 import { ISSUE_GROUP_BY_OPTIONS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IIssueDisplayFilterOptions, TIssueGroupByOptions } from "@plane/types";
 // local imports
 import { DisplayFilterCurrentValue } from "./current-value";
@@ -44,7 +44,7 @@ export const FilterSubGroupBy = observer(function FilterSubGroupBy(props: Props)
   return (
     <MenuSubmenu>
       <MenuSubmenuTrigger
-        label="Sub-group by"
+        label={localText("Sub-group by")}
         trailing={
           selectedOption && (
             <DisplayFilterCurrentValue>{t(selectedOption.titleTranslationKey)}</DisplayFilterCurrentValue>

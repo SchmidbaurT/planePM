@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -28,7 +29,7 @@ export const PowerKModulesMenu = observer(function PowerKModulesMenu({ modules, 
       getLabel={(module) => module.name}
       isSelected={(module) => !!value?.includes(module.id)}
       onSelect={onSelect}
-      emptyText="No modules found"
+      emptyText={localText("No modules found")}
     />
   );
 });

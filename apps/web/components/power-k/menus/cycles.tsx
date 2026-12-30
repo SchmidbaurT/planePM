@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -28,7 +29,7 @@ export const PowerKCyclesMenu = observer(function PowerKCyclesMenu({ cycles, onS
       getLabel={(cycle) => cycle.name}
       isSelected={(cycle) => value === cycle.id}
       onSelect={onSelect}
-      emptyText="No cycles found"
+      emptyText={localText("No cycles found")}
     />
   );
 });

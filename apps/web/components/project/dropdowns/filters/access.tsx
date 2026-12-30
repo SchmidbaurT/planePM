@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { NETWORK_CHOICES } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
 // local imports
@@ -29,5 +29,12 @@ export const FilterAccess = observer(function FilterAccess(props: Props) {
     icon: <ProjectNetworkIcon iconKey={access.iconKey} />,
   }));
 
-  return <FilterSubmenu label="Access" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} />;
+  return (
+    <FilterSubmenu
+      label={localText("Access")}
+      options={options}
+      appliedFilters={appliedFilters}
+      onToggle={handleUpdate}
+    />
+  );
 });

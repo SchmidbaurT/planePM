@@ -10,6 +10,7 @@ import ICU from "i18next-icu";
 import resourcesToBackend from "i18next-resources-to-backend";
 import { DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, FALLBACK_LANGUAGE, LANGUAGE_STORAGE_KEY } from "../constants/language";
 import { NAMESPACES, DEFAULT_NAMESPACE } from "../constants/namespaces";
+import { loadOwnTexts, withOwnTerms } from "./own-texts";
 import { withProductName } from "./product-name";
 
 import type { i18n as I18nInstance } from "i18next";
@@ -21,8 +22,11 @@ i18nInstance
   .use(initReactI18next)
   .use(
     resourcesToBackend(async (language: string, namespace: string) => {
-      const resource = await import(`../locales/${language}/${namespace}.json`);
-      return withProductName(resource.default ?? resource, language);
+      const [resource] = await Promise.all([
+        import(`../locales/${language}/${namespace}.json`),
+        loadOwnTexts(language),
+      ]);
+      return withProductName(withOwnTerms(resource.default ?? resource, language, namespace), language);
     })
   );
 

@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-unneeded-ternary -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
@@ -53,11 +56,11 @@ function ModuleIssuesPage({ params }: Route.ComponentProps) {
           align="center"
           assetKey="module"
           assetClassName="size-40"
-          title="Module does not exist"
-          description="The module you are looking for does not exist or has been deleted."
+          title={localText("Module does not exist")}
+          description={localText("The module you are looking for does not exist or has been deleted.")}
           actions={[
             {
-              label: "View other modules",
+              label: localText("View other modules"),
               variant: "primary",
               onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/modules`),
             },

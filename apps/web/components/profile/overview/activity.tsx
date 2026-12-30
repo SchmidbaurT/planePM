@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import useSWR from "swr";
 // ui
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import { Card } from "@plane/blocks/card";
@@ -20,7 +20,6 @@ import { ActivityMessage, IssueLink } from "@/components/core/activity";
 import { USER_PROFILE_ACTIVITY } from "@plane/constants";
 // helpers
 // hooks
-import { useUser } from "@/hooks/store/user";
 // services
 import { UserService } from "@/services/user.service";
 
@@ -29,7 +28,6 @@ const userService = new UserService();
 export const ProfileActivity = observer(function ProfileActivity() {
   const { workspaceSlug, userId } = useParams();
   // store hooks
-  const { data: currentUser } = useUser();
   const { t } = useTranslation();
 
   const { data: userProfileActivity } = useSWR(
@@ -66,14 +64,13 @@ export const ProfileActivity = observer(function ProfileActivity() {
                 />
                 <div className="flex min-h-6 min-w-0 flex-1 items-center break-words">
                   <p className="text-body-xs-regular text-secondary">
-                    <span className="font-medium text-primary">
-                      {currentUser?.id === activity.actor_detail?.id ? "You" : activity.actor_detail?.display_name}{" "}
-                    </span>
+                    <span className="font-medium text-primary">{activity.actor_detail?.display_name} </span>
                     {activity.field ? (
                       <ActivityMessage activity={activity} showIssue />
                     ) : (
                       <span>
-                        created <IssueLink activity={activity} />
+                        {localText("created ")}
+                        <IssueLink activity={activity} />
                       </span>
                     )}{" "}
                     <span className="text-caption-sm-regular whitespace-nowrap text-secondary">

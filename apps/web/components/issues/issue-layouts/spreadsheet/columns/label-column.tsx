@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 import { observer } from "mobx-react";
 // types
@@ -43,7 +44,7 @@ export const SpreadsheetLabelColumn = observer(function SpreadsheetLabelColumn(p
         hideDropdownArrow
         maxRender={1}
         disabled={disabled}
-        placeholderText="Select labels"
+        placeholderText={localText("Select labels")}
         onClose={onClose}
         noLabelBorder
         fullWidth

@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react-hooks/exhaustive-deps -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 import { setToast } from "@plane/blocks/toast";
 import { useMember } from "@/hooks/store/use-member";
@@ -79,16 +82,16 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Default tab updated successfully.",
+          title: localText("Success!"),
+          message: localText("Default tab updated successfully."),
         });
         return;
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Failed to update default tab. Please try again later.",
+          title: localText("Error!"),
+          message: localText("Failed to update default tab. Please try again later."),
         });
       });
   };
@@ -107,8 +110,8 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       console.error("Error hiding tab:", error);
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to hide tab. Please try again later.",
+        title: localText("Error!"),
+        message: localText("Failed to hide tab. Please try again later."),
       });
     }
   };
@@ -127,8 +130,8 @@ export const useTabPreferences = (workspaceSlug: string, projectId: string): TTa
       console.error("Error showing tab:", error);
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Something went wrong. Please try again later.",
+        title: localText("Error!"),
+        message: localText("Something went wrong. Please try again later."),
       });
     }
   };

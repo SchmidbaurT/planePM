@@ -8,7 +8,7 @@ import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { PagesOutline } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { BreadcrumbNavigationItem } from "@plane/blocks/breadcrumb";
 import { Breadcrumbs, BreadcrumbNavigationSelect } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
@@ -81,7 +81,7 @@ export const PageDetailsHeader = observer(function PageDetailsHeader() {
             <Breadcrumbs.Item
               component={
                 <BreadcrumbLink
-                  label="Pages"
+                  label={localText("Pages")}
                   href={`/${workspaceSlug}/projects/${projectId}/pages/`}
                   icon={<PagesOutline className="h-4 w-4 text-tertiary" />}
                 />

@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import type { TIssueServiceType } from "@plane/types";
@@ -45,11 +46,11 @@ export const useAttachmentOperations = (
         setPromiseToast(attachmentUploadPromise, {
           loading: "Uploading attachment...",
           success: {
-            title: "Attachment uploaded",
+            title: localText("Attachment uploaded"),
             message: () => "The attachment has been successfully uploaded",
           },
           error: {
-            title: "Attachment not uploaded",
+            title: localText("Attachment not uploaded"),
             message: () => "The attachment could not be uploaded",
           },
         });
@@ -61,15 +62,15 @@ export const useAttachmentOperations = (
           if (!workspaceSlug || !projectId || !issueId) throw new Error("Missing required fields");
           await removeAttachment(workspaceSlug, projectId, issueId, attachmentId);
           setToast({
-            message: "The attachment has been successfully removed",
+            message: localText("The attachment has been successfully removed"),
             type: "success",
-            title: "Attachment removed",
+            title: localText("Attachment removed"),
           });
         } catch (_error) {
           setToast({
-            message: "The Attachment could not be removed",
+            message: localText("The Attachment could not be removed"),
             type: "error",
-            title: "Attachment not removed",
+            title: localText("Attachment not removed"),
           });
         }
       },

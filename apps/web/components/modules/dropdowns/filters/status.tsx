@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { MODULE_STATUS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { ModuleStatusIcon } from "@plane/blocks/icons";
 import type { TModuleStatus } from "@plane/types";
 // components
@@ -29,5 +29,12 @@ export const FilterStatus = observer(function FilterStatus(props: Props) {
     icon: <ModuleStatusIcon status={status.value} />,
   }));
 
-  return <FilterSubmenu label="Status" options={options} appliedFilters={appliedFilters} onToggle={handleUpdate} />;
+  return (
+    <FilterSubmenu
+      label={localText("Status")}
+      options={options}
+      appliedFilters={appliedFilters}
+      onToggle={handleUpdate}
+    />
+  );
 });

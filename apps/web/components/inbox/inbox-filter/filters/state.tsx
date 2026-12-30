@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { EIconSize } from "@plane/constants";
 import { StateGroupIcon } from "@plane/blocks/icons";
@@ -36,6 +37,12 @@ export const FilterState = observer(function FilterState(props: Props) {
     );
 
   return (
-    <FilterSubmenu label="State" options={options} appliedFilters={filterValue} onToggle={handleToggle} searchable />
+    <FilterSubmenu
+      label={localText("State")}
+      options={options}
+      appliedFilters={filterValue}
+      onToggle={handleToggle}
+      searchable
+    />
   );
 });

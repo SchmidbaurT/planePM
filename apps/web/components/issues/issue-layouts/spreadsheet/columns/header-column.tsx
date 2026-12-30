@@ -16,7 +16,7 @@ import {
 // constants
 import { SPREADSHEET_PROPERTY_DETAILS } from "@plane/constants";
 // i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // types
 import type { IIssueDisplayFilterOptions, IIssueDisplayProperties, TIssueOrderByOptions } from "@plane/types";
 import { Row } from "@plane/blocks/layout";
@@ -92,13 +92,13 @@ export function HeaderColumn(props: Props) {
       <MenuContent side="bottom" align="start">
         <MenuItem
           icon={<Icon icon={SortDescendingOutline} />}
-          label={`${propertyDetails.ascendingOrderTitle} → ${propertyDetails.descendingOrderTitle}`}
+          label={`${localText(propertyDetails.ascendingOrderTitle)} → ${localText(propertyDetails.descendingOrderTitle)}`}
           selected={selectedMenuItem === ascendingMenuItemKey}
           onClick={() => handleOrderBy(propertyDetails.ascendingOrderKey, property)}
         />
         <MenuItem
           icon={<Icon icon={SortAscendingOutline} />}
-          label={`${propertyDetails.descendingOrderTitle} → ${propertyDetails.ascendingOrderTitle}`}
+          label={`${localText(propertyDetails.descendingOrderTitle)} → ${localText(propertyDetails.ascendingOrderTitle)}`}
           selected={selectedMenuItem === descendingMenuItemKey}
           onClick={() => handleOrderBy(propertyDetails.descendingOrderKey, property)}
         />

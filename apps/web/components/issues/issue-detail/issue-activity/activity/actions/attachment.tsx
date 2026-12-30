@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { AttachOutline } from "@makeplane/propel/icons";
 // hooks
@@ -30,7 +31,7 @@ export const IssueAttachmentActivity = observer(function IssueAttachmentActivity
       ends={ends}
     >
       <>
-        {activity.verb === "created" ? `uploaded a new attachment` : `removed an attachment`}
+        {activity.verb === "created" ? localText("uploaded a new attachment") : localText("removed an attachment")}
         {showIssue && (activity.verb === "created" ? ` to ` : ` from `)}
         {showIssue && <IssueLink activityId={activityId} />}.
       </>

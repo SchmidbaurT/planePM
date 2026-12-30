@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import type React from "react";
 import { useEffect, useState, useCallback } from "react";
 // plane imports
@@ -67,14 +68,14 @@ export function StickyEditorToolbar(props: Props) {
     <TooltipProvider>
       <div className="flex h-full w-full items-center justify-between">
         <div className="-ml-2.5 flex items-center">
-          <Toolbar size="sm" elevation="flat" aria-label="Formatting toolbar">
+          <Toolbar size="sm" elevation="flat" aria-label={localText("Formatting toolbar")}>
             {/* color palette */}
             <Popover open={showColorPalette} onOpenChange={setShowColorPalette}>
-              <Tooltip label="Background color">
+              <Tooltip label={localText("Background color")}>
                 <PopoverTrigger
                   render={
                     <ToolbarButton
-                      aria-label="Background color"
+                      aria-label={localText("Background color")}
                       icon={<Icon icon={PaletteOutline} />}
                       onMouseDown={preserveEditorFocus}
                     />
@@ -88,9 +89,9 @@ export function StickyEditorToolbar(props: Props) {
             {Object.keys(toolbarItems).map((key) => (
               <ToolbarGroup key={key}>
                 {toolbarItems[key].map((item) => (
-                  <Tooltip key={item.renderKey} label={item.name} shortcut={item.shortcut?.join(" + ")}>
+                  <Tooltip key={item.renderKey} label={localText(item.name)} shortcut={item.shortcut?.join(" + ")}>
                     <ToolbarToggle
-                      aria-label={item.name}
+                      aria-label={localText(item.name)}
                       render={<button className="data-pressed:text-icon-secondary!" />}
                       icon={<Icon icon={item.icon} />}
                       pressed={!!activeStates[item.renderKey]}
@@ -108,7 +109,7 @@ export function StickyEditorToolbar(props: Props) {
           <IconButton
             variant="ghost"
             size="sm"
-            aria-label="Delete"
+            aria-label={localText("Delete")}
             icon={<Icon icon={DeleteOutline} />}
             onClick={handleDelete}
           />

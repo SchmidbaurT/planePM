@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 // components
@@ -39,7 +40,7 @@ export const FilterProjects = observer(function FilterProjects(props: Props) {
 
   return (
     <FilterSubmenu
-      label="Project"
+      label={localText("Project")}
       options={options}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

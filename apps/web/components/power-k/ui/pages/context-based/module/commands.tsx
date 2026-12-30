@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import { useCallback } from "react";
 import { useParams } from "next/navigation";
 import { LinkOutline, MembersOutline, StarOffOutline, StarOutline } from "@makeplane/propel/icons";
 // plane imports
 import { EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { ModuleStatusIcon } from "@plane/blocks/icons";
 import { setToast } from "@plane/blocks/toast";
 import type { IModule, TModuleStatus } from "@plane/types";
@@ -46,8 +48,8 @@ export const usePowerKModuleContextBasedActions = (): TPowerKCommandConfig[] => 
         () => {
           setToast({
             type: "error",
-            title: "Error!",
-            message: "Module could not be updated. Please try again.",
+            title: localText("Error!"),
+            message: localText("Module could not be updated. Please try again."),
           });
         }
       );
@@ -76,7 +78,7 @@ export const usePowerKModuleContextBasedActions = (): TPowerKCommandConfig[] => 
     } catch {
       setToast({
         type: "error",
-        title: "Some error occurred",
+        title: localText("Some error occurred"),
       });
     }
   }, [addModuleToFavorites, removeModuleFromFavorites, workspaceSlug, moduleDetails, isFavorite]);

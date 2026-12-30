@@ -8,7 +8,7 @@ import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { usePathname } from "next/navigation";
 import { useOutsideClickDetector } from "@plane/hooks";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { ChevronRightOutline, MenuOutline } from "@makeplane/propel/icons";
 import { useUserSettings } from "@/hooks/store/user";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -53,7 +53,7 @@ export const SettingsMobileNav = observer(function SettingsMobileNav(props: Prop
           size="sm"
           render={<button type="button" className="group z-50 shrink-0" />}
           icon={<Icon icon={MenuOutline} />}
-          aria-label="Toggle settings menu"
+          aria-label={localText("Toggle settings menu")}
           onClick={() => toggleSidebar()}
         />
       </div>

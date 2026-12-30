@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import type { TSticky } from "@plane/types";
 
 export const STICKY_COLORS_LIST: {
@@ -61,8 +62,8 @@ export function ColorPalette(props: TProps) {
   const { handleUpdate } = props;
   return (
     <div className="space-y-1.5">
-      <p className="text-caption-sm-semibold text-tertiary">Background colors</p>
-      <div role="group" aria-label="Background colors" className="flex items-center gap-2">
+      <p className="text-caption-sm-semibold text-tertiary">{localText("Background colors")}</p>
+      <div role="group" aria-label={localText("Background colors")} className="flex items-center gap-2">
         {STICKY_COLORS_LIST.map((color) => (
           <button
             key={color.key}

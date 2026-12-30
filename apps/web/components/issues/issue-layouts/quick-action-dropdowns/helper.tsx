@@ -16,7 +16,7 @@ import {
   RestoreOutline,
 } from "@makeplane/propel/icons";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { EIssuesStoreType, TIssue } from "@plane/types";
 import type { TContextMenuItem } from "@plane/blocks/context-menu";
@@ -81,7 +81,7 @@ export function handleOptionalAction<T>(
   } else {
     setToast({
       type: "error",
-      title: "Action not available",
+      title: localText("Action not available"),
       message: `${actionName} action is not implemented.`,
     });
   }
@@ -136,8 +136,8 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
     copyUrlToClipboard(workItemLink).then(() =>
       setToast({
         type: "success",
-        title: "Link copied",
-        message: "Work item link copied to clipboard",
+        title: localText("Link copied"),
+        message: localText("Work item link copied to clipboard"),
       })
     );
 
@@ -153,15 +153,15 @@ export const useIssueActionHandlers = (props: MenuItemFactoryProps) => {
       .then(() => {
         setToast({
           type: "success",
-          title: "Restore success",
-          message: "Your work item can be found in project work items.",
+          title: localText("Restore success"),
+          message: localText("Your work item can be found in project work items."),
         });
       })
       .catch(() => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: "Work item could not be restored. Please try again.",
+          title: localText("Error!"),
+          message: localText("Work item could not be restored. Please try again."),
         });
       });
   };
@@ -244,7 +244,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
 
   const createRemoveFromCycleMenuItem = (): TContextMenuItem => ({
     key: "remove-from-cycle",
-    title: "Remove from cycle",
+    title: localText("Remove from cycle"),
     icon: CloseCircleOutline,
     action: () => handleOptionalAction(handleRemoveFromView, "Remove from cycle"),
     shouldRender: isEditingAllowed,
@@ -252,7 +252,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
 
   const createRemoveFromModuleMenuItem = (): TContextMenuItem => ({
     key: "remove-from-module",
-    title: "Remove from module",
+    title: localText("Remove from module"),
     icon: CloseCircleOutline,
     action: () => handleOptionalAction(handleRemoveFromView, "Remove from module"),
     shouldRender: isEditingAllowed,
@@ -270,7 +270,7 @@ export const useMenuItemFactory = (props: MenuItemFactoryProps) => {
 
   const createRestoreMenuItem = (): TContextMenuItem => ({
     key: "restore",
-    title: "Restore",
+    title: localText("Restore"),
     icon: RestoreOutline,
     action: actionHandlers.handleIssueRestore,
     shouldRender: isRestoringAllowed,

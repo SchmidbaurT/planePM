@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react-hooks/exhaustive-deps -- unchanged from Plane */
+
 import { useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // plane imports
 import { useOutsideClickDetector } from "@plane/hooks";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { Collapsible } from "@makeplane/propel/components/collapsible";
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -175,7 +177,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                         trigger={<span className="truncate text-body-xs-medium">{projectDetails.name}</span>}
                         trailing={
                           project.assigned_issues > 0 ? (
-                            <Tooltip label="Completion percentage" side="left" disabled={isMobile}>
+                            <Tooltip label={localText("Completion percentage")} side="left" disabled={isMobile}>
                               <Badge
                                 size="xs"
                                 variant={
@@ -215,7 +217,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#203b80]" />
-                                Created
+                                {localText("Created")}
                               </div>
                               <div className="font-medium">
                                 {project.created_issues} {t("issues")}
@@ -224,7 +226,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#3f76ff]" />
-                                Assigned
+                                {localText("Assigned")}
                               </div>
                               <div className="font-medium">
                                 {project.assigned_issues} {t("issues")}
@@ -233,7 +235,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#f59e0b]" />
-                                Due
+                                {localText("Due")}
                               </div>
                               <div className="font-medium">
                                 {project.pending_issues} {t("issues")}
@@ -242,7 +244,7 @@ export const ProfileSidebar = observer(function ProfileSidebar(props: TProfileSi
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-2">
                                 <div className="h-2.5 w-2.5 rounded-xs bg-[#16a34a]" />
-                                Completed
+                                {localText("Completed")}
                               </div>
                               <div className="font-medium">
                                 {project.completed_issues} {t("issues")}

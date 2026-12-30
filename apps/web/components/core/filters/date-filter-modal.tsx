@@ -19,7 +19,7 @@ import {
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { CloseOutline } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { renderFormattedPayloadDate, renderFormattedDate, getDate } from "@plane/utils";
 import { DateFilterSelect } from "./date-filter-select";
 type Props = {
@@ -141,9 +141,9 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
                 </div>
                 {watch("filterType") === "range" && (
                   <h6 className="flex items-center gap-1 text-caption-sm-regular">
-                    <span className="text-secondary">After:</span>
+                    <span className="text-secondary">{localText("After:")}</span>
                     <span>{renderFormattedDate(watch("date1"))}</span>
-                    <span className="ml-1 text-secondary">Before:</span>
+                    <span className="ml-1 text-secondary">{localText("Before:")}</span>
                     {!isInvalid && <span>{renderFormattedDate(watch("date2"))}</span>}
                   </h6>
                 )}
@@ -151,13 +151,13 @@ export function DateFilterModal({ title, handleClose, isOpen, onSelect }: Props)
             </DialogBody>
           </DialogMain>
           <DialogActions>
-            <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+            <Button variant="secondary" size="md" stretch="auto" label={localText("Cancel")} onClick={handleClose} />
             <Button
               variant="primary"
               size="md"
               stretch="auto"
               type="button"
-              label="Apply"
+              label={localText("Apply")}
               onClick={() => {
                 void handleSubmit(handleFormSubmit)();
               }}

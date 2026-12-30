@@ -19,7 +19,7 @@ import {
   NewTabOutline,
   TickCircleFilled,
 } from "@makeplane/propel/icons";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
@@ -124,14 +124,14 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
             variant="secondary"
             size="md"
             icon={<Icon icon={ChevronUpOutline} />}
-            aria-label="Previous work item"
+            aria-label={localText("Previous work item")}
             onClick={() => handleInboxIssueNavigation("prev")}
           />
           <IconButton
             variant="secondary"
             size="md"
             icon={<Icon icon={ChevronDownOutline} />}
-            aria-label="Next work item"
+            aria-label={localText("Next work item")}
             onClick={() => handleInboxIssueNavigation("next")}
           />
         </div>
@@ -157,21 +157,25 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={LinkOutline} />}
-                  label="Copy work item link"
+                  label={localText("Copy work item link")}
                   onClick={handleCopyIssueLink}
                 />
               )}
               {isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={NewTabOutline} />}
-                  label="Open work item"
+                  label={localText("Open work item")}
                   onClick={() => router.push(workItemLink)}
                 />
               )}
               {canMarkAsAccepted && !isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={ClockOutline} />}
-                  label={inboxIssue?.snoozed_till && numberOfDaysLeft && numberOfDaysLeft > 0 ? "Un-snooze" : "Snooze"}
+                  label={
+                    inboxIssue?.snoozed_till && numberOfDaysLeft && numberOfDaysLeft > 0
+                      ? localText("Un-snooze")
+                      : localText("Snooze")
+                  }
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -184,7 +188,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {canMarkAsDuplicate && !isAcceptedOrDeclined && (
                 <MenuItem
                   icon={<Icon icon={DuplicateOfOutline} />}
-                  label="Mark as duplicate"
+                  label={localText("Mark as duplicate")}
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -198,7 +202,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                 // Propel menu rows are neutral/accent/danger only, so the accept/decline tint lives on the glyph.
                 <MenuItem
                   icon={<Icon icon={<TickCircleFilled className="text-success-secondary" />} />}
-                  label="Accept"
+                  label={localText("Accept")}
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -211,7 +215,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
               {canMarkAsDeclined && (
                 <MenuItem
                   icon={<Icon icon={<CloseCircleFilled className="text-danger-secondary" />} />}
-                  label="Decline"
+                  label={localText("Decline")}
                   onClick={() =>
                     handleActionWithPermission(
                       isProjectAdmin,
@@ -225,7 +229,7 @@ export const InboxIssueActionsMobileHeader = observer(function InboxIssueActions
                 <MenuItem
                   variant="danger"
                   icon={<Icon icon={DeleteOutline} />}
-                  label="Delete"
+                  label={localText("Delete")}
                   onClick={() => setDeleteIssueModal(true)}
                 />
               )}

@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setPromiseToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IProject } from "@plane/types";
@@ -95,11 +95,11 @@ export const ProjectFeaturesList = observer(function ProjectFeaturesList(props: 
     setPromiseToast(updateProjectPromise, {
       loading: "Updating project feature...",
       success: {
-        title: "Success!",
+        title: localText("Success!"),
         message: () => "Project feature updated successfully.",
       },
       error: {
-        title: "Error!",
+        title: localText("Error!"),
         message: () => "Something went wrong while updating project feature. Please try again.",
       },
     });
@@ -122,7 +122,7 @@ export const ProjectFeaturesList = observer(function ProjectFeaturesList(props: 
           }
           titleAccessory={
             featureItem.isPro ? (
-              <Tooltip label="Pro feature">
+              <Tooltip label={localText("Pro feature")}>
                 <UpgradeBadge className="rounded-sm" />
               </Tooltip>
             ) : undefined

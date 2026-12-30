@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState, useEffect, useRef } from "react";
 import { observer } from "mobx-react";
 import { LockedOutline, UnlockedOutline } from "@makeplane/propel/icons";
@@ -81,14 +82,14 @@ export const PageLockControl = observer(function PageLockControl({ page }: Props
   return (
     <>
       {displayState === "neutral" && (
-        <Tooltip label="Lock" side="bottom">
+        <Tooltip label={localText("Lock")} side="bottom">
           <IconButton
             type="button"
             onClick={toggleLock}
             variant="ghost"
             size="md"
             showTooltip={false}
-            aria-label="Lock"
+            aria-label={localText("Lock")}
             icon={<Icon icon={LockedOutline} />}
           />
         </Tooltip>
@@ -96,14 +97,14 @@ export const PageLockControl = observer(function PageLockControl({ page }: Props
 
       {displayState === "locked" && (
         // a click unlocks here, so the tooltip names the action
-        <Tooltip label="Unlock" side="bottom">
+        <Tooltip label={localText("Unlock")} side="bottom">
           <Button
             variant="secondary"
             size="md"
             stretch="auto"
             onClick={toggleLock}
             icon={<Icon icon={LockedOutline} />}
-            label="Locked"
+            label={localText("Locked")}
           />
         </Tooltip>
       )}
@@ -115,7 +116,7 @@ export const PageLockControl = observer(function PageLockControl({ page }: Props
           stretch="auto"
           disabled
           icon={<Icon icon={UnlockedOutline} />}
-          label="Unlocked"
+          label={localText("Unlocked")}
         />
       )}
     </>

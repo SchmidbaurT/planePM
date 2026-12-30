@@ -11,7 +11,7 @@ import { EIssueCommentAccessSpecifier } from "@plane/constants";
 // editor
 import type { EditorRefApi } from "@plane/editor";
 // i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // ui
 import { Button } from "@makeplane/propel/components/button";
 import { Icon } from "@makeplane/propel/components/icon";
@@ -129,9 +129,9 @@ export function IssueCommentToolbar(props: Props) {
               <>
                 <ToolbarGroup>
                   {COMMENT_ACCESS_SPECIFIERS.map((access) => (
-                    <Tooltip key={access.key} label={access.label}>
+                    <Tooltip key={access.key} label={localText(access.label)}>
                       <ToolbarToggle
-                        aria-label={access.label}
+                        aria-label={localText(access.label)}
                         render={<button className="data-pressed:text-icon-secondary!" />}
                         icon={<Icon icon={<access.icon />} />}
                         pressed={accessSpecifier === access.key}
@@ -149,17 +149,17 @@ export function IssueCommentToolbar(props: Props) {
                 {index > 0 && <ToolbarSeparator />}
                 <ToolbarGroup>
                   {toolbarItems[key].map((item) => (
-                    <Tooltip key={item.renderKey} label={item.name} shortcut={item.shortcut?.join(" + ")}>
+                    <Tooltip key={item.renderKey} label={localText(item.name)} shortcut={item.shortcut?.join(" + ")}>
                       {key === "complex" ? (
                         <ToolbarButton
-                          aria-label={item.name}
+                          aria-label={localText(item.name)}
                           icon={<Icon icon={item.icon} />}
                           onMouseDown={preserveEditorFocus}
                           onClick={() => executeCommand(item)}
                         />
                       ) : (
                         <ToolbarToggle
-                          aria-label={item.name}
+                          aria-label={localText(item.name)}
                           render={<button className="data-pressed:text-icon-secondary!" />}
                           icon={<Icon icon={item.icon} />}
                           pressed={!!activeStates[item.renderKey]}

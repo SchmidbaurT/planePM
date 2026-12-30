@@ -23,7 +23,7 @@ import {
 // plane imports
 import { EUserPermissions, EUserPermissionsLevel, IS_FAVORITE_MENU_OPEN } from "@plane/constants";
 import { useLocalStorage } from "@plane/hooks";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Avatar } from "@makeplane/propel/components/avatar";
 import { AvatarGroup } from "@makeplane/propel/components/avatar-group";
 import { Badge } from "@makeplane/propel/components/badge";
@@ -119,7 +119,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     setPromiseToast(addToFavoritePromise, {
       loading: "Adding project to favorites...",
       success: {
-        title: "Success!",
+        title: localText("Success!"),
         message: () => "Project added to favorites.",
         // propel: the callback exists for its side effect; a toast action is data, and there is
         // none here, so it returns an empty list rather than an empty fragment.
@@ -129,7 +129,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
         },
       },
       error: {
-        title: "Error!",
+        title: localText("Error!"),
         message: () => "Couldn't add the project to favorites. Please try again.",
       },
     });
@@ -142,11 +142,11 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     setPromiseToast(removeFromFavoritePromise, {
       loading: "Removing project from favorites...",
       success: {
-        title: "Success!",
+        title: localText("Success!"),
         message: () => "Project removed from favorites.",
       },
       error: {
-        title: "Error!",
+        title: localText("Error!"),
         message: () => "Couldn't remove the project from favorites. Please try again.",
       },
     });
@@ -157,8 +157,8 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
     copyUrlToClipboard(projectLink).then(() =>
       setToast({
         type: "info",
-        title: "Link Copied!",
-        message: "Project link copied to clipboard.",
+        title: localText("Link Copied!"),
+        message: localText("Project link copied to clipboard."),
       })
     );
   const handleOpenInNewTab = () => window.open(`/${projectLink}`, "_blank");

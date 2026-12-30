@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import type { IGanttBlock } from "@plane/types";
@@ -87,7 +88,7 @@ export const IssuesSidebarBlock = observer(function IssuesSidebarBlock(props: Pr
           {duration && (
             <div className="flex-shrink-0 text-body-xs-regular text-secondary">
               <span>
-                {duration} day{duration > 1 ? "s" : ""}
+                {duration} {localText(duration > 1 ? "days" : "day")}
               </span>
             </div>
           )}

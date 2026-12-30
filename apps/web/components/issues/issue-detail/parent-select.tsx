@@ -8,7 +8,7 @@ import React from "react";
 import { observer } from "mobx-react";
 import Link from "next/link";
 
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { CloseOutline, EditOutline } from "@makeplane/propel/icons";
 // plane imports
 import { Button } from "@makeplane/propel/elements/button";
@@ -93,7 +93,11 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
         {issue.parent_id && parentIssue ? (
           <>
             <div className="flex h-full min-w-0 flex-1 items-center gap-1.5">
-              <Tooltip label={`Title: ${parentIssue.name}`} layout="stacked" disabled={isMobile}>
+              <Tooltip
+                label={localText("Title: {title}", { title: parentIssue.name })}
+                layout="stacked"
+                disabled={isMobile}
+              >
                 <Link
                   href={workItemLink}
                   target="_blank"

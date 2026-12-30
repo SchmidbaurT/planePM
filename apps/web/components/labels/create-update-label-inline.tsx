@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/no-autofocus, no-shadow -- unchanged from Plane */
+
 import React, { forwardRef, useEffect } from "react";
 import { observer } from "mobx-react";
 import type { SubmitHandler } from "react-hook-form";
@@ -13,7 +15,7 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { LabelsFilled } from "@makeplane/propel/icons";
 import { getRandomLabelColor, LABEL_COLOR_OPTIONS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { ColorSwatchPicker } from "@plane/blocks/common";
@@ -98,7 +100,7 @@ export const CreateUpdateLabelInline = observer(
       } catch (error) {
         const errorMessage = getErrorMessage(error, "create");
         setToast({
-          title: "Error!",
+          title: localText("Error!"),
           type: "error",
           message: errorMessage,
         });
@@ -116,7 +118,7 @@ export const CreateUpdateLabelInline = observer(
       } catch (error) {
         const errorMessage = getErrorMessage(error, "update");
         setToast({
-          title: "Oops!",
+          title: localText("Oops!"),
           type: "error",
           message: errorMessage,
         });

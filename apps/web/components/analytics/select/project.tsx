@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 import { observer } from "mobx-react";
 // plane package imports
@@ -82,10 +83,10 @@ export const ProjectSelect = observer(function ProjectSelect(props: Props) {
         {(selectedOptions) => (
           <span className="truncate">
             {selectedOptions.length > 3
-              ? `3+ projects`
+              ? localText("3+ projects")
               : selectedOptions.length > 0
                 ? selectedOptions.map((option) => option.name).join(", ")
-                : "All projects"}
+                : localText("All projects")}
           </span>
         )}
       </Select.Trigger>

@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { ICycle, TCycleEstimateType } from "@plane/types";
 import { Loader } from "@plane/blocks/skeleton";
 // assets
@@ -83,7 +83,7 @@ export const ActiveCycleProductivity = observer(function ActiveCycleProductivity
                       <ProgressChart
                         distribution={completionChartDistributionData}
                         totalIssues={cycle.total_issues || 0}
-                        plotTitle={"work items"}
+                        plotTitle={localText("work items")}
                       />
                     )}
                   </Fragment>

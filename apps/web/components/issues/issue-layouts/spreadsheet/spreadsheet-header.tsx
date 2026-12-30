@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 // constants
@@ -74,7 +75,7 @@ export const SpreadsheetHeader = observer(function SpreadsheetHeader(props: Prop
                   />
                 </div>
               )}
-              <span className="text-body-xs-medium">{`${isEpic ? "Epics" : "Work items"}`}</span>
+              <span className="text-body-xs-medium">{localText(isEpic ? "Epics" : "Work items")}</span>
             </div>
           </div>
         </th>

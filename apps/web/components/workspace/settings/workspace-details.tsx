@@ -14,7 +14,7 @@ import { InputField } from "@makeplane/propel/components/input-field";
 import { TextButton } from "@makeplane/propel/components/text-button";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
 import { ORGANIZATION_SIZE, EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { EditOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
@@ -74,9 +74,9 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
     try {
       await updateWorkspace(currentWorkspace.slug, payload);
       setToast({
-        title: "Success!",
+        title: localText("Success!"),
         type: "success",
-        message: "Workspace updated successfully",
+        message: localText("Workspace updated successfully"),
       });
     } catch (err: unknown) {
       console.error(err);
@@ -96,14 +96,14 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       });
       setToast({
         type: "success",
-        title: "Success!",
-        message: "Workspace picture removed successfully.",
+        title: localText("Success!"),
+        message: localText("Workspace picture removed successfully."),
       });
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "There was some error in deleting your profile picture. Please try again.",
+        title: localText("Error!"),
+        message: localText("There was some error in deleting your profile picture. Please try again."),
       });
     }
   };
@@ -115,7 +115,7 @@ export const WorkspaceDetails = observer(function WorkspaceDetails() {
       .then(() => {
         setToast({
           type: "success",
-          title: "Workspace URL copied to the clipboard.",
+          title: localText("Workspace URL copied to the clipboard."),
         });
         return undefined;
       })

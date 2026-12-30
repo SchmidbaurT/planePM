@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react/no-array-index-key -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane utils
 import { cn } from "@plane/utils";
@@ -45,7 +48,7 @@ export const QuarterChartView = observer(function QuarterChartView(_props: any) 
                     <span
                       className={cn("ml-2 rounded-sm bg-accent-primary px-1 text-caption-2xs-medium text-on-color")}
                     >
-                      Current
+                      {localText("Current")}
                     </span>
                   )}
                 </div>
@@ -72,7 +75,7 @@ export const QuarterChartView = observer(function QuarterChartView(_props: any) 
                           "rounded-lg bg-accent-primary px-2 text-on-color": monthBlock.today,
                         })}
                       >
-                        {monthBlock.monthData.shortTitle}
+                        {localText(monthBlock.monthData.shortTitle)}
                       </span>
                     </div>
                   </div>

@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return, unicorn/consistent-function-scoping -- unchanged from Plane */
+
 import type { SyntheticEvent } from "react";
 import React, { useRef } from "react";
 import { observer } from "mobx-react";
@@ -21,7 +23,7 @@ import {
 import { useLocalStorage } from "@plane/hooks";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setPromiseToast, setToast } from "@plane/blocks/toast";
 import { Tooltip } from "@makeplane/propel/components/tooltip";
 import type { IModule } from "@plane/types";
@@ -87,11 +89,11 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     setPromiseToast(addToFavoritePromise, {
       loading: "Adding module to favorites...",
       success: {
-        title: "Success!",
+        title: localText("Success!"),
         message: () => "Module added to favorites.",
       },
       error: {
-        title: "Error!",
+        title: localText("Error!"),
         message: () => "Couldn't add the module to favorites. Please try again.",
       },
     });
@@ -111,11 +113,11 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     setPromiseToast(removeFromFavoritePromise, {
       loading: "Removing module from favorites...",
       success: {
-        title: "Success!",
+        title: localText("Success!"),
         message: () => "Module removed from favorites.",
       },
       error: {
-        title: "Error!",
+        title: localText("Error!"),
         message: () => "Couldn't remove the module from favorites. Please try again.",
       },
     });
@@ -133,15 +135,15 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
       .then(() => {
         setToast({
           type: "success",
-          title: "Success!",
-          message: "Module updated successfully.",
+          title: localText("Success!"),
+          message: localText("Module updated successfully."),
         });
       })
       .catch((err) => {
         setToast({
           type: "error",
-          title: "Error!",
-          message: err?.detail ?? "Module could not be updated. Please try again.",
+          title: localText("Error!"),
+          message: err?.detail ?? localText("Module could not be updated. Please try again."),
         });
       });
   };
@@ -177,9 +179,9 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
     ? !moduleTotalIssues || moduleTotalIssues === 0
       ? `0 work items`
       : moduleTotalIssues === moduleCompletedIssues
-        ? `${moduleTotalIssues} Work item${moduleTotalIssues > 1 ? `s` : ``}`
-        : `${moduleCompletedIssues}/${moduleTotalIssues} Work items`
-    : `0 work items`;
+        ? localText(moduleTotalIssues > 1 ? "{count} Work items" : "{count} Work item", { count: moduleTotalIssues })
+        : localText("{count} Work items", { count: `${moduleCompletedIssues}/${moduleTotalIssues}` })
+    : localText("{count} Work items", { count: 0 });
 
   const moduleLeadDetails = moduleDetails.lead_id ? getUserDetails(moduleDetails.lead_id) : undefined;
   // One segment per state group; the bar normalises the counts, so an empty module shows only the track.
@@ -237,13 +239,13 @@ export const ModuleCardItem = observer(function ModuleCardItem(props: Props) {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5 text-secondary">
               <WorkItemsOutline className="size-4 text-tertiary" />
-              <span className="text-caption-sm-regular text-tertiary">{issueCount ?? "0 Work item"}</span>
+              <span className="text-caption-sm-regular text-tertiary">{issueCount ?? localText("0 Work item")}</span>
             </div>
             <span className="relative z-[1] flex shrink-0 items-center">
               {moduleLeadDetails ? (
                 <ButtonAvatars showTooltip={false} userIds={moduleLeadDetails?.id} />
               ) : (
-                <Tooltip label="No lead">
+                <Tooltip label={localText("No lead")}>
                   <span className="grid size-5 place-items-center text-tertiary">
                     <LeadOutline className="size-4" />
                   </span>

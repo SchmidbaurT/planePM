@@ -6,7 +6,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { observer } from "mobx-react";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { EmptyStateCompact } from "@plane/blocks/empty-state";
 import type { TInboxIssueCurrentTab } from "@plane/types";
 import { EInboxIssueCurrentTab } from "@plane/types";
@@ -168,8 +168,8 @@ export const InboxSidebar = observer(function InboxSidebar(props: IInboxSidebarP
                   // TODO: Add translation
                   <EmptyStateCompact
                     assetKey="intake"
-                    title="No request closed yet"
-                    description="All the work items whether accepted or declined can be found here."
+                    title={localText("No request closed yet")}
+                    description={localText("All the work items whether accepted or declined can be found here.")}
                     assetClassName="size-20"
                     className="px-10"
                   />

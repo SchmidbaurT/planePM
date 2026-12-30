@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { DATE_AFTER_FILTER_OPTIONS } from "@plane/constants";
@@ -20,7 +21,7 @@ export const FilterEndDate = observer(function FilterEndDate(props: Props) {
 
   return (
     <DateFilterSubmenu
-      label="Due date"
+      label={localText("Due date")}
       options={DATE_AFTER_FILTER_OPTIONS}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}

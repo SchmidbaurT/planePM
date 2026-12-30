@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // components
 import { cn } from "@plane/utils";
@@ -59,7 +60,7 @@ export const MonthChartView = observer(function MonthChartView(_props: any) {
                       <span
                         className={cn("ml-2 rounded-sm bg-accent-primary px-1 text-caption-2xs-medium text-on-color")}
                       >
-                        Current
+                        {localText("Current")}
                       </span>
                     )}
                   </div>

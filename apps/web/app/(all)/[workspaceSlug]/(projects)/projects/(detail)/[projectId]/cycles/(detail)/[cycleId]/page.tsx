@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-unneeded-ternary -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { EmptyStateDetailed } from "@plane/blocks/empty-state";
@@ -56,11 +59,11 @@ function CycleDetailPage({ params }: Route.ComponentProps) {
           align="center"
           assetKey="cycle"
           assetClassName="size-40"
-          title="Cycle does not exist"
-          description="The cycle you are looking for does not exist or has been deleted."
+          title={localText("Cycle does not exist")}
+          description={localText("The cycle you are looking for does not exist or has been deleted.")}
           actions={[
             {
-              label: "View other cycles",
+              label: localText("View other cycles"),
               variant: "primary",
               onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/cycles`),
             },

@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/img-redundant-alt -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useDropzone } from "react-dropzone";
@@ -76,8 +79,8 @@ export const UserImageUploadModal = observer(function UserImageUploadModal(props
     } catch (error) {
       setToast({
         type: "error",
-        title: "Error!",
-        message: error?.toString() ?? "Something went wrong. Please try again.",
+        title: localText("Error!"),
+        message: error?.toString() ?? localText("Something went wrong. Please try again."),
       });
       throw new Error("Error in uploading file.", { cause: error });
     } finally {
@@ -114,7 +117,7 @@ export const UserImageUploadModal = observer(function UserImageUploadModal(props
         <DialogMain>
           <DialogHeader>
             <DialogHeading>
-              <DialogTitle>Upload Image</DialogTitle>
+              <DialogTitle>{localText("Upload Image")}</DialogTitle>
             </DialogHeading>
           </DialogHeader>
           <DialogBody tabIndex={0}>
@@ -135,7 +138,7 @@ export const UserImageUploadModal = observer(function UserImageUploadModal(props
                           type="button"
                           className="absolute top-0 right-0 z-40 translate-x-1/2 -translate-y-1/2 rounded-sm bg-surface-2 px-2 py-0.5 text-caption-sm-medium text-secondary"
                         >
-                          Edit
+                          {localText("Edit")}
                         </button>
                         <img
                           src={image ? URL.createObjectURL(image) : value ? getFileURL(value) : ""}
@@ -147,7 +150,7 @@ export const UserImageUploadModal = observer(function UserImageUploadModal(props
                       <div>
                         <UserOutline className="mx-auto h-16 w-16 text-secondary" />
                         <span className="mt-2 block text-body-xs-medium text-secondary">
-                          {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                          {isDragActive ? localText("Drop image here to upload") : localText("Drag & drop image here")}
                         </span>
                       </div>
                     )}
@@ -158,12 +161,14 @@ export const UserImageUploadModal = observer(function UserImageUploadModal(props
                 {fileRejections.length > 0 && (
                   <p className="text-body-xs-regular text-danger-primary">
                     {fileRejections[0].errors[0].code === "file-too-large"
-                      ? "The image size cannot exceed 5 MB."
-                      : "Please upload a file in a valid format."}
+                      ? localText("The image size cannot exceed 5 MB.")
+                      : localText("Please upload a file in a valid format.")}
                   </p>
                 )}
               </div>
-              <p className="text-body-xs-regular text-secondary">File formats supported- .jpeg, .jpg, .png, .webp</p>
+              <p className="text-body-xs-regular text-secondary">
+                {localText("File formats supported- .jpeg, .jpg, .png, .webp")}
+              </p>
             </div>
           </DialogBody>
         </DialogMain>
@@ -173,17 +178,17 @@ export const UserImageUploadModal = observer(function UserImageUploadModal(props
               variant="danger"
               size="md"
               stretch="auto"
-              label={isRemoving ? "Removing" : "Remove"}
+              label={isRemoving ? localText("Removing") : localText("Remove")}
               onClick={handleImageRemove}
               disabled={!value}
             />
           </DialogInfo>
-          <Button variant="secondary" size="md" stretch="auto" label="Cancel" onClick={handleClose} />
+          <Button variant="secondary" size="md" stretch="auto" label={localText("Cancel")} onClick={handleClose} />
           <Button
             variant="primary"
             size="md"
             stretch="auto"
-            label={isImageUploading ? "Uploading" : "Upload & Save"}
+            label={isImageUploading ? localText("Uploading") : localText("Upload & Save")}
             onClick={handleSubmit}
             disabled={!image}
             loading={isImageUploading}

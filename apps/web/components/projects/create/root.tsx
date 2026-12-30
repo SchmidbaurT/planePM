@@ -8,7 +8,7 @@ import { useId, useState } from "react";
 import { observer } from "mobx-react";
 import { FormProvider, useForm } from "react-hook-form";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { EFileAssetType } from "@plane/types";
 // components
@@ -92,7 +92,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           setToast({
             type: "error",
             title: t("toast.error"),
-            message: error instanceof Error ? error.message : "Failed to upload cover image",
+            message: error instanceof Error ? error.message : localText("Failed to upload cover image"),
           });
           return Promise.reject(error);
         }

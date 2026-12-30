@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // plane imports
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -38,8 +38,8 @@ export const DefaultWorkspaceViewQuickActions = observer(function DefaultWorkspa
       await copyUrlToClipboard(viewLink);
       setToast({
         type: "success",
-        title: "Link Copied!",
-        message: "View link copied to clipboard.",
+        title: localText("Link Copied!"),
+        message: localText("View link copied to clipboard."),
       });
     } catch (error) {
       console.error("Failed to copy the view link:", error);

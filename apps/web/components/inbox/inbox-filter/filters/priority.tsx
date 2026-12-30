@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { ISSUE_PRIORITIES } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { PriorityIcon } from "@plane/blocks/icons";
 import type { TIssuePriorities } from "@plane/types";
 // components
@@ -17,7 +17,7 @@ import { useProjectInbox } from "@/hooks/store/use-project-inbox";
 
 const PRIORITY_OPTIONS = ISSUE_PRIORITIES.map((priority) => ({
   value: priority.key,
-  label: priority.title,
+  title: priority.title,
   icon: <PriorityIcon priority={priority.key} className="h-3.5 w-3.5" />,
 }));
 
@@ -37,7 +37,7 @@ export const FilterPriority = observer(function FilterPriority() {
   return (
     <FilterSubmenu
       label={t("common.priority")}
-      options={PRIORITY_OPTIONS}
+      options={PRIORITY_OPTIONS.map(({ value, title, icon }) => ({ value, label: localText(title), icon }))}
       appliedFilters={filterValue}
       onToggle={handleToggle}
     />

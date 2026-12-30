@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/img-redundant-alt, no-shadow -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import React, { useState, useRef, useCallback, useMemo } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -76,12 +79,12 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
       },
       {
         key: "images",
-        title: "Images",
+        title: localText("Images"),
         isEnabled: true,
       },
       {
         key: "upload",
-        title: "Upload",
+        title: localText("Upload"),
         isEnabled: true,
       },
     ],
@@ -141,9 +144,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           console.error("Error uploading user cover image:", error);
           setIsImageUploading(false);
           setToast({
-            message: error?.error ?? "The image could not be uploaded",
+            message: error?.error ?? localText("The image could not be uploaded"),
             type: "error",
-            title: "Image not uploaded",
+            title: localText("Image not uploaded"),
           });
         });
     } else {
@@ -162,9 +165,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
           console.error("Error uploading project cover image:", error);
           setIsImageUploading(false);
           setToast({
-            message: error?.error ?? "The image could not be uploaded",
+            message: error?.error ?? localText("The image could not be uploaded"),
             type: "error",
-            title: "Image not uploaded",
+            title: localText("Image not uploaded"),
           });
         });
     }
@@ -232,7 +235,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                                       value={value}
                                       onChange={(e) => setFormData({ ...formData, search: e.target.value })}
                                       ref={ref}
-                                      placeholder="Search for images"
+                                      placeholder={localText("Search for images")}
                                     />
                                   </InputGroup>
                                 )}
@@ -242,7 +245,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               variant="primary"
                               size="lg"
                               stretch="auto"
-                              label="Search"
+                              label={localText("Search")}
                               onClick={() => setSearchParams(formData.search)}
                             />
                           </div>
@@ -255,7 +258,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                                     key={image.id}
                                     className="relative col-span-2 aspect-video md:col-span-1"
                                     aria-label={
-                                      image.alt_description ? `Select image: ${image.alt_description}` : "Select image"
+                                      image.alt_description
+                                        ? `Select image: ${image.alt_description}`
+                                        : localText("Select image")
                                     }
                                     onClick={() => {
                                       setIsOpen(false);
@@ -272,7 +277,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                               </div>
                             ) : (
                               <div className="flex min-h-0 flex-1 items-center justify-center">
-                                <p className="text-center text-caption-md-regular text-tertiary">No images found.</p>
+                                <p className="text-center text-caption-md-regular text-tertiary">
+                                  {localText("No images found.")}
+                                </p>
                               </div>
                             )
                           ) : (
@@ -322,7 +329,13 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                           }`}
                         >
                           <div className="absolute top-0 right-1 z-40">
-                            <Button type="button" variant="tertiary" size="xs" stretch="auto" label="Edit" />
+                            <Button
+                              type="button"
+                              variant="tertiary"
+                              size="xs"
+                              stretch="auto"
+                              label={localText("Edit")}
+                            />
                           </div>
                           {image !== null || (value && value !== "") ? (
                             <>
@@ -335,7 +348,9 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                           ) : (
                             <div>
                               <span className="mt-2 block text-body-xs-medium text-secondary">
-                                {isDragActive ? "Drop image here to upload" : "Drag & drop image here"}
+                                {isDragActive
+                                  ? localText("Drop image here to upload")
+                                  : localText("Drag & drop image here")}
                               </span>
                             </div>
                           )}
@@ -346,21 +361,21 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                       {fileRejections.length > 0 && (
                         <p className="text-body-xs-regular text-danger-primary">
                           {fileRejections[0].errors[0].code === "file-too-large"
-                            ? "The image size cannot exceed 5 MB."
-                            : "Please upload a file in a valid format."}
+                            ? localText("The image size cannot exceed 5 MB.")
+                            : localText("Please upload a file in a valid format.")}
                         </p>
                       )}
 
                       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-1">
                         <p className="min-w-0 truncate text-body-xs-regular text-secondary">
-                          File formats supported- .jpeg, .jpg, .png, .webp
+                          {localText("File formats supported- .jpeg, .jpg, .png, .webp")}
                         </p>
                         <div className="flex flex-shrink-0 items-center gap-2">
                           <Button
                             variant="secondary"
                             size="md"
                             stretch="auto"
-                            label="Cancel"
+                            label={localText("Cancel")}
                             onClick={() => {
                               setIsOpen(false);
                               setImage(null);
@@ -370,7 +385,7 @@ function ImagePickerPopoverComponent<TFieldValues extends FieldValues = FieldVal
                             variant="primary"
                             size="md"
                             stretch="auto"
-                            label={isImageUploading ? "Uploading" : "Upload & Save"}
+                            label={isImageUploading ? localText("Uploading") : localText("Upload & Save")}
                             onClick={handleSubmit}
                             disabled={!image}
                             loading={isImageUploading}

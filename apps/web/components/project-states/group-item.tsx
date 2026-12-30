@@ -13,8 +13,8 @@ import { IconButton } from "@makeplane/propel/components/icon-button";
 import { AddOutline, ChevronDownOutline } from "@makeplane/propel/icons";
 // plane imports
 import { StateGroupIcon } from "@plane/blocks/icons";
-import { EIconSize } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { EIconSize, STATE_GROUPS } from "@plane/constants";
+import { localText, useTranslation } from "@plane/i18n";
 import type { IState, TStateGroups, TStateOperationsCallbacks } from "@plane/types";
 import { cn } from "@plane/utils";
 // components
@@ -79,7 +79,9 @@ export const GroupItem = observer(function GroupItem(props: TGroupItem) {
         trigger={
           <span className="flex w-full items-center gap-1">
             <StateGroupIcon stateGroup={groupKey} size={EIconSize.LG} className="shrink-0" />
-            <span className="text-body-sm-medium text-primary capitalize">{groupKey}</span>
+            <span className="text-body-sm-medium text-primary capitalize">
+              {localText(STATE_GROUPS[groupKey].label)}
+            </span>
           </span>
         }
         trailing={

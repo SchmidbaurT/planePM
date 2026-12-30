@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 // plane imports
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
@@ -28,7 +29,7 @@ export function PowerKWorkspacesMenu({ workspaces, onSelect }: Props) {
       getValue={(workspace) => workspace.name}
       getLabel={(workspace) => workspace.name}
       onSelect={onSelect}
-      emptyText="No workspaces found"
+      emptyText={localText("No workspaces found")}
     />
   );
 }

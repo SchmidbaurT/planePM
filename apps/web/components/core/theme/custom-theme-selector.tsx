@@ -8,7 +8,7 @@ import { useMemo, useState } from "react";
 import { observer } from "mobx-react";
 import { useForm } from "react-hook-form";
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { setToast } from "@plane/blocks/toast";
 import type { IUserTheme } from "@plane/types";
@@ -80,7 +80,7 @@ export const CustomThemeSelector = observer(function CustomThemeSelector() {
       setToast({
         type: "success",
         title: t("success"),
-        message: "Reloading to apply changes...",
+        message: localText("Reloading to apply changes..."),
       });
       // reload the page after showing the toast
       setTimeout(() => {
@@ -121,7 +121,7 @@ export const CustomThemeSelector = observer(function CustomThemeSelector() {
           size="md"
           stretch="auto"
           type="submit"
-          label={isSubmitting ? t("common.saving") : isLoadingPalette ? "Generating" : t("set_theme")}
+          label={isSubmitting ? t("common.saving") : isLoadingPalette ? localText("Generating") : t("set_theme")}
           loading={isSubmitting || isLoadingPalette}
         />
         {/* Import/Export Section */}

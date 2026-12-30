@@ -5,6 +5,7 @@
  */
 
 //
+import { localText } from "@plane/i18n";
 import type { ChartDataType } from "@plane/types";
 import { quarters } from "../data";
 import { getNumberOfDaysBetweenTwoDates } from "./helpers";
@@ -138,7 +139,7 @@ export const groupMonthsToQuarters = (monthBlocks: IMonthBlock[]): IQuarterMonth
         children: [monthBlock],
         quarterNumber,
         shortTitle: quarterData.shortTitle,
-        title: `${quarterData.title} ${year}`,
+        title: `${localText(quarterData.title)} ${year}`,
         year,
         today: todayQuarterNumber === quarterNumber && todayYear === year,
       };

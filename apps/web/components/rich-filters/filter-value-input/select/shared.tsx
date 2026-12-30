@@ -5,6 +5,8 @@
  */
 
 // plane imports
+import { ISSUE_PRIORITIES, STATE_GROUPS } from "@plane/constants";
+import { localText } from "@plane/i18n";
 import type { TSupportedFilterFieldConfigs, IFilterOption, TFilterValue } from "@plane/types";
 
 type TLoadOptionsProps<V extends TFilterValue> = {
@@ -29,3 +31,12 @@ export const loadOptions = async <V extends TFilterValue>(props: TLoadOptionsPro
     }
   }
 };
+
+const FIXED_VALUES = new Set<unknown>([
+  ...ISSUE_PRIORITIES.map((priority) => priority.key),
+  ...Object.keys(STATE_GROUPS),
+]);
+
+/** Priorities and state groups in the chosen language. Names that users have given, such as labels, stay as they are. */
+export const localOptionLabel = <V extends TFilterValue>(option: IFilterOption<V>): string =>
+  FIXED_VALUES.has(option.value) ? localText(option.label) : option.label;

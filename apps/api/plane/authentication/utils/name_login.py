@@ -87,6 +87,7 @@ def set_up_person(user, first_name, last_name, join_workspace=True):
 
     profile, _ = Profile.objects.get_or_create(user=user)
     profile.language = "de"
+    profile.start_of_the_week = Profile.MONDAY
     # The name is known already, so the profile question is skipped.
     profile.onboarding_step = {**profile.onboarding_step, "profile_complete": True}
 

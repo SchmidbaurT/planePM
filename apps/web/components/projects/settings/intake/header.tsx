@@ -10,7 +10,7 @@ import { useParams } from "next/navigation";
 import { IntakeOutline, RefreshOutline } from "@makeplane/propel/icons";
 // ui
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Header } from "@plane/blocks/layout";
@@ -57,7 +57,7 @@ export const ProjectInboxHeader = observer(function ProjectInboxHeader() {
             <Breadcrumbs.Item
               component={
                 <BreadcrumbLink
-                  label="Intake"
+                  label={localText("Intake")}
                   href={`/${workspaceSlug}/projects/${projectId}/intake/`}
                   icon={<IntakeOutline className="h-4 w-4 text-tertiary" />}
                   isLast

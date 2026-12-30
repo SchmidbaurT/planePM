@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 import type { TIssue } from "@plane/types";
@@ -42,7 +43,7 @@ export const IssueParentSiblings = observer(function IssueParentSiblings(props: 
     <div className="my-1">
       {isLoading ? (
         <div className="flex items-center gap-2 px-1 py-1 text-left text-caption-sm-regular whitespace-nowrap text-secondary">
-          Loading
+          {localText("Loading")}
         </div>
       ) : subIssueIds && subIssueIds.length > 0 ? (
         subIssueIds.map(
@@ -53,7 +54,7 @@ export const IssueParentSiblings = observer(function IssueParentSiblings(props: 
         )
       ) : (
         <div className="flex items-center gap-2 px-1 py-1 text-left text-caption-sm-regular whitespace-nowrap text-secondary">
-          No sibling work items
+          {localText("No sibling work items")}
         </div>
       )}
     </div>

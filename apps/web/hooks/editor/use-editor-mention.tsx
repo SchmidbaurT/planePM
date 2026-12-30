@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useCallback } from "react";
 // plane editor
 import { Avatar } from "@makeplane/propel/components/avatar";
@@ -59,7 +60,7 @@ export const useEditorMention = (args: TArgs) => {
             }));
             suggestionSections.push({
               key: "users",
-              title: "Users",
+              title: localText("Users"),
               items,
             });
           }

@@ -4,8 +4,10 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return, react-hooks/exhaustive-deps -- unchanged from Plane */
+
 import { useMemo } from "react";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import { EFileAssetType } from "@plane/types";
 import type { TCommentsOperations } from "@plane/types";
@@ -162,15 +164,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId) throw new Error("Missing fields");
           await createCommentReaction(workspaceSlug, projectId, commentId, reaction);
           setToast({
-            title: "Success!",
+            title: localText("Success!"),
             type: "success",
-            message: "Reaction created successfully",
+            message: localText("Reaction created successfully"),
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: localText("Error!"),
             type: "error",
-            message: "Reaction creation failed",
+            message: localText("Reaction creation failed"),
           });
         }
       },
@@ -179,15 +181,15 @@ export const useWorkItemCommentOperations = (
           if (!workspaceSlug || !projectId || !commentId || !currentUser?.id) throw new Error("Missing fields");
           removeCommentReaction(workspaceSlug, projectId, commentId, reaction, currentUser.id);
           setToast({
-            title: "Success!",
+            title: localText("Success!"),
             type: "success",
-            message: "Reaction removed successfully",
+            message: localText("Reaction removed successfully"),
           });
         } catch {
           setToast({
-            title: "Error!",
+            title: localText("Error!"),
             type: "error",
-            message: "Reaction remove failed",
+            message: localText("Reaction remove failed"),
           });
         }
       },

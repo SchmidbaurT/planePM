@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
 import { Link } from "react-router";
@@ -78,7 +79,9 @@ export const EditorUserMention = observer(function EditorUserMention(props: Prop
               >
                 {userDetails?.first_name} {userDetails?.last_name}
               </Link>
-              {roleDetails && <p className="truncate text-caption-sm-regular text-secondary">{ROLE[roleDetails]}</p>}
+              {roleDetails && (
+                <p className="truncate text-caption-sm-regular text-secondary">{localText(ROLE[roleDetails])}</p>
+              )}
             </div>
           </div>
         </PopoverContent>

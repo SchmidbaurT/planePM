@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Toggle } from "@makeplane/propel/components/toggle";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { ChevronLeftOutline, ChevronRightOutline } from "@makeplane/propel/icons";
 //hooks
@@ -38,26 +38,26 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
   const getWeekLayoutHeader = (): string => {
     const allDaysOfActiveWeek = issueCalendarView.allDaysOfActiveWeek;
 
-    if (!allDaysOfActiveWeek) return "Week view";
+    if (!allDaysOfActiveWeek) return localText("Week view");
 
     const daysList = Object.keys(allDaysOfActiveWeek);
 
     const firstDay = getDate(daysList[0]);
     const lastDay = getDate(daysList[daysList.length - 1]);
 
-    if (!firstDay || !lastDay) return "Week view";
+    if (!firstDay || !lastDay) return localText("Week view");
 
     if (firstDay.getMonth() === lastDay.getMonth() && firstDay.getFullYear() === lastDay.getFullYear())
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].title} ${firstDay.getFullYear()}`;
+      return `${localText(MONTHS_LIST[firstDay.getMonth() + 1].title)} ${firstDay.getFullYear()}`;
 
     if (firstDay.getFullYear() !== lastDay.getFullYear()) {
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} ${firstDay.getFullYear()} - ${
+      return `${localText(MONTHS_LIST[firstDay.getMonth() + 1].shortTitle)} ${firstDay.getFullYear()} - ${localText(
         MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
+      )} ${lastDay.getFullYear()}`;
     } else
-      return `${MONTHS_LIST[firstDay.getMonth() + 1].shortTitle} - ${
+      return `${localText(MONTHS_LIST[firstDay.getMonth() + 1].shortTitle)} - ${localText(
         MONTHS_LIST[lastDay.getMonth() + 1].shortTitle
-      } ${lastDay.getFullYear()}`;
+      )} ${lastDay.getFullYear()}`;
   };
 
   const handleDateChange = (date: Date) => {
@@ -76,7 +76,7 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
             className="rounded-xs text-h5-semibold outline-none focus-visible:ring-2 focus-visible:ring-accent-strong"
           >
             {calendarLayout === "month"
-              ? `${MONTHS_LIST[activeMonthDate.getMonth() + 1].title} ${activeMonthDate.getFullYear()}`
+              ? `${localText(MONTHS_LIST[activeMonthDate.getMonth() + 1].title)} ${activeMonthDate.getFullYear()}`
               : getWeekLayoutHeader()}
           </button>
         }
@@ -111,8 +111,8 @@ export const CalendarMonthsDropdown = observer(function CalendarMonthsDropdown(p
               <Toggle
                 key={month.shortTitle}
                 size="xs"
-                label={month.shortTitle}
-                aria-label={`${month.title} ${activeMonthDate.getFullYear()}`}
+                label={localText(month.shortTitle)}
+                aria-label={`${localText(month.title)} ${activeMonthDate.getFullYear()}`}
                 pressed={activeMonthDate.getMonth() === index}
                 onClick={() => {
                   const newDate = new Date(activeMonthDate.getFullYear(), index, 1);

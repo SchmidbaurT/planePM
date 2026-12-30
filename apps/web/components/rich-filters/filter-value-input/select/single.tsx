@@ -18,7 +18,7 @@ import { Select } from "@plane/blocks/select";
 import { cn, toFilterArray } from "@plane/utils";
 // local imports
 import { SelectedOptionsDisplay } from "./selected-options-display";
-import { loadOptions } from "./shared";
+import { loadOptions, localOptionLabel } from "./shared";
 
 type TSingleSelectFilterValueInputProps<P extends TFilterProperty> = {
   config: TSingleSelectFilterFieldConfig<string>;
@@ -68,7 +68,7 @@ export const SingleSelectFilterValueInput = observer(function SingleSelectFilter
       value={selectedOption}
       onChange={handleSelectChange}
       getOptionValue={(option) => option.value}
-      getOptionLabel={(option) => option.label}
+      getOptionLabel={(option) => localOptionLabel(option)}
       getOptionIcon={(option) =>
         option.icon ? <span className={cn("shrink-0", option.iconClassName)}>{option.icon}</span> : undefined
       }

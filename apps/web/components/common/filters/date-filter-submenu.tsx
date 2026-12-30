@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import {
@@ -60,7 +61,7 @@ export const DateFilterSubmenu = observer(function DateFilterSubmenu(props: Prop
         ))}
         {dateFilterModal && (
           <MenuCheckboxItem
-            label="Custom"
+            label={localText("Custom")}
             checked={isCustomRangeApplied}
             // picking a range opens a modal, so the menu steps aside; clearing one keeps it open
             closeOnClick={!isCustomRangeApplied}

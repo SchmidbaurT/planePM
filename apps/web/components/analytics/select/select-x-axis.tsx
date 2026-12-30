@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 // plane package imports
 import { Select } from "@plane/blocks/select";
@@ -35,8 +36,8 @@ export function SelectXAxis(props: Props) {
     const hidden = new Set(hiddenOptions);
     const visible = options
       .filter((item) => !hidden.has(item.value))
-      .map((item) => ({ id: item.value, label: item.label, value: item.value }));
-    return allowNoValue ? [{ id: NO_VALUE_ID, label: "No value", value: null }, ...visible] : visible;
+      .map((item) => ({ id: item.value, label: localText(item.label), value: item.value }));
+    return allowNoValue ? [{ id: NO_VALUE_ID, label: localText("No value"), value: null }, ...visible] : visible;
   }, [options, hiddenOptions, allowNoValue]);
   const selected = useMemo(
     () => selectOptions.find((option) => option.value === value) ?? null,

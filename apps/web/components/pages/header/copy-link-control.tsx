@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { observer } from "mobx-react";
 
@@ -57,13 +58,13 @@ export const PageCopyLinkControl = observer(function PageCopyLinkControl({ page 
   }, [pageOperations]);
 
   return (
-    <Tooltip label={isCopied ? "Copied!" : "Copy link"} side="bottom">
+    <Tooltip label={isCopied ? localText("Copied!") : localText("Copy link")} side="bottom">
       <IconButton
         variant="ghost"
         size="md"
         icon={isCopied ? <Icon icon={<TickOutline className="text-success-primary" />} /> : <Icon icon={LinkOutline} />}
         onClick={handleCopy}
-        aria-label={isCopied ? "Copied link" : "Copy link"}
+        aria-label={isCopied ? localText("Copied link") : localText("Copy link")}
       />
     </Tooltip>
   );

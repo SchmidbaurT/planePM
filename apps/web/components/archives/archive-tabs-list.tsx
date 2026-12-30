@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import Link from "next/link";
@@ -60,7 +61,7 @@ export const ArchiveTabsList = observer(function ArchiveTabsList() {
                 <Tab
                   key={tab.key}
                   value={tab.key}
-                  label={tab.label}
+                  label={localText(tab.label)}
                   nativeButton={false}
                   render={<Link href={`/${workspaceSlug}/projects/${projectId}/archives/${tab.key}`} />}
                 />

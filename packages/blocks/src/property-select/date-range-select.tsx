@@ -5,7 +5,7 @@
  */
 
 import { useState } from "react";
-import { format } from "date-fns";
+import { formatDateInLanguage, getDateLocale } from "@plane/utils";
 import { Calendar } from "@makeplane/propel/components/calendar";
 import type { DateSelectCommonProps } from "./date-select-shell";
 import { DateSelectShell } from "./date-select-shell";
@@ -77,10 +77,11 @@ function mergeRangeLabel(range: DateRangeValue, from: string, to: string, format
   const joined = from && to ? `${from} - ${to}` : from || to;
   if (!range.from || !range.to || !from || !to) return joined;
   if (range.from.getFullYear() !== range.to.getFullYear()) return joined;
+  if (getDateLocale()) return joined;
   const tokens = MERGE_TOKENS[formatToken];
   if (!tokens) return joined;
   const pair = range.from.getMonth() === range.to.getMonth() ? tokens.sameMonth : tokens.sameYear;
-  return `${format(range.from, pair.from)} - ${format(range.to, pair.to)}`;
+  return `${formatDateInLanguage(range.from, pair.from)} - ${formatDateInLanguage(range.to, pair.to)}`;
 }
 
 /**
@@ -110,8 +111,8 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
   // sees a range it did not ask for.
   const [draft, setDraft] = useState<DateRangeValue | null>(null);
   // derived values
-  const from = value.from ? format(value.from, formatToken) : "";
-  const to = value.to ? format(value.to, formatToken) : "";
+  const from = value.from ? formatDateInLanguage(value.from, formatToken) : "";
+  const to = value.to ? formatDateInLanguage(value.to, formatToken) : "";
   const joined = from && to ? `${from} - ${to}` : from || to;
   const formatted = props.formatLabel
     ? props.formatLabel(value, { from, to })
@@ -145,6 +146,7 @@ export function DateRangeSelect(props: DateRangeSelectProps) {
     >
       <Calendar
         mode="range"
+        locale={getDateLocale()}
         selected={shown.from ? { from: shown.from, to: shown.to ?? undefined } : undefined}
         defaultMonth={value.from ?? defaultMonth}
         disabled={disabledMatchers}

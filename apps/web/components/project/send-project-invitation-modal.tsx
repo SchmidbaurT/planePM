@@ -4,12 +4,14 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import { useEffect } from "react";
 import { observer } from "mobx-react";
 import { useForm, Controller, useFieldArray } from "react-hook-form";
 // plane imports
 import { ROLE, EUserPermissions } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import { AddOutline, ChevronDownOutline, CloseOutline } from "@makeplane/propel/icons";
 import { setToast } from "@plane/blocks/toast";
@@ -105,9 +107,9 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
         if (onSuccess) onSuccess();
         onClose();
         setToast({
-          title: "Success!",
+          title: localText("Success!"),
           type: "success",
-          message: "Members added successfully.",
+          message: localText("Members added successfully."),
         });
       })
       .catch((error) => {
@@ -206,7 +208,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                             onChange={(val: string) => handleMemberChange(index, val, onChange)}
                             variant="select-lg"
                             memberIds={uninvitedPeople}
-                            placeholder="Select co-worker"
+                            placeholder={localText("Select co-worker")}
                           />
                         )}
                       />
@@ -232,8 +234,8 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                   value={roleOptions.find((role) => role.key === value) ?? null}
                                   onChange={(key) => onChange(parseInt(key))}
                                   getOptionValue={(role) => String(role.key)}
-                                  getOptionLabel={(role) => role.label}
-                                  placeholder="Select role"
+                                  getOptionLabel={(role) => localText(role.label)}
+                                  placeholder={localText("Select role")}
                                   showSearch={false}
                                   pinSelected={false}
                                 >
@@ -243,7 +245,7 @@ export const SendProjectInvitationModal = observer(function SendProjectInvitatio
                                     tooltip={{ emptyContent: "Select role" }}
                                   >
                                     <span className="min-w-0 grow truncate text-left capitalize">
-                                      {value ? ROLE[value] : "Select role"}
+                                      {value ? localText(ROLE[value]) : localText("Select role")}
                                     </span>
                                   </Select.Trigger>
                                 </Select>

@@ -10,7 +10,7 @@ import { useTheme } from "next-themes";
 // plane imports
 import type { I_THEME_OPTION } from "@plane/constants";
 import { THEME_OPTIONS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setPromiseToast } from "@plane/blocks/toast";
 import { applyCustomTheme } from "@plane/utils";
 // components
@@ -63,11 +63,11 @@ export const ThemeSwitcher = observer(function ThemeSwitcher(props: {
         setPromiseToast(updatePromise, {
           loading: "Updating theme...",
           success: {
-            title: "Theme updated",
+            title: localText("Theme updated"),
             message: () => "Reloading to apply changes...",
           },
           error: {
-            title: "Error!",
+            title: localText("Error!"),
             message: () => "Failed to update theme. Please try again.",
           },
         });

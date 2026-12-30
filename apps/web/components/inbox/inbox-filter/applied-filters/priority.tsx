@@ -6,7 +6,7 @@
 
 import { observer } from "mobx-react";
 import { ISSUE_PRIORITIES } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { PriorityIcon } from "@plane/blocks/icons";
 import { Icon } from "@makeplane/propel/components/icon";
 import { IconButton } from "@makeplane/propel/components/icon-button";
@@ -42,8 +42,8 @@ export const InboxIssueAppliedFiltersPriority = observer(function InboxIssueAppl
             key={value}
             variant="soft"
             icon={<PriorityIcon priority={optionDetail.key} className="h-3 w-3" />}
-            label={optionDetail.title}
-            ariaLabel={optionDetail.title}
+            label={localText(optionDetail.title)}
+            ariaLabel={localText(optionDetail.title)}
             onRemove={() => handleInboxIssueFilters("priority", handleFilterValue(optionDetail?.key))}
           />
         );

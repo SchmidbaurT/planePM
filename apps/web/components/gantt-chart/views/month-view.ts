@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-unmodified-loop-condition -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { cloneDeep, uniqBy } from "lodash-es";
 // plane imports
 import type { ChartDataType } from "@plane/types";
@@ -146,7 +149,7 @@ export const getMonthsBetweenTwoDates = (startDate: Date, endDate: Date): IMonth
       year: currentYear,
       month: currentMonth,
       monthData: months[currentMonth],
-      title: `${months[currentMonth].title} ${currentYear}`,
+      title: `${localText(months[currentMonth].title)} ${currentYear}`,
       days: getNumberOfDaysInMonth(currentMonth, currentYear),
       today: todayMonth === currentMonth && todayYear === currentYear,
     });

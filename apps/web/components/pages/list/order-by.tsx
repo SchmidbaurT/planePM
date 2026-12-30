@@ -5,7 +5,7 @@
  */
 
 // plane imports
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button as ButtonElement } from "@makeplane/propel/elements/button";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "@makeplane/propel/components/menu";
 // types
@@ -41,13 +41,13 @@ export function PageOrderByDropdown(props: Props) {
           element and Base UI grafts the menu behavior onto it. */}
       <MenuTrigger render={<ButtonElement variant="secondary" size="md" stretch="auto" />}>
         {!isDescending ? <SortAscendingOutline className="size-3" /> : <SortDescendingOutline className="size-3" />}
-        {orderByDetails?.label}
+        {orderByDetails && localText(orderByDetails.label)}
       </MenuTrigger>
       <MenuContent side="bottom" align="end">
         {PAGE_SORTING_KEY_OPTIONS.map((option) => (
           <MenuItem
             key={option.key}
-            label={option.label}
+            label={localText(option.label)}
             selected={sortKey === option.key}
             onClick={() =>
               onChange({

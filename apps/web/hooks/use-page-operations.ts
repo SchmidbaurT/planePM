@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 // plane imports
 import { IS_FAVORITE_MENU_OPEN } from "@plane/constants";
@@ -64,8 +65,8 @@ export const usePageOperations = (
         await copyUrlToClipboard(pageLink);
         setToast({
           type: "success",
-          title: "Link Copied!",
-          message: "Page link copied to clipboard.",
+          title: localText("Link Copied!"),
+          message: localText("Page link copied to clipboard."),
         });
       },
       duplicate: async () => {
@@ -73,14 +74,14 @@ export const usePageOperations = (
           await duplicate();
           setToast({
             type: "success",
-            title: "Success!",
-            message: "Page duplicated successfully.",
+            title: localText("Success!"),
+            message: localText("Page duplicated successfully."),
           });
         } catch (_error) {
           setToast({
             type: "error",
-            title: "Error!",
-            message: "Page could not be duplicated. Please try again later.",
+            title: localText("Error!"),
+            message: localText("Page could not be duplicated. Please try again later."),
           });
         }
       },
@@ -94,13 +95,13 @@ export const usePageOperations = (
           else await executeCollaborativeAction({ type: "sendMessageToServer", message: "make-public" });
           setToast({
             type: "success",
-            title: "Success!",
+            title: localText("Success!"),
             message: `The page has been marked ${changedPageType} and moved to the ${changedPageType} section.`,
           });
         } catch (_error) {
           setToast({
             type: "error",
-            title: "Error!",
+            title: localText("Error!"),
             message: `The page couldn't be marked ${changedPageType}. Please try again.`,
           });
         }
@@ -111,14 +112,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "unarchive" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page restored successfully.",
+              title: localText("Success!"),
+              message: localText("Page restored successfully."),
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be restored. Please try again later.",
+              title: localText("Error!"),
+              message: localText("Page could not be restored. Please try again later."),
             });
           }
         } else {
@@ -126,14 +127,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "archive" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page archived successfully.",
+              title: localText("Success!"),
+              message: localText("Page archived successfully."),
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be archived. Please try again later.",
+              title: localText("Error!"),
+              message: localText("Page could not be archived. Please try again later."),
             });
           }
         }
@@ -144,14 +145,14 @@ export const usePageOperations = (
             await removePageFromFavorites();
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page removed from favorites.",
+              title: localText("Success!"),
+              message: localText("Page removed from favorites."),
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be removed from favorites. Please try again later.",
+              title: localText("Error!"),
+              message: localText("Page could not be removed from favorites. Please try again later."),
             });
           }
         } else {
@@ -160,14 +161,14 @@ export const usePageOperations = (
             if (!isFavoriteMenuOpen) toggleFavoriteMenu(true);
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page added to favorites.",
+              title: localText("Success!"),
+              message: localText("Page added to favorites."),
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be added to favorites. Please try again later.",
+              title: localText("Error!"),
+              message: localText("Page could not be added to favorites. Please try again later."),
             });
           }
         }
@@ -178,14 +179,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "unlock" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page unlocked successfully.",
+              title: localText("Success!"),
+              message: localText("Page unlocked successfully."),
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be unlocked. Please try again later.",
+              title: localText("Error!"),
+              message: localText("Page could not be unlocked. Please try again later."),
             });
           }
         } else {
@@ -193,14 +194,14 @@ export const usePageOperations = (
             await executeCollaborativeAction({ type: "sendMessageToServer", message: "lock" });
             setToast({
               type: "success",
-              title: "Success!",
-              message: "Page locked successfully.",
+              title: localText("Success!"),
+              message: localText("Page locked successfully."),
             });
           } catch (_error) {
             setToast({
               type: "error",
-              title: "Error!",
-              message: "Page could not be locked. Please try again later.",
+              title: localText("Error!"),
+              message: localText("Page could not be locked. Please try again later."),
             });
           }
         }

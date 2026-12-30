@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // constants
 import { DATE_AFTER_FILTER_OPTIONS } from "@plane/constants";
@@ -20,7 +21,7 @@ export const FilterStartDate = observer(function FilterStartDate(props: Props) {
 
   return (
     <DateFilterSubmenu
-      label="Start date"
+      label={localText("Start date")}
       options={DATE_AFTER_FILTER_OPTIONS}
       appliedFilters={appliedFilters}
       onToggleOption={handleUpdate}

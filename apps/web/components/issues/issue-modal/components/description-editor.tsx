@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
+
 import React, { useEffect, useState } from "react";
 import { observer } from "mobx-react";
 import type { Control } from "react-hook-form";
@@ -12,7 +14,7 @@ import { AiStar1Outline } from "@makeplane/propel/icons";
 // plane imports
 import { ETabIndices } from "@plane/constants";
 import type { EditorRefApi } from "@plane/editor";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { setToast } from "@plane/blocks/toast";
 import type { TIssue } from "@plane/types";
 import { EFileAssetType } from "@plane/types";
@@ -98,8 +100,8 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
     } else {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Editor is still processing changes. Please wait before proceeding.",
+        title: localText("Error!"),
+        message: localText("Editor is still processing changes. Please wait before proceeding."),
       });
       event.preventDefault(); // Prevent default action if editor is not ready to discard
     }
@@ -128,7 +130,7 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
         if (res.response === "")
           setToast({
             type: "error",
-            title: "Error!",
+            title: localText("Error!"),
             message:
               "Work item title isn't informative enough to generate the description. Please try with a different title.",
           });
@@ -140,14 +142,14 @@ export const IssueDescriptionEditor = observer(function IssueDescriptionEditor(p
         if (err.status === 429)
           setToast({
             type: "error",
-            title: "Error!",
+            title: localText("Error!"),
             message: error || "You have reached the maximum number of requests of 50 requests per month per user.",
           });
         else
           setToast({
             type: "error",
-            title: "Error!",
-            message: error || "Some error occurred. Please try again.",
+            title: localText("Error!"),
+            message: error || localText("Some error occurred. Please try again."),
           });
       })
       .finally(() => setIAmFeelingLucky(false));

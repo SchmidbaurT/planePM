@@ -4,6 +4,9 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable react-hooks/exhaustive-deps -- unchanged from Plane */
+
+import { localText } from "@plane/i18n";
 import { useEffect } from "react";
 import { observer } from "mobx-react";
 // plane imports
@@ -42,14 +45,14 @@ export const ReadonlyLabels = observer(function ReadonlyLabels(props: TReadonlyL
       {labels && (
         <>
           <Tooltip
-            label={`Labels: ${labels.map((l) => l?.name).join(", ")}`}
+            label={localText("Labels: {names}", { names: labels.map((l) => l?.name).join(", ") })}
             layout="stacked"
             disabled={labels.length === 0 || isMobile}
           >
             <div className="flex h-full items-center gap-1 rounded-sm py-1 text-body-xs-bold">
               <span className="h-2 w-2 flex-shrink-0 rounded-full bg-accent-primary" />
               <span>{value.length}</span>
-              <span>Labels</span>
+              <span>{localText("Labels")}</span>
             </div>
           </Tooltip>
         </>

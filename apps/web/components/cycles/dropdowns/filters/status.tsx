@@ -7,7 +7,7 @@
 import { observer } from "mobx-react";
 // plane imports
 import { CYCLE_STATUS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TCycleGroups } from "@plane/types";
 // components
 import { FilterSubmenu } from "@/components/common/filters/filter-submenu";
@@ -26,7 +26,7 @@ export const FilterStatus = observer(function FilterStatus(props: Props) {
 
   return (
     <FilterSubmenu
-      label="Status of the cycle"
+      label={localText("Status of the cycle")}
       options={options}
       appliedFilters={appliedFilters}
       onToggle={handleUpdate}

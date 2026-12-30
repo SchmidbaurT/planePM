@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useState } from "react";
 import { observer } from "mobx-react";
 // ui
@@ -53,8 +54,8 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
       setButtonLoader(false);
       setToast({
         type: "success",
-        title: "Estimate deleted",
-        message: "Estimate has been removed from your project.",
+        title: localText("Estimate deleted"),
+        message: localText("Estimate has been removed from your project."),
       });
       handleClose();
     } catch (_error) {
@@ -62,7 +63,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
       setToast({
         type: "error",
         title: "Estimate creation failed",
-        message: "We were unable to delete the estimate, please try again.",
+        message: localText("We were unable to delete the estimate, please try again."),
       });
     }
   };
@@ -104,7 +105,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleClose}
             disabled={buttonLoader}
             stretch="auto"
-            label="Cancel"
+            label={localText("Cancel")}
           />
           <Button
             variant="danger"
@@ -112,7 +113,7 @@ export const DeleteEstimateModal = observer(function DeleteEstimateModal(props: 
             onClick={handleDeleteEstimate}
             disabled={buttonLoader}
             stretch="auto"
-            label={buttonLoader ? "Deleting" : "Delete Estimate"}
+            label={buttonLoader ? localText("Deleting") : localText("Delete Estimate")}
           />
         </DialogActions>
       </DialogContent>

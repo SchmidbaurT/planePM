@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // plane imports
 import { MenuCheckboxItem, MenuSeparator } from "@makeplane/propel/components/menu";
@@ -29,7 +30,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
   return (
     <>
       <MenuCheckboxItem
-        label="My projects"
+        label={localText("My projects")}
         checked={!!displayFilters.my_projects}
         onCheckedChange={(checked) => handleDisplayFiltersUpdate({ my_projects: checked })}
       />
@@ -44,7 +45,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* lead */}
       <MemberFilterSubmenu
-        label="Lead"
+        label={localText("Lead")}
         memberIds={memberIds}
         appliedFilters={filters.lead}
         onToggle={(val) => handleFiltersUpdate("lead", val)}
@@ -52,7 +53,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* members */}
       <MemberFilterSubmenu
-        label="Members"
+        label={localText("Members")}
         memberIds={memberIds}
         appliedFilters={filters.members}
         onToggle={(val) => handleFiltersUpdate("members", val)}
@@ -60,7 +61,7 @@ export const ProjectFiltersSelection = observer(function ProjectFiltersSelection
 
       {/* created date */}
       <DateFilterSubmenu
-        label="Created date"
+        label={localText("Created date")}
         options={PROJECT_CREATED_AT_FILTER_OPTIONS}
         appliedFilters={filters.created_at}
         onToggleOption={(val) => handleFiltersUpdate("created_at", val)}

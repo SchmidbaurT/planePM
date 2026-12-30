@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import Link from "next/link";
 import { useTheme } from "next-themes";
@@ -24,11 +25,12 @@ function ProjectSettingsPage() {
   const resolvedPath = resolvedTheme === "dark" ? ProjectDarkEmptyState : ProjectLightEmptyState;
   return (
     <div className="mx-auto flex h-full max-w-[480px] flex-col items-center justify-center gap-4">
-      <img src={resolvedPath} alt="No projects yet" />
-      <div className="text-body-md-semibold text-tertiary">No projects yet</div>
+      <img src={resolvedPath} alt={localText("No projects yet")} />
+      <div className="text-body-md-semibold text-tertiary">{localText("No projects yet")}</div>
       <div className="text-center text-body-xs-regular text-tertiary">
-        Projects act as the foundation for goal-driven work. They let you manage your teams, tasks, and everything you
-        need to get things done.
+        {localText(
+          "Projects act as the foundation for goal-driven work. They let you manage your teams, tasks, and everything you need to get things done."
+        )}
       </div>
       <div className="flex gap-2">
         <ButtonElement
@@ -37,13 +39,13 @@ function ProjectSettingsPage() {
           stretch="auto"
           render={<Link href="https://plane.so/" target="_blank" />}
         >
-          Learn more about projects
+          {localText("Learn more about projects")}
         </ButtonElement>
         <Button
           variant="primary"
           size="sm"
           stretch="auto"
-          label="Start your first project"
+          label={localText("Start your first project")}
           onClick={() => toggleCreateProjectModal(true)}
         />
       </div>

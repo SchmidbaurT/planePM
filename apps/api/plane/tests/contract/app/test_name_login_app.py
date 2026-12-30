@@ -174,6 +174,7 @@ def test_registration_joins_the_only_workspace_as_guest(client, instance):
     assert WorkspaceMember.objects.get(workspace=workspace, member=user).role == 5
     profile = Profile.objects.get(user=user)
     assert (profile.language, profile.is_onboarded, profile.last_workspace_id) == ("de", True, workspace.id)
+    assert profile.start_of_the_week == Profile.MONDAY
 
 
 def test_registration_role_and_workspace_can_be_configured(client, instance, monkeypatch):

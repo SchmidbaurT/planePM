@@ -299,7 +299,9 @@ class Command(BaseCommand):
             )
             person.set_unusable_password()
             person.save()
-            Profile.objects.create(user=person, is_onboarded=True, language="de")
+            Profile.objects.create(
+                user=person, is_onboarded=True, language="de", start_of_the_week=Profile.MONDAY
+            )
         return person
 
     def anlegen(self, konto):
@@ -316,6 +318,7 @@ class Command(BaseCommand):
         # Nach der Anmeldung direkt in den Beispielen landen, ohne Einrichtungsfragen.
         profil, _ = Profile.objects.get_or_create(user=konto)
         profil.last_workspace_id = self.bereich.id
+        profil.start_of_the_week = Profile.MONDAY
         profil.is_onboarded = True
         profil.is_tour_completed = True
         profil.onboarding_step = {

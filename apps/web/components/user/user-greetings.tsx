@@ -20,20 +20,18 @@ export function UserGreetingsView(props: IUserGreetingsView) {
   // current time hook
   const { currentTime } = useCurrentTime();
   // store hooks
-  const { t } = useTranslation();
+  const { t, currentLocale } = useTranslation();
 
   const hour = new Intl.DateTimeFormat("en-US", {
     hour12: false,
     hour: "numeric",
   }).format(currentTime);
 
-  const date = new Intl.DateTimeFormat("en-US", {
-    month: "short",
-    day: "numeric",
-  }).format(currentTime);
-
-  const weekDay = new Intl.DateTimeFormat("en-US", {
+  // Weekday, day and month in the order and spelling of the chosen language
+  const date = new Intl.DateTimeFormat(currentLocale === "de" ? "de-DE" : "en-US", {
     weekday: "long",
+    month: currentLocale === "de" ? "long" : "short",
+    day: "numeric",
   }).format(currentTime);
 
   const timeString = new Intl.DateTimeFormat("en-US", {
@@ -53,7 +51,7 @@ export function UserGreetingsView(props: IUserGreetingsView) {
       <h5 className="flex items-center gap-2 font-medium text-placeholder">
         <div>{greeting === "morning" ? "🌤️" : greeting === "afternoon" ? "🌥️" : "🌙️"}</div>
         <div>
-          {weekDay}, {date} {timeString}
+          {date} {timeString}
         </div>
       </h5>
     </div>

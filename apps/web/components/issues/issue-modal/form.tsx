@@ -15,7 +15,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { ETabIndices, DEFAULT_WORK_ITEM_FORM_VALUES } from "@plane/constants";
 import type { EditorRefApi } from "@plane/editor";
 // i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Button } from "@makeplane/propel/components/button";
 import {
   DialogActions,
@@ -292,8 +292,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
     } catch {
       setToast({
         type: "error",
-        title: "Error!",
-        message: "Failed to move work item to project. Please try again.",
+        title: localText("Error!"),
+        message: localText("Failed to move work item to project. Please try again."),
       });
     } finally {
       setIsMoving(false);
@@ -472,8 +472,8 @@ export const IssueFormRoot = observer(function IssueFormRoot(props: IssueFormPro
                     } else {
                       setToast({
                         type: "error",
-                        title: "Error!",
-                        message: "Editor is still processing changes. Please wait before proceeding.",
+                        title: localText("Error!"),
+                        message: localText("Editor is still processing changes. Please wait before proceeding."),
                       });
                     }
                   }}

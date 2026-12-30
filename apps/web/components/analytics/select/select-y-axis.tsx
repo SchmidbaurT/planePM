@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { useMemo } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
@@ -60,14 +61,14 @@ export const SelectYAxis = observer(function SelectYAxis({ value, onChange, hidd
       value={selected}
       onChange={(val) => onChange(options.find((option) => option.value === val)?.value ?? null)}
       getOptionValue={(option) => option.value}
-      getOptionLabel={(option) => option.label}
+      getOptionLabel={(option) => localText(option.label)}
       showSearch={false}
       pinSelected={false}
     >
       <Select.Trigger variant="select-md" className="w-auto">
         <div className="flex items-center gap-2">
           <ProjectsOutline className="h-3 w-3" />
-          <span>{selected?.label ?? "Add Metric"}</span>
+          <span>{localText(selected?.label ?? "Add Metric")}</span>
         </div>
       </Select.Trigger>
     </Select>

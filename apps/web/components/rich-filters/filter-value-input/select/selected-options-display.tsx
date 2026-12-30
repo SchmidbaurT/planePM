@@ -4,11 +4,14 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import React from "react";
 // plane imports
 import type { SingleOrArray, IFilterOption, TFilterValue } from "@plane/types";
 import { cn, toFilterArray } from "@plane/utils";
 import { EMPTY_FILTER_PLACEHOLDER_TEXT } from "../../shared";
+// local imports
+import { localOptionLabel } from "./shared";
 
 type TSelectedOptionsDisplayProps<V extends TFilterValue> = {
   selectedValue: SingleOrArray<V>;
@@ -34,7 +37,11 @@ export function SelectedOptionsDisplay<V extends TFilterValue>(props: TSelectedO
 
   // When no options are found but we have a fallback text
   if (options.length === 0) {
-    return <span className="text-placeholder">{fallbackText ?? `${selectedArray.length} option(s) selected`}</span>;
+    return (
+      <span className="text-placeholder">
+        {fallbackText ?? localText("{count} option(s) selected", { count: selectedArray.length })}
+      </span>
+    );
   }
 
   return (
@@ -44,7 +51,7 @@ export function SelectedOptionsDisplay<V extends TFilterValue>(props: TSelectedO
           <React.Fragment key={String(option.value)}>
             <div className="flex min-w-0 items-center whitespace-nowrap">
               {option?.icon && <span className={cn("mr-1 shrink-0", option.iconClassName)}>{option.icon}</span>}
-              <span className="max-w-24 truncate">{option?.label}</span>
+              <span className="max-w-24 truncate">{localOptionLabel(option)}</span>
             </div>
             {index < Math.min(displayCount, selectedOptions.length) - 1 && (
               <span className="mx-1 shrink-0 text-tertiary">,</span>
@@ -55,7 +62,7 @@ export function SelectedOptionsDisplay<V extends TFilterValue>(props: TSelectedO
       {remainingCount > 0 && (
         // Was a Headless UI `Transition show appear` doing nothing but a fade-in on mount (Ruling 36).
         <span className="ml-1 shrink-0 animate-fade-in whitespace-nowrap text-tertiary motion-reduce:animate-none">
-          +{remainingCount} more
+          +{localText("{count} more", { count: remainingCount })}
         </span>
       )}
     </div>

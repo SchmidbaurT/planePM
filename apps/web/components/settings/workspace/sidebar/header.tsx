@@ -8,7 +8,7 @@ import { ArrowNarrowLeftOutline } from "@makeplane/propel/icons";
 import { observer } from "mobx-react";
 // plane imports
 import { ROLE_DETAILS } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { IconButton } from "@makeplane/propel/components/icon-button";
 import { Icon } from "@makeplane/propel/components/icon";
 import { WorkspaceAvatar } from "@makeplane/propel/components/workspace-avatar";
@@ -43,7 +43,7 @@ export const WorkspaceSettingsSidebarHeader = observer(function WorkspaceSetting
           aria-label={t("back_to_workspace")}
           onClick={() => router.push(`/${currentWorkspace?.slug}/`)}
         />
-        <p className="truncate">Workspace settings</p>
+        <p className="truncate">{localText("Workspace settings")}</p>
       </div>
       <div className="mt-1.5 flex items-center justify-between gap-2 px-5 py-0.5">
         <div className="flex min-w-0 items-center gap-2 truncate">

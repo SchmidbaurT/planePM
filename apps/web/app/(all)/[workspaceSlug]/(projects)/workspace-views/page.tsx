@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 // plane imports
 import { Input, InputGroup } from "@makeplane/propel/components/input";
 import { DEFAULT_GLOBAL_VIEWS_LIST } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { SearchOutline } from "@makeplane/propel/icons";
 
 // components
@@ -38,8 +38,8 @@ function WorkspaceViewsPage() {
               size="2xl"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
-              aria-label="Search"
+              placeholder={localText("Search")}
+              aria-label={localText("Search")}
             />
           </InputGroup>
         </div>

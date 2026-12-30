@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 // types
 import type { TIssue } from "@plane/types";
@@ -27,7 +28,7 @@ export const SpreadsheetEstimateColumn = observer(function SpreadsheetEstimateCo
         onChange={(data) =>
           onChange(issue, { estimate_point: data }, { changed_property: "estimate_point", change_details: data })
         }
-        placeholder="Estimate"
+        placeholder={localText("Estimate")}
         projectId={issue.project_id ?? undefined}
         disabled={disabled}
         onClose={onClose}

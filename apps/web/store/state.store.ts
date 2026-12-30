@@ -13,6 +13,7 @@ import type { IIntakeState, IState } from "@plane/types";
 // helpers
 import { sortStates } from "@plane/utils";
 // plane web
+import { withLocalStateNames } from "@/helpers/state-name";
 import { ProjectStateService } from "@/services/project/project-state.service";
 import type { RootStore } from "@/store/root.store";
 
@@ -217,7 +218,7 @@ export class StateStore implements IStateStore {
    * @returns
    */
   fetchProjectStates = async (workspaceSlug: string, projectId: string) => {
-    const statesResponse = await this.stateService.getStates(workspaceSlug, projectId);
+    const statesResponse = withLocalStateNames(await this.stateService.getStates(workspaceSlug, projectId));
     runInAction(() => {
       statesResponse.forEach((state) => {
         set(this.stateMap, [state.id], state);
@@ -248,7 +249,7 @@ export class StateStore implements IStateStore {
    * @returns
    */
   fetchWorkspaceStates = async (workspaceSlug: string) => {
-    const statesResponse = await this.stateService.getWorkspaceStates(workspaceSlug);
+    const statesResponse = withLocalStateNames(await this.stateService.getWorkspaceStates(workspaceSlug));
     runInAction(() => {
       statesResponse.forEach((state) => {
         set(this.stateMap, [state.id], state);

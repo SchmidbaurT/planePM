@@ -6,7 +6,7 @@
 
 import Link from "next/link";
 import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 // types
 import type { TPageNavigationTabs } from "@plane/types";
 
@@ -48,7 +48,7 @@ export function PageTabNavigation(props: TPageTabNavigation) {
             <Tab
               key={tab.key}
               value={tab.key}
-              label={tab.label}
+              label={localText(tab.label)}
               nativeButton={false}
               render={
                 <Link

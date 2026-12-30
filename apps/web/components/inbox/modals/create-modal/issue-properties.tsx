@@ -10,7 +10,7 @@ import { ETabIndices } from "@plane/constants";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@makeplane/propel/components/menu";
 import { CalendarOutline, ParentOutline } from "@makeplane/propel/icons";
 import { DateSelect } from "@plane/blocks/property-select";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { ISearchIssueResponse, TIssue } from "@plane/types";
 import { renderFormattedPayloadDate, getDate, getTabIndex } from "@plane/utils";
 // components
@@ -83,7 +83,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
         projectId={projectId}
         value={data?.assignee_ids || []}
         onChange={(assigneeIds) => handleData("assignee_ids", assigneeIds)}
-        placeholder="Assignees"
+        placeholder={localText("Assignees")}
         multiple
         variant={(data?.assignee_ids || []).length ? "avatar-group-md" : "pill-md"}
         tabIndex={getIndex("assignee_ids")}
@@ -105,7 +105,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
           value={getDate(data?.start_date) ?? null}
           onChange={(date) => handleData("start_date", date ? renderFormattedPayloadDate(date) : "")}
           minDate={minDate ?? undefined}
-          placeholder="Start date"
+          placeholder={localText("Start date")}
           icon={<CalendarOutline />}
           weekStartsOn={userProfile?.start_of_the_week}
           clearable
@@ -120,7 +120,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
         value={getDate(data?.target_date) ?? null}
         onChange={(date) => handleData("target_date", date ? renderFormattedPayloadDate(date) : "")}
         minDate={minDate ?? undefined}
-        placeholder="Due date"
+        placeholder={localText("Due date")}
         icon={<CalendarOutline />}
         weekStartsOn={userProfile?.start_of_the_week}
         clearable
@@ -135,7 +135,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
           value={data?.cycle_id || null}
           onChange={(cycleId) => handleData("cycle_id", cycleId)}
           projectId={projectId}
-          placeholder="Cycle"
+          placeholder={localText("Cycle")}
           variant="pill-md"
           tabIndex={getIndex("cycle_id")}
         />
@@ -148,7 +148,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
           projectId={projectId}
           value={data?.module_ids || []}
           onChange={(moduleIds) => handleData("module_ids", moduleIds)}
-          placeholder="Modules"
+          placeholder={localText("Modules")}
           variant="pill-md"
           tabIndex={getIndex("module_ids")}
         />
@@ -161,7 +161,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
           onChange={(estimatePoint) => handleData("estimate_point", estimatePoint)}
           projectId={projectId}
           variant="pill-md"
-          placeholder="Estimate"
+          placeholder={localText("Estimate")}
           tabIndex={getIndex("estimate_point")}
         />
       )}
@@ -187,9 +187,12 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
                   }
                 />
                 <MenuContent side="bottom" align="start">
-                  <MenuItem label="Change parent work item" onClick={() => setParentIssueModalOpen(true)} />
                   <MenuItem
-                    label="Remove parent work item"
+                    label={localText("Change parent work item")}
+                    onClick={() => setParentIssueModalOpen(true)}
+                  />
+                  <MenuItem
+                    label={localText("Remove parent work item")}
                     onClick={() => {
                       handleData("parent_id", "");
                       setSelectedParentIssue(undefined);
@@ -205,7 +208,7 @@ export const InboxIssueProperties = observer(function InboxIssueProperties(props
               onClick={() => setParentIssueModalOpen(true)}
             >
               <ParentOutline className="h-3 w-3 flex-shrink-0" />
-              <span className="whitespace-nowrap">Add parent</span>
+              <span className="whitespace-nowrap">{localText("Add parent")}</span>
             </button>
           )}
 

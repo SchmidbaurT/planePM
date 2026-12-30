@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { localText } from "@plane/i18n";
 import { observer } from "mobx-react";
 import useSWR from "swr";
 // plane imports
@@ -37,11 +38,11 @@ function ProjectViewIssuesPage({ params }: Route.ComponentProps) {
         align="center"
         assetKey="view"
         assetClassName="size-40"
-        title="View does not exist"
-        description="The view you are looking for does not exist or you don't have permission to view it."
+        title={localText("View does not exist")}
+        description={localText("The view you are looking for does not exist or you don't have permission to view it.")}
         actions={[
           {
-            label: "View other views",
+            label: localText("View other views"),
             variant: "primary",
             onClick: () => router.push(`/${workspaceSlug}/projects/${projectId}/views`),
           },

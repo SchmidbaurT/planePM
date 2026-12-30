@@ -4,13 +4,15 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/no-autofocus -- unchanged from Plane */
+
 import { useEffect, useState } from "react";
 import { InputField } from "@makeplane/propel/components/input-field";
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
 import { TextAreaField } from "@makeplane/propel/components/text-area-field";
 import { Button } from "@makeplane/propel/components/button";
 import { ColorSwatchPicker } from "@plane/blocks/common";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { StateGroupIcon } from "@plane/blocks/icons";
 import type { IState, TStateGroups } from "@plane/types";
 
@@ -101,7 +103,7 @@ export function StateForm(props: TStateForm) {
               type="text"
               name="name"
               aria-label={t("name")}
-              placeholder="Name"
+              placeholder={localText("Name")}
               value={formData?.name}
               onChange={(e) => handleFormData("name", e.target.value)}
               maxLength={100}
@@ -120,7 +122,7 @@ export function StateForm(props: TStateForm) {
           id="description"
           name="description"
           aria-label={t("description")}
-          placeholder="Describe this state for your members."
+          placeholder={localText("Describe this state for your members.")}
           value={formData?.description ?? ""}
           onChange={(e) => handleFormData("description", e.target.value)}
           error={errors?.description || undefined}
@@ -132,7 +134,7 @@ export function StateForm(props: TStateForm) {
           variant="secondary"
           size="md"
           stretch="auto"
-          label="Cancel"
+          label={localText("Cancel")}
           disabled={buttonDisabled}
           onClick={onCancel}
         />
