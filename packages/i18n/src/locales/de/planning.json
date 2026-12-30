@@ -91,6 +91,7 @@
     "changed_reload": "Dieser Meilenstein wurde zwischenzeitlich geändert. Vor weiteren Änderungen neu laden.",
     "blocked_state": "Blockiert",
     "blocking_active": "Vor diesem Statuswechsel die blockierenden Arbeitselemente auflösen oder entfernen.",
-    "clear_blockers": "Letzte Blockade entfernen und dieses Arbeitselement nach Backlog zurücksetzen."
+    "clear_blockers": "Letzte Blockade entfernen und dieses Arbeitselement nach Backlog zurücksetzen.",
+    "project_overview": "Projektübersicht"
   }
 }

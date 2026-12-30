@@ -26,6 +26,7 @@ import {
   usePersonalNavigationPreferences,
   useWorkspaceNavigationPreferences,
 } from "@/hooks/use-navigation-preferences";
+import { NotificationAppSidebarOption } from "@/components/workspace-notifications/notification-app-sidebar-option";
 import { SidebarItemBase } from "./sidebar-item";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
@@ -108,9 +109,14 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
         trigger={<span className="text-body-xs-semibold whitespace-nowrap text-tertiary">{t("common.workspace")}</span>}
       >
         <div className="flex w-full flex-col gap-px">
-          {WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.map((item, _index) => (
-            // oxlint-disable-next-line react/no-array-index-key
-            <SidebarItemBase key={`static_${_index}`} item={item} />
+          {WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS.map((item) => (
+            <SidebarItemBase
+              key={item.key}
+              item={item}
+              additionalRender={(key, slug) =>
+                key === "inbox" ? <NotificationAppSidebarOption workspaceSlug={slug} /> : null
+              }
+            />
           ))}
           {sortedNavigationItems.map((item, _index) => (
             // oxlint-disable-next-line react/no-array-index-key

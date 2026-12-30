@@ -91,6 +91,7 @@
     "changed_reload": "Acest reper a fost modificat. Reîncărcați-l înainte de alte modificări.",
     "blocked_state": "Blocat",
     "blocking_active": "Rezolvați sau eliminați elementele de lucru care blochează înainte de schimbarea stării.",
-    "clear_blockers": "Eliminare ultim blocaj și revenire a acestui element de lucru în backlog."
+    "clear_blockers": "Eliminare ultim blocaj și revenire a acestui element de lucru în backlog.",
+    "project_overview": "Prezentare generală a proiectelor"
   }
 }

@@ -91,6 +91,7 @@
     "changed_reload": "Ce jalon a été modifié entre-temps. Rechargez-le avant de le modifier.",
     "blocked_state": "Bloqué",
     "blocking_active": "Résolvez ou retirez les éléments de travail bloquants avant de changer cet état.",
-    "clear_blockers": "Supprimer le dernier blocage et replacer cet élément de travail dans le backlog."
+    "clear_blockers": "Supprimer le dernier blocage et replacer cet élément de travail dans le backlog.",
+    "project_overview": "Aperçu des projets"
   }
 }

@@ -15,6 +15,30 @@ from rest_framework.response import Response
 from rest_framework import status
 
 
+# Plane pins drafts and stickies for everybody and numbers new rows 65535, 75535, ... Ours start one higher, so
+# rows that still have Plane's numbers were never arranged by anyone.
+PLANE_SORT_ORDER = 65535
+SORT_ORDER = PLANE_SORT_ORDER + 1
+SORT_ORDER_STEP = 10000
+
+
+def unpin_untouched_items(user, workspace_id):
+    """Move drafts and stickies to "More" once, for people who have not arranged their sidebar themselves."""
+    keys = WorkspaceUserPreference.UserPreferenceKeys
+    rows = list(
+        WorkspaceUserPreference.objects.filter(
+            user=user, workspace_id=workspace_id, key__in=[keys.DRAFTS, keys.STICKIES, keys.YOUR_WORK]
+        )
+    )
+    is_untouched = all(row.is_pinned and (row.sort_order - PLANE_SORT_ORDER) % SORT_ORDER_STEP == 0 for row in rows)
+    if not rows or not is_untouched:
+        return
+    for row in rows:
+        row.is_pinned = row.key == keys.YOUR_WORK
+        row.sort_order += 1
+    WorkspaceUserPreference.objects.bulk_update(rows, ["is_pinned", "sort_order"])
+
+
 class WorkspaceUserPreferenceViewSet(BaseAPIView):
     model = WorkspaceUserPreference
     use_read_replica = True
@@ -25,6 +49,8 @@ class WorkspaceUserPreferenceViewSet(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
         workspace = Workspace.objects.get(slug=slug)
+
+        unpin_untouched_items(request.user, workspace.id)
 
         get_preference = WorkspaceUserPreference.objects.filter(user=request.user, workspace_id=workspace.id)
 
@@ -42,17 +68,8 @@ class WorkspaceUserPreferenceViewSet(BaseAPIView):
                             key=key,
                             user=request.user,
                             workspace=workspace,
-                            sort_order=(65535 + (i * 10000)),
-                            is_pinned=(
-                                True
-                                if key
-                                in [
-                                    WorkspaceUserPreference.UserPreferenceKeys.DRAFTS,
-                                    WorkspaceUserPreference.UserPreferenceKeys.YOUR_WORK,
-                                    WorkspaceUserPreference.UserPreferenceKeys.STICKIES,
-                                ]
-                                else False
-                            ),
+                            sort_order=(SORT_ORDER + (i * SORT_ORDER_STEP)),
+                            is_pinned=key == WorkspaceUserPreference.UserPreferenceKeys.YOUR_WORK,
                         )
                         for i, key in enumerate(create_preference_keys)
                     ],

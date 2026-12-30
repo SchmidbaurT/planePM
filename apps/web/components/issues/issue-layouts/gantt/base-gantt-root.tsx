@@ -30,6 +30,7 @@ import { useIssuesActions } from "@/hooks/use-issues-actions";
 import { useTimeLineChart } from "@/hooks/use-timeline-chart";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
+import { IssueLayoutEmptyState } from "../empty-states";
 import { IssueLayoutHOC } from "../issue-layout-HOC";
 import { GanttQuickAddIssueButton, QuickAddIssueRoot } from "../quick-add";
 import { IssueGanttBlock, IssueTimelineHierarchyContext } from "./blocks";
@@ -125,6 +126,9 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
     [expanded, hierarchyRows, toggleHierarchy]
   );
   const nextPageResults = issues.getPaginationData(undefined, undefined)?.nextPageResults;
+  // A project without tasks and milestones shows what to do first, like the other views do.
+  const isEmpty =
+    issues.getGroupIssueCount(undefined, undefined, false) === 0 && (!projectId || isEpic || milestones?.length === 0);
 
   const { enableIssueCreation } = issues?.viewFlags || {};
 
@@ -191,58 +195,65 @@ export const BaseGanttRoot = observer(function BaseGanttRoot(props: IBaseGanttRo
               headerHasMilestones={storeType === EIssuesStoreType.PROJECT}
             />
             <div className="min-h-0 flex-1">
-              <GanttChartRoot
-                border={false}
-                title={isEpic ? t("epic.label", { count: 2 }) : t("issue.label", { count: 2 })}
-                loaderTitle={isEpic ? t("epic.label", { count: 2 }) : t("issue.label", { count: 2 })}
-                blockIds={issuesIds}
-                dependencyOverlay={
-                  !isEpic && (
-                    <TimelineDependencies
-                      workspace={workspaceSlug.toString()}
-                      issueIds={ids}
-                      rowIds={issuesIds}
-                      getIssue={getIssueById}
-                    />
-                  )
-                }
-                blockUpdateHandler={updateIssueBlockStructure}
-                blockToRender={(data: TIssue) => <IssueGanttBlock issueId={data.id} isEpic={isEpic} />}
-                // oxlint-disable-next-line no-shadow -- unchanged from Plane
-                sidebarToRender={(props) => <IssueGanttSidebar {...props} showAllBlocks isEpic={isEpic} />}
-                enableBlockLeftResize={isAllowed}
-                enableBlockRightResize={isAllowed}
-                enableBlockMove={isAllowed}
-                enableReorder={expanded.size === 0 && appliedDisplayFilters?.order_by === "sort_order" && isAllowed}
-                enableAddBlock={isAllowed}
-                enableSelection={isBulkOperationsEnabled && isAllowed}
-                quickAdd={quickAdd}
-                loadMoreBlocks={loadMoreIssues}
-                canLoadMoreBlocks={nextPageResults}
-                updateBlockDates={updateBlockDates}
-                showAllBlocks
-                enableDependency
-                isEpic={isEpic}
-                extraRows={milestones?.map((milestone) => ({
-                  id: milestone.id,
-                  sidebar: (
-                    <button
-                      type="button"
-                      className="min-w-0 text-left text-12"
-                      onClick={() => setSelectedMilestone(milestone.id)}
-                      title={`${milestone.name} · ${milestone.owner_name} · ${renderFormattedDate(milestone.target_date)}`}
-                    >
-                      <span className="block truncate font-medium">{milestone.name}</span>
-                      <span className="block truncate text-10 text-secondary">
-                        {milestone.owner_name} · {renderFormattedDate(milestone.target_date)}
-                      </span>
-                    </button>
-                  ),
-                  chart: (
-                    <MilestoneTimelineMarker milestone={milestone} onOpen={() => setSelectedMilestone(milestone.id)} />
-                  ),
-                }))}
-              />
+              {isEmpty ? (
+                <IssueLayoutEmptyState storeType={storeType} />
+              ) : (
+                <GanttChartRoot
+                  border={false}
+                  title={isEpic ? t("epic.label", { count: 2 }) : t("issue.label", { count: 2 })}
+                  loaderTitle={isEpic ? t("epic.label", { count: 2 }) : t("issue.label", { count: 2 })}
+                  blockIds={issuesIds}
+                  dependencyOverlay={
+                    !isEpic && (
+                      <TimelineDependencies
+                        workspace={workspaceSlug.toString()}
+                        issueIds={ids}
+                        rowIds={issuesIds}
+                        getIssue={getIssueById}
+                      />
+                    )
+                  }
+                  blockUpdateHandler={updateIssueBlockStructure}
+                  blockToRender={(data: TIssue) => <IssueGanttBlock issueId={data.id} isEpic={isEpic} />}
+                  // oxlint-disable-next-line no-shadow -- unchanged from Plane
+                  sidebarToRender={(props) => <IssueGanttSidebar {...props} showAllBlocks isEpic={isEpic} />}
+                  enableBlockLeftResize={isAllowed}
+                  enableBlockRightResize={isAllowed}
+                  enableBlockMove={isAllowed}
+                  enableReorder={expanded.size === 0 && appliedDisplayFilters?.order_by === "sort_order" && isAllowed}
+                  enableAddBlock={isAllowed}
+                  enableSelection={isBulkOperationsEnabled && isAllowed}
+                  quickAdd={quickAdd}
+                  loadMoreBlocks={loadMoreIssues}
+                  canLoadMoreBlocks={nextPageResults}
+                  updateBlockDates={updateBlockDates}
+                  showAllBlocks
+                  enableDependency
+                  isEpic={isEpic}
+                  extraRows={milestones?.map((milestone) => ({
+                    id: milestone.id,
+                    sidebar: (
+                      <button
+                        type="button"
+                        className="min-w-0 text-left text-12"
+                        onClick={() => setSelectedMilestone(milestone.id)}
+                        title={`${milestone.name} · ${milestone.owner_name} · ${renderFormattedDate(milestone.target_date)}`}
+                      >
+                        <span className="block truncate font-medium">{milestone.name}</span>
+                        <span className="block truncate text-10 text-secondary">
+                          {milestone.owner_name} · {renderFormattedDate(milestone.target_date)}
+                        </span>
+                      </button>
+                    ),
+                    chart: (
+                      <MilestoneTimelineMarker
+                        milestone={milestone}
+                        onOpen={() => setSelectedMilestone(milestone.id)}
+                      />
+                    ),
+                  }))}
+                />
+              )}
             </div>
           </div>
         </TimeLineTypeContext.Provider>

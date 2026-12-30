@@ -269,8 +269,15 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     labelTranslationKey: "projects",
     href: `/projects/`,
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
+    highlight: (pathname: string, url: string) => pathname === url,
+  },
+  "project-overview": {
+    key: "project_overview",
+    labelTranslationKey: "planning.project_overview",
+    href: `/projects/timeline/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) =>
-      pathname === url || pathname.startsWith(`${url}dashboard`) || pathname.startsWith(`${url}timeline`),
+      pathname.startsWith(url) || pathname.startsWith(url.replace("timeline", "dashboard")),
   },
   resources: {
     key: "resources",
@@ -287,7 +294,16 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarN
 
 export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["projects"],
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["project-overview"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["resources"],
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["inbox"],
+];
+
+/** Personal pages that are listed under "More", so they stay within reach when they are not pinned. */
+export const WORKSPACE_SIDEBAR_PERSONAL_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["your-work"],
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["drafts"],
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["stickies"],
 ];
 
 export const IS_FAVORITE_MENU_OPEN = "is_favorite_menu_open";

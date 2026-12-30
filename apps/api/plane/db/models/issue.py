@@ -59,13 +59,14 @@ def get_default_filters():
 
 
 def get_default_display_filters():
+    # Used for project views nobody has set up yet: they open as a schedule, in an order that stays put while planning.
     return {
         "group_by": None,
-        "order_by": "-created_at",
+        "order_by": "sort_order",
         "type": None,
         "sub_issue": True,
         "show_empty_groups": True,
-        "layout": "list",
+        "layout": "gantt_chart",
         "calendar_date_range": "",
     }
 

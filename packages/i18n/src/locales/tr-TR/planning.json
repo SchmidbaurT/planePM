@@ -91,6 +91,7 @@
     "changed_reload": "Bu kilometre taşı değiştirildi. Düzenlemeden önce yeniden yükleyiniz.",
     "blocked_state": "Engellendi",
     "blocking_active": "Bu durumu değiştirmeden önce engelleyen iş öğelerini çözünüz veya kaldırınız.",
-    "clear_blockers": "Son engeli kaldır ve bu iş öğesini iş listesine geri gönder."
+    "clear_blockers": "Son engeli kaldır ve bu iş öğesini iş listesine geri gönder.",
+    "project_overview": "Proje genel bakışı"
   }
 }

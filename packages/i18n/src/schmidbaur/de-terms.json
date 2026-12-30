@@ -51,7 +51,8 @@
     "exporter.excel.description": "Aufgaben in Excel exportieren.",
     "exporter.xlsx.description": "Aufgaben in Excel exportieren.",
     "exporter.json.description": "Aufgaben in JSON exportieren.",
-    "target_date": "Fälligkeitsdatum"
+    "target_date": "Fälligkeitsdatum",
+    "create_more": "Weitere anlegen"
   },
   "cycle": {
     "active_cycle.empty_state.progress.title": "Fügen Sie Aufgaben hinzu, um den Fortschritt zu verfolgen",
@@ -65,9 +66,9 @@
   },
   "empty-state": {
     "common_empty_state.progress.description": "Beginnen Sie mit dem Festlegen von Eigenschaftswerten in Aufgaben, um hier Fortschrittsmetriken zu sehen.",
-    "project_empty_state.work_items.title": "Beginnen Sie mit Ihrer ersten Aufgabe.",
-    "project_empty_state.work_items.description": "Aufgaben sind die Bausteine Ihres Projekts — weisen Sie Eigentümer zu, setzen Sie Prioritäten und verfolgen Sie den Fortschritt einfach.",
-    "project_empty_state.work_items.cta_primary": "Erstellen Sie Ihre erste Aufgabe",
+    "project_empty_state.work_items.title": "Noch keine Aufgaben",
+    "project_empty_state.work_items.description": "Legen Sie an, was zu tun ist, mit Zeitraum und Verantwortlichen.",
+    "project_empty_state.work_items.cta_primary": "Erste Aufgabe anlegen",
     "project_empty_state.cycle_work_items.title": "Keine Aufgaben in diesem Zyklus anzuzeigen",
     "project_empty_state.cycle_work_items.description": "Erstellen Sie Aufgaben, um den Fortschritt Ihres Teams in diesem Zyklus zu überwachen und Ihre Ziele rechtzeitig zu erreichen.",
     "project_empty_state.cycle_work_items.cta_primary": "Aufgabe erstellen",
