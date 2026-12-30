@@ -24,7 +24,7 @@ from plane.app.views import (
 
 
 urlpatterns = [
-        path("workspaces/<str:slug>/blocking-work-items/", BlockingWorkItemsEndpoint.as_view()),
+    path("workspaces/<str:slug>/blocking-work-items/", BlockingWorkItemsEndpoint.as_view()),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/milestone-work-items/",
         ProjectMilestonesEndpoint.as_view(),

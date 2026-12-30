@@ -278,6 +278,7 @@ class IssueRelationViewSet(BaseViewSet):
 
         project = Project.objects.get(pk=project_id)
         from plane.utils.resource_booking import lock_resource_workspace
+
         lock_resource_workspace(project.workspace_id)
         from plane.db.models import Workspace
 
@@ -316,15 +317,40 @@ class IssueRelationViewSet(BaseViewSet):
         issues = sorted(visible.filter(pk__in=issues).values_list("id", flat=True), key=str)
         if relation_type in ("blocked_by", "blocking"):
             from plane.utils.issue_blocking import set_blockers
+
             if relation_type == "blocked_by":
                 target = get_object_or_404(visible, pk=issue_id, project=project)
-                current = set(IssueRelation.objects.filter(issue=target, relation_type="blocked_by").values_list("related_issue_id", flat=True))
+                current = set(
+                    IssueRelation.objects.filter(issue=target, relation_type="blocked_by").values_list(
+                        "related_issue_id", flat=True
+                    )
+                )
                 set_blockers(target, current | set(issues), request.user)
-                return Response(IssueRelationSerializer(IssueRelation.objects.filter(issue=target, related_issue_id__in=issues, relation_type="blocked_by"), many=True).data, status=201)
+                return Response(
+                    IssueRelationSerializer(
+                        IssueRelation.objects.filter(
+                            issue=target, related_issue_id__in=issues, relation_type="blocked_by"
+                        ),
+                        many=True,
+                    ).data,
+                    status=201,
+                )
             for target in visible.filter(pk__in=issues):
-                current = set(IssueRelation.objects.filter(issue=target, relation_type="blocked_by").values_list("related_issue_id", flat=True))
+                current = set(
+                    IssueRelation.objects.filter(issue=target, relation_type="blocked_by").values_list(
+                        "related_issue_id", flat=True
+                    )
+                )
                 set_blockers(target, current | {UUID(str(issue_id))}, request.user)
-            return Response(RelatedIssueSerializer(IssueRelation.objects.filter(related_issue_id=issue_id, issue_id__in=issues, relation_type="blocked_by"), many=True).data, status=201)
+            return Response(
+                RelatedIssueSerializer(
+                    IssueRelation.objects.filter(
+                        related_issue_id=issue_id, issue_id__in=issues, relation_type="blocked_by"
+                    ),
+                    many=True,
+                ).data,
+                status=201,
+            )
         reverse = relation_type in ["blocking", "start_after", "finish_after", "start_after_finish", "implements"]
         actual = get_actual_relation(relation_type)
         directed = {"blocked_by", "finish_to_start", "start_before", "finish_before"}
@@ -404,6 +430,7 @@ class IssueRelationViewSet(BaseViewSet):
         related_issue = request.data.get("related_issue", None)
         project = get_object_or_404(Project, pk=project_id, workspace__slug=slug)
         from plane.utils.resource_booking import lock_resource_workspace
+
         lock_resource_workspace(project.workspace_id)
 
         # SECURITY: same binding as create() — the URL issue must belong to the URL
@@ -427,14 +454,23 @@ class IssueRelationViewSet(BaseViewSet):
         relation_type = request.data.get("relation_type")
         if relation_type:
             reverse = relation_type in ("blocking", "start_after", "finish_after", "start_after_finish", "implements")
-            issue_relations = issue_relations.filter(relation_type=get_actual_relation(relation_type), issue_id=related_issue if reverse else issue_id, related_issue_id=issue_id if reverse else related_issue)
+            issue_relations = issue_relations.filter(
+                relation_type=get_actual_relation(relation_type),
+                issue_id=related_issue if reverse else issue_id,
+                related_issue_id=issue_id if reverse else related_issue,
+            )
         issue_relations = issue_relations.first()
         if issue_relations is None:
             return Response({"error": "Issue relation not found"}, status=status.HTTP_404_NOT_FOUND)
         if issue_relations.relation_type == "blocked_by":
             from plane.utils.issue_blocking import set_blockers
+
             target = issue_relations.issue
-            remaining = list(IssueRelation.objects.filter(issue=target, relation_type="blocked_by").exclude(pk=issue_relations.pk).values_list("related_issue_id", flat=True))
+            remaining = list(
+                IssueRelation.objects.filter(issue=target, relation_type="blocked_by")
+                .exclude(pk=issue_relations.pk)
+                .values_list("related_issue_id", flat=True)
+            )
             set_blockers(target, remaining, request.user)
             return Response(status=204)
         current_instance = json.dumps(IssueRelationSerializer(issue_relations).data, cls=DjangoJSONEncoder)

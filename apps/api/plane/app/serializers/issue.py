@@ -84,7 +84,9 @@ class IssueProjectLiteSerializer(BaseSerializer):
 ## Find a better approach to save manytomany?
 class IssueCreateSerializer(ResourceIssueSerializerMixin, BaseSerializer):
     expected_updated_at = serializers.DateTimeField(required=False, write_only=True)
-    blocker_issue_ids = serializers.ListField(child=serializers.UUIDField(), required=False, write_only=True, max_length=1000)
+    blocker_issue_ids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, write_only=True, max_length=1000
+    )
     resource_requirements = ResourceRequirementsField(required=False)
     # ids
     state_id = serializers.PrimaryKeyRelatedField(

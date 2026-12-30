@@ -31,9 +31,21 @@ class StateSerializer(BaseSerializer):
         read_only_fields = ["workspace", "project", "default", "is_blocked"]
 
     def validate(self, attrs):
-        if self.instance and self.instance.is_blocked and (attrs.get("group", "started") != "started" or attrs.get("default", False) or attrs.get("color", "#D14343") != "#D14343"):
+        if (
+            self.instance
+            and self.instance.is_blocked
+            and (
+                attrs.get("group", "started") != "started"
+                or attrs.get("default", False)
+                or attrs.get("color", "#D14343") != "#D14343"
+            )
+        ):
             raise serializers.ValidationError({"code": "BLOCKING_SYSTEM_STATE"})
-        if self.instance and self.instance.blocked_release_projects.exists() and attrs.get("group", self.instance.group) != "backlog":
+        if (
+            self.instance
+            and self.instance.blocked_release_projects.exists()
+            and attrs.get("group", self.instance.group) != "backlog"
+        ):
             raise serializers.ValidationError({"code": "BLOCKING_RELEASE_STATE"})
         if attrs.get("group") == StateGroup.TRIAGE.value:
             raise serializers.ValidationError("Cannot create triage state")

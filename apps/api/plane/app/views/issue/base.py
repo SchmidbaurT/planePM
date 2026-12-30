@@ -1152,10 +1152,18 @@ class IssueBulkUpdateDateEndpoint(BaseAPIView):
                     setattr(issue, key, value)
                 if issue.start_date and issue.target_date and issue.start_date > issue.target_date:
                     raise serializers.ValidationError("Start date cannot exceed target date.")
-                transaction.on_commit(partial(issue_activity.delay,
-                    type="issue.activity.updated", requested_data=json.dumps(new_dates, cls=DjangoJSONEncoder),
-                    current_instance=json.dumps(old_dates, cls=DjangoJSONEncoder), issue_id=str(issue.id),
-                    actor_id=str(request.user.id), project_id=str(project_id), epoch=int(timezone.now().timestamp())))
+                transaction.on_commit(
+                    partial(
+                        issue_activity.delay,
+                        type="issue.activity.updated",
+                        requested_data=json.dumps(new_dates, cls=DjangoJSONEncoder),
+                        current_instance=json.dumps(old_dates, cls=DjangoJSONEncoder),
+                        issue_id=str(issue.id),
+                        actor_id=str(request.user.id),
+                        project_id=str(project_id),
+                        epoch=int(timezone.now().timestamp()),
+                    )
+                )
             Issue.objects.bulk_update(issues, ["start_date", "target_date"])
             validate_resource_workspace(project.workspace_id)
         return Response({"message": "Issues updated successfully"}, status=status.HTTP_200_OK)

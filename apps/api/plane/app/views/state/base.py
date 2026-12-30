@@ -93,6 +93,7 @@ class StateViewSet(BaseViewSet):
         from plane.utils.issue_blocking import blocking_states
         from plane.utils.resource_booking import lock_resource_workspace
         from django.db import transaction
+
         with transaction.atomic():
             project = Project.objects.get(pk=project_id, workspace__slug=slug)
             lock_resource_workspace(project.workspace_id)

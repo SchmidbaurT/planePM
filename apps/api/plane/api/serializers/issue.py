@@ -54,7 +54,9 @@ class IssueSerializer(ResourceIssueSerializerMixin, BaseSerializer):
     processing.
     """
 
-    blocker_issue_ids = serializers.ListField(child=serializers.UUIDField(), required=False, write_only=True, max_length=1000)
+    blocker_issue_ids = serializers.ListField(
+        child=serializers.UUIDField(), required=False, write_only=True, max_length=1000
+    )
     resource_requirements = ResourceRequirementsField(required=False)
     assignees = serializers.ListField(
         child=serializers.PrimaryKeyRelatedField(queryset=User.objects.values_list("id", flat=True)),

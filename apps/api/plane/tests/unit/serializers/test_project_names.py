@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 import pytest
 
 from plane.api.serializers.project import ProjectCreateSerializer, ProjectUpdateSerializer
@@ -19,9 +23,7 @@ SPECIAL_NAMES = [
 @pytest.mark.parametrize("serializer_type", [AppProjectSerializer, ProjectCreateSerializer, PublicProjectSerializer])
 @pytest.mark.parametrize("name", SPECIAL_NAMES)
 def test_create_project_preserves_special_characters(workspace, serializer_type, name):
-    serializer = serializer_type(
-        data={"name": name, "identifier": "SPECIAL"}, context={"workspace_id": workspace.id}
-    )
+    serializer = serializer_type(data={"name": name, "identifier": "SPECIAL"}, context={"workspace_id": workspace.id})
     assert serializer.is_valid(), serializer.errors
     project = serializer.save()
     project.refresh_from_db()
@@ -55,9 +57,7 @@ def test_identifier_restrictions_are_unchanged(workspace, serializer_type):
 @pytest.mark.parametrize("serializer_type", [AppProjectSerializer, ProjectCreateSerializer, PublicProjectSerializer])
 @pytest.mark.parametrize("name", ["", "   ", "A" * 256])
 def test_name_remains_required_and_length_limited(workspace, serializer_type, name):
-    serializer = serializer_type(
-        data={"name": name, "identifier": "SPECIAL"}, context={"workspace_id": workspace.id}
-    )
+    serializer = serializer_type(data={"name": name, "identifier": "SPECIAL"}, context={"workspace_id": workspace.id})
     assert not serializer.is_valid()
     assert "name" in serializer.errors
 

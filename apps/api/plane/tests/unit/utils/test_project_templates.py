@@ -1,3 +1,7 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
 from datetime import date
 
 import pytest
@@ -82,7 +86,9 @@ def test_instantiation_remaps_relationships_and_resets_progress(source_project, 
         target_date=date(2026, 10, 4),
     )
     IssueRelation.objects.create(project=source_project, issue=child, related_issue=parent, relation_type="blocked_by")
-    IssueRelation.objects.create(project=source_project, issue=parent, related_issue=child, relation_type="finish_to_start")
+    IssueRelation.objects.create(
+        project=source_project, issue=parent, related_issue=child, relation_type="finish_to_start"
+    )
     ModuleIssue.objects.create(project=source_project, module=Module.objects.get(project=source_project), issue=child)
     cycle = Cycle.objects.create(project=source_project, name="Cycle", owned_by=create_user)
     CycleIssue.objects.create(project=source_project, cycle=cycle, issue=child)
@@ -96,7 +102,10 @@ def test_instantiation_remaps_relationships_and_resets_progress(source_project, 
     assert copied["Child"].completed_at is None
     assert copied["Child"].state.group == "backlog"
     assert copied["Parent"].id != parent.id
-    assert IssueRelation.objects.get(project=project, relation_type="finish_to_start").related_issue_id == copied["Child"].id
+    assert (
+        IssueRelation.objects.get(project=project, relation_type="finish_to_start").related_issue_id
+        == copied["Child"].id
+    )
     assert not IssueRelation.objects.filter(project=project, relation_type="blocked_by").exists()
     assert IssueRelation.objects.filter(project=source_project, relation_type="blocked_by").exists()
     assert ModuleIssue.objects.get(project=project).issue_id == copied["Child"].id

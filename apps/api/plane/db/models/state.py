@@ -11,6 +11,7 @@ from django.db.models import Q
 from .project import ProjectBaseModel
 from plane.db.mixins import SoftDeletionManager
 
+
 class StateGroup(models.TextChoices):
     BACKLOG = "backlog", "Backlog"
     UNSTARTED = "unstarted", "Unstarted"
@@ -109,8 +110,15 @@ class State(ProjectBaseModel):
                 condition=Q(deleted_at__isnull=True),
                 name="state_unique_name_project_when_deleted_at_null",
             ),
-            models.UniqueConstraint(fields=["project"], condition=Q(deleted_at__isnull=True, is_blocked=True), name="state_one_blocked_per_project"),
-            models.CheckConstraint(condition=Q(is_blocked=False) | Q(group="started", default=False), name="state_blocked_is_open_not_default"),
+            models.UniqueConstraint(
+                fields=["project"],
+                condition=Q(deleted_at__isnull=True, is_blocked=True),
+                name="state_one_blocked_per_project",
+            ),
+            models.CheckConstraint(
+                condition=Q(is_blocked=False) | Q(group="started", default=False),
+                name="state_blocked_is_open_not_default",
+            ),
         ]
         verbose_name = "State"
         verbose_name_plural = "States"
