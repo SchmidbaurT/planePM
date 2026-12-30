@@ -167,8 +167,9 @@ export class ProjectStore implements IProjectStore {
     let workspaceProjects = Object.values(this.projectMap).filter(
       (p) =>
         p.workspace === workspaceDetails.id &&
-        (p.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          p.identifier.toLowerCase().includes(searchQuery.toLowerCase())) &&
+        [p.name, p.identifier, ...this.rootStore.projectProfile.getSearchTexts(p.id)].some((text) =>
+          text.toLowerCase().includes(searchQuery.toLowerCase())
+        ) &&
         shouldFilterProject(p, displayFilters, filters)
     );
     workspaceProjects = orderProjects(workspaceProjects, displayFilters.order_by);

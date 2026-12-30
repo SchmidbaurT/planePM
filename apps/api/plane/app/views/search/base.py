@@ -63,7 +63,14 @@ class GlobalSearchEndpoint(BaseAPIView):
         )
 
     def filter_projects(self, query, slug, _project_id, _workspace_search):
-        fields = ["name", "identifier"]
+        # The numbers and the customer are kept in our own table
+        fields = [
+            "name",
+            "identifier",
+            "extension__number_switchgear",
+            "extension__number_systems",
+            "extension__customer__name",
+        ]
         q = Q()
         if query:
             for field in fields:

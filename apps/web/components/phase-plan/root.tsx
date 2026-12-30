@@ -29,6 +29,7 @@ import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 import { IssuePeekOverview } from "@/components/issues/peek-overview";
 import { getMilestoneRows } from "@/components/project/milestone-rows";
 import { useMilestones } from "@/components/project/milestones";
+import { ProjectHead } from "@/components/project-head/project-head";
 // helpers
 import {
   getMovedAlong,
@@ -247,6 +248,7 @@ export const PhasePlanRoot = observer(function PhasePlanRoot({ workspaceSlug, pr
           />
         }
       />
+      <ProjectHead />
       <ContentWrapper>
         {error ? (
           <p role="alert" className="p-5 text-13 text-danger-primary">

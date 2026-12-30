@@ -104,6 +104,20 @@ class ProjectExtension(models.Model):
         MOVE = "move", "Move what follows at once"
         WARN = "warn", "Only warn"
 
+    class Kind(models.TextChoices):
+        CONTAINER = "container", "Container"
+        CRANE_CABIN = "crane_cabin", "Crane cabin"
+        CABINET = "cabinet", "Control cabinet"
+        OTHER = "other", "Other"
+
+    class Corrosion(models.TextChoices):
+        C1 = "C1"
+        C2 = "C2"
+        C3 = "C3"
+        C4 = "C4"
+        C5 = "C5"
+        CX = "CX"
+
     project = models.OneToOneField(
         "db.Project", on_delete=models.CASCADE, primary_key=True, related_name="extension", db_constraint=False
     )
@@ -115,10 +129,56 @@ class ProjectExtension(models.Model):
     )
     # Whether the logo of the customer is shown instead of the symbol of the project
     uses_customer_logo = models.BooleanField(default=True, db_default=True)
+    # Each of the two companies has a number of its own for the project. Text because of leading zeros and dashes.
+    number_switchgear = models.CharField(max_length=40, blank=True, db_default="")
+    number_systems = models.CharField(max_length=40, blank=True, db_default="")
+    kind = models.CharField(max_length=20, choices=Kind.choices, blank=True, db_default="")
+    # Category according to ISO 12944
+    corrosion = models.CharField(max_length=2, choices=Corrosion.choices, blank=True, db_default="")
+    corrosion_note = models.CharField(max_length=200, blank=True, db_default="")
+    # Only the four digits
+    color_ral = models.CharField(max_length=4, blank=True, db_default="", validators=[RegexValidator(r"^\d{4}$")])
+    color_note = models.CharField(max_length=200, blank=True, db_default="")
+    # The approval of the customer. Without a time there is none yet.
+    approved_at = models.DateTimeField(null=True, blank=True)
+    # The foreign key is created in the migration with ON DELETE SET NULL
+    approved_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_constraint=False,
+    )
+    approval_note = models.CharField(max_length=500, blank=True, db_default="")
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "schmidbaur_project_extensions"
+
+
+class ProjectChange(models.Model):
+    """Who has changed one of our own details of a project, when, and from what to what."""
+
+    id = models.BigAutoField(primary_key=True)
+    # The foreign keys are created in the migration, see IssueExtension
+    project = models.ForeignKey(
+        "db.Project", on_delete=models.CASCADE, related_name="detail_changes", db_constraint=False
+    )
+    field = models.CharField(max_length=30)
+    before = models.TextField(blank=True)
+    after = models.TextField(blank=True)
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name="+", db_constraint=False
+    )
+    # Stays when the account is gone
+    actor_name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "schmidbaur_project_changes"
+        ordering = ("-created_at", "-id")
+        indexes = [models.Index(fields=["project", "-created_at"], name="schmidbaur_project_changes_idx")]
 
 
 class MilestoneExtension(models.Model):

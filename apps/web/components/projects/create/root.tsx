@@ -13,14 +13,17 @@ import { setToast } from "@plane/blocks/toast";
 import { EFileAssetType } from "@plane/types";
 // components
 import ProjectCommonAttributes from "@/components/project/create/common-attributes";
+import { ProjectDetailFields } from "@/components/project-head/detail-fields";
 import ProjectCreateHeader from "@/components/project/create/header";
 import ProjectCreateButtons from "@/components/project/create/project-create-buttons";
 // hooks
 import { getCoverImageType, uploadCoverImage } from "@/helpers/cover-image.helper";
+import { getDetailsError } from "@/helpers/project-details";
 import { useProject } from "@/hooks/store/use-project";
+import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // plane web types
-import type { TProject } from "@plane/types";
+import type { TProject, TProjectProfileInput } from "@plane/types";
 import { ProjectAttributes } from "./attributes";
 import { getProjectFormValues } from "./utils";
 import { ProjectTemplatePicker, TemplateError } from "@/components/project/templates";
@@ -69,6 +72,9 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
     });
   };
 
+  const [details, setDetails] = useState<TProjectProfileInput>({});
+  const { updateProfile } = useProjectProfile();
+
   const onSubmit = async (formData: Partial<TProject>) => {
     setTemplateError(undefined);
     // Upper case identifier
@@ -111,6 +117,15 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
           await updateCoverImageStatus(res.id, coverImage);
           await updateProject(workspaceSlug.toString(), res.id, { cover_image_url: coverImage });
         }
+        // The project is there by now, so what is wrong with its details is only reported
+        if (Object.values(details).some(Boolean))
+          await updateProfile(workspaceSlug.toString(), res.id, details).catch((failure) =>
+            setToast({
+              type: "warning",
+              title: localText("The project was created without its details"),
+              message: getDetailsError(failure),
+            })
+          );
         setToast({
           type: "success",
           title: t("success"),
@@ -202,6 +217,12 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
                 setShouldAutoSyncIdentifier={setShouldAutoSyncIdentifier}
               />
               <ProjectAttributes isMobile={isMobile} />
+              <ProjectDetailFields
+                workspaceSlug={workspaceSlug.toString()}
+                values={details}
+                onChange={setDetails}
+                isShort
+              />
               <TemplateError error={templateError} />
             </div>
           </form>
