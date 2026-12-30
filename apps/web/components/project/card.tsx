@@ -43,11 +43,13 @@ import { copyUrlToClipboard, cn, getFileURL } from "@plane/utils";
 // hooks
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
+import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { useUserPermissions } from "@/hooks/store/user";
 import { useAppRouter } from "@/hooks/use-app-router";
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // local imports
 import { CoverImage } from "@/components/common/cover-image";
+import { CustomerLogo } from "@/components/customers/customer-logo";
 import { DeleteProjectModal } from "./delete-project-modal";
 import { JoinProjectModal } from "./join-project-modal";
 import { ArchiveRestoreProjectModal } from "./archive-restore-modal";
@@ -87,6 +89,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const { getUserDetails } = useMember();
   const { addProjectToFavorites, removeProjectFromFavorites } = useProject();
   const { allowPermissions } = useUserPermissions();
+  const customer = useProjectProfile().getCustomerOf(project.id);
   // hooks
   const { isMobile } = usePlatformOS();
   // derived values
@@ -274,9 +277,13 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
           />
           {/* fades the cover into the card surface below it */}
           <div className="absolute inset-0 rounded-t bg-[linear-gradient(180deg,var(--background-color-layer-transparent-selected)_40%,var(--background-color-layer-2)_100%)]" />
-          <div className="absolute top-3 left-3 grid size-9 place-items-center rounded-md bg-layer-3">
-            <Logo logo={project.logo_props} size={20} />
-          </div>
+          {project.logo_props?.in_use === "image" ? (
+            <CustomerLogo customer={customer} className="absolute top-3 left-3 h-14 w-28 rounded-md" />
+          ) : (
+            <div className="absolute top-3 left-3 grid size-9 place-items-center rounded-md bg-layer-3">
+              <Logo logo={project.logo_props} size={20} />
+            </div>
+          )}
           {(menuItems.length > 0 || showFavorite) && (
             <div
               role="presentation"
@@ -332,7 +339,10 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
             <div className="space-y-1">
               <h3 className="truncate text-body-sm-medium text-primary">{project.name}</h3>
               <div className="flex items-center gap-1.5">
-                <p className="text-caption-md-regular text-secondary">{project.identifier}</p>
+                <p className="truncate text-caption-md-regular text-secondary">
+                  {project.identifier}
+                  {customer && ` · ${customer.name}`}
+                </p>
                 {project.network === 0 && <LockOutline className="size-3 shrink-0 text-icon-secondary" />}
               </div>
             </div>

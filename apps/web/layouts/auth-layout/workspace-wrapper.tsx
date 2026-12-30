@@ -35,6 +35,7 @@ import { useFavorite } from "@/hooks/store/use-favorite";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { usePhase } from "@/hooks/store/use-phase";
+import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspace } from "@/hooks/store/use-workspace";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -62,6 +63,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
     useUserPermissions();
   const { fetchWorkspaceStates } = useProjectState();
   const { fetchPhases } = usePhase();
+  const { fetchProjectProfiles } = useProjectProfile();
   // derived values
   const canPerformWorkspaceMemberActions = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -110,6 +112,11 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
   useSWR(
     workspaceSlug && currentWorkspace ? `WORKSPACE_PHASES_${workspaceSlug.toString()}` : null,
     workspaceSlug && currentWorkspace ? () => fetchPhases(workspaceSlug.toString()) : null
+  );
+  // fetch customers and our own details of the projects
+  useSWR(
+    workspaceSlug && currentWorkspace ? `WORKSPACE_PROJECT_PROFILES_${workspaceSlug.toString()}` : null,
+    workspaceSlug && currentWorkspace ? () => fetchProjectProfiles(workspaceSlug.toString()) : null
   );
   // fetch workspace states
   useSWR(

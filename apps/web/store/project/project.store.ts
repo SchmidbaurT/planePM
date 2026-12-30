@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable promise/always-return -- unchanged from Plane */
 import { sortBy, cloneDeep, update, set } from "lodash-es";
 import { observable, action, computed, makeObservable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
@@ -405,7 +406,9 @@ export class ProjectStore implements IProjectStore {
    */
   getProjectById = computedFn((projectId: string | undefined | null) => {
     const projectInfo = this.projectMap[projectId ?? ""] || undefined;
-    return projectInfo;
+    // Shown instead of the symbol wherever the project is. Writing goes through projectMap, which keeps the symbol.
+    const logo = projectInfo && this.rootStore.projectProfile.getLogoOf(projectInfo.id);
+    return logo ? { ...projectInfo, logo_props: logo } : projectInfo;
   });
 
   /**
@@ -423,10 +426,7 @@ export class ProjectStore implements IProjectStore {
    * @param projectId
    * @returns TPartialProject | null
    */
-  getPartialProjectById = computedFn((projectId: string | undefined | null) => {
-    const projectInfo = this.projectMap[projectId ?? ""] || undefined;
-    return projectInfo;
-  });
+  getPartialProjectById = computedFn((projectId: string | undefined | null) => this.getProjectById(projectId));
 
   /**
    * Returns project identifier using project id
@@ -551,7 +551,7 @@ export class ProjectStore implements IProjectStore {
    * @returns Promise<TProject>
    */
   updateProject = async (workspaceSlug: string, projectId: string, data: Partial<TProject>) => {
-    const projectDetails = cloneDeep(this.getProjectById(projectId));
+    const projectDetails = cloneDeep(this.projectMap[projectId]);
     try {
       runInAction(() => {
         set(this.projectMap, [projectId], { ...projectDetails, ...data });

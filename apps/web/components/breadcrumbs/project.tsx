@@ -29,7 +29,7 @@ export const ProjectBreadcrumb = observer(function ProjectBreadcrumb(props: TPro
   // router
   const router = useAppRouter();
   // store hooks
-  const { joinedProjectIds, getPartialProjectById } = useProject();
+  const { joinedProjectIds, getPartialProjectById, getProjectById } = useProject();
   const currentProjectDetails = getPartialProjectById(projectId);
 
   if (!currentProjectDetails) return null;
@@ -69,7 +69,7 @@ export const ProjectBreadcrumb = observer(function ProjectBreadcrumb(props: TPro
             router.push(`/${workspaceSlug}/projects/${value}/issues`);
           }}
           label={currentProjectDetails.name}
-          icon={<Logo logo={currentProjectDetails.logo_props} size={14} />}
+          icon={<Logo logo={getProjectById(currentProjectDetails.id)?.logo_props} size={14} />}
           handleOnClick={() => {
             if (handleOnClick) handleOnClick();
             else router.push(`/${workspaceSlug}/projects/${currentProjectDetails.id}/issues/`);

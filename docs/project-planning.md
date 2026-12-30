@@ -32,6 +32,14 @@ Bars of work items can be moved like in the timeline, with the same question abo
 
 Agreed periods are part of project templates and are shifted like all other dates; the responsible persons are not copied.
 
+## Customers
+
+**Customers** in the sidebar lists the customers of the workspace with their SAP number, contact person, logo, and projects. Members edit it, guests only ever get the name and logo of customers whose projects they can see. A customer with projects cannot be deleted, only set to inactive; it stays with its projects then but is not offered for new ones.
+
+A project is assigned to a customer in its settings. From then on the logo of the customer stands for the project wherever the project is shown. The project keeps its own symbol, which returns when the logo is switched off there or the customer is removed. A new logo shows in all projects at once, as it is never copied.
+
+The browser draws every logo anew as a PNG of 512 pixels at the most before it is sent, so an SVG can be chosen but never reaches the server. The server only accepts PNG, JPEG, and WebP up to 500 KB, going by their content. Logos are kept in the database and are part of its backup.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

@@ -59,6 +59,7 @@ import { ProjectPageStore } from "./pages/project-page.store";
 import type { IProjectRootStore } from "./project";
 import { ProjectRootStore } from "./project";
 import { PhaseStore } from "./phase.store";
+import { ProjectProfileStore } from "./project-profile.store";
 import { ScheduleStore } from "./schedule.store";
 import type { IProjectViewStore } from "./project-view.store";
 import { ProjectViewStore } from "./project-view.store";
@@ -88,6 +89,7 @@ export class CoreRootStore {
   state: IStateStore;
   label: ILabelStore;
   phase: PhaseStore;
+  projectProfile: ProjectProfileStore;
   schedule: ScheduleStore;
   dashboard: IDashboardStore;
   analytics: IAnalyticsStore;
@@ -127,6 +129,7 @@ export class CoreRootStore {
     this.state = new StateStore(this);
     this.label = new LabelStore(this);
     this.phase = new PhaseStore();
+    this.projectProfile = new ProjectProfileStore();
     this.schedule = new ScheduleStore(this);
     this.dashboard = new DashboardStore(this);
     this.multipleSelect = new MultipleSelectStore();
@@ -164,6 +167,7 @@ export class CoreRootStore {
     this.state = new StateStore(this);
     this.label = new LabelStore(this);
     this.phase = new PhaseStore();
+    this.projectProfile = new ProjectProfileStore();
     this.schedule = new ScheduleStore(this);
     this.dashboard = new DashboardStore(this);
     this.projectInbox = new ProjectInboxStore(this);

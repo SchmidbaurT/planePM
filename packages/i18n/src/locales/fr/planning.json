@@ -96,6 +96,7 @@
     "phase": "Phase",
     "phases": "Phases",
     "project_plan": "Plan du projet",
-    "work_calendar": "Calendrier de travail"
+    "work_calendar": "Calendrier de travail",
+    "customers": "Clients"
   }
 }

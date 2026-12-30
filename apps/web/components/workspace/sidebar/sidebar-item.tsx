@@ -54,6 +54,7 @@ export const SidebarItemBase = observer(function SidebarItemBase({
     "projects",
     "project_overview",
     "resources",
+    "customers",
     "inbox",
     "your_work",
     "stickies",

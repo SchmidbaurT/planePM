@@ -12,6 +12,8 @@ Kunden, Personen und Projekte sind frei erfunden.
 
 # Python imports
 import os
+import struct
+import zlib
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from functools import cache
@@ -46,7 +48,14 @@ from plane.db.models import (
     WorkspaceResource,
 )
 from plane.license.models import InstanceAdmin
-from plane.schmidbaur.models import CalendarEntry, IssueExtension, MilestoneExtension, ProjectPhase
+from plane.schmidbaur.models import (
+    CalendarEntry,
+    Customer,
+    IssueExtension,
+    MilestoneExtension,
+    ProjectExtension,
+    ProjectPhase,
+)
 from plane.utils.phases import create_default_phases
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
@@ -57,6 +66,18 @@ NAME = "Beispielbetrieb"
 ZEITZONE = "Europe/Berlin"
 # ".invalid" ist für Beispiele reserviert, dorthin kann nie eine E-Mail gehen.
 MAIL_ENDUNG = "beispiel.invalid"
+
+# Nummer, Ansprechpartner und die Farben ihres gezeichneten Logos. Alles erfunden.
+KUNDEN = {
+    "Musterkunde Energie": ("0010004711", "Petra Muster", (0, 94, 162), (255, 184, 28)),
+    "Beispiel Netze": ("0010004712", "Olaf Beispiel", (0, 122, 83), (164, 210, 51)),
+    "Speicher Mustertal": ("0010004713", "Inga Test", (178, 34, 52), (45, 52, 64)),
+    "Hafenbetrieb Probe": ("0010004714", "Karl Probe", (94, 53, 177), (38, 166, 154)),
+    "Werft Beispiel": ("0010004715", "Uta Entwurf", (191, 87, 0), (33, 33, 33)),
+    "Stahlwerk Muster": ("0010004716", "Jan Vorlage", (21, 101, 192), (239, 83, 80)),
+    "Wasserwerk Probe": ("0010004717", "Mia Muster", (85, 107, 47), (205, 133, 63)),
+    "Kieswerk Beispiel": ("0010004718", "Tom Test", (0, 131, 143), (255, 167, 38)),
+}
 
 KOLLEGEN = [("Anna", "Muster"), ("Ben", "Beispiel"), ("Clara", "Test"), ("David", "Probe"), ("Eva", "Entwurf")]
 
@@ -252,6 +273,25 @@ PROJEKTE = [
 ]
 
 
+def logo(farbe, akzent, breite=240, hoehe=120):
+    """Ein einfaches PNG mit durchsichtigem Grund: ein Kreis und zwei Balken."""
+
+    def punkt(x, y):
+        if (x - 60) ** 2 + (y - 60) ** 2 <= 48**2:
+            return (*farbe, 255) if x + y < 120 else (*akzent, 255)
+        if 124 <= x < 228 and (36 <= y < 56 or 68 <= y < 82):
+            return (*(farbe if y < 60 else akzent), 255)
+        return (0, 0, 0, 0)
+
+    zeilen = b"".join(b"\0" + bytes(wert for x in range(breite) for wert in punkt(x, y)) for y in range(hoehe))
+
+    def block(art, daten):
+        return struct.pack(">I", len(daten)) + art + daten + struct.pack(">I", zlib.crc32(art + daten))
+
+    kopf = struct.pack(">IIBBBBB", breite, hoehe, 8, 6, 0, 0, 0)
+    return b"\x89PNG\r\n\x1a\n" + block(b"IHDR", kopf) + block(b"IDAT", zlib.compress(zeilen)) + block(b"IEND", b"")
+
+
 @cache
 def feiertage(jahr):
     return {datum(jahr) for _, datum in HOLIDAYS.values()}
@@ -374,6 +414,20 @@ class Command(BaseCommand):
             ):
                 CalendarEntry.objects.create(workspace=self.bereich, name=name, start_date=start, end_date=ende)
 
+        self.kunden = {
+            name: Customer.objects.create(
+                workspace=self.bereich,
+                name=name,
+                number=nummer,
+                contact_name=person,
+                contact_email=f"{person.lower().replace(' ', '.')}@example.com",
+                logo=logo(farbe, akzent),
+                logo_type="image/png",
+                logo_version=nummer,
+            )
+            for name, (nummer, person, farbe, akzent) in KUNDEN.items()
+        }
+
         projekte = [self.projekt(nummer, daten) for nummer, daten in enumerate(PROJEKTE)]
         self.wartung("Laserschneidanlage", 2, "Jährliche Wartung")
         capture_project_template(
@@ -392,6 +446,7 @@ class Command(BaseCommand):
             page_view=False,
             logo_props={"in_use": "icon", "icon": {"name": "package_2", "color": "#60646C"}},
         )
+        ProjectExtension.objects.create(project=projekt, customer=self.kunden[daten["kunde"]])
         ProjectMember.objects.create(project=projekt, member=self.konto_admin, role=20)
         for person in self.team:
             ProjectMember.objects.create(project=projekt, member=person, role=20 if person == leitung else 15)
