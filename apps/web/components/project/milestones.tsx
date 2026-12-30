@@ -183,7 +183,7 @@ function MilestoneWorkItemPicker({
                 >
                   <input
                     type="checkbox"
-                    aria-label={item.name}
+                    aria-label={`${item.identifier} ${item.name}`}
                     checked={false}
                     disabled={disabled || search.trim() !== query}
                     onChange={() => select(item)}
