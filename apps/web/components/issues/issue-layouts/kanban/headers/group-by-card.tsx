@@ -93,7 +93,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
   if (isCollapsed)
     return (
       <span className={cn("flex shrink-0 items-center gap-1", !sub_group_by && "flex-col")}>
-        <span className="flex size-5 shrink-0 items-center justify-center overflow-hidden rounded-xs">
+        <span className="flex h-5 min-w-5 shrink-0 items-center justify-center overflow-hidden rounded-xs">
           {icon ? icon : <CircleOutline width={16} height={16} />}
         </span>
         {!sub_group_by && (
@@ -130,7 +130,7 @@ export const HeaderGroupByCard = observer(function HeaderGroupByCard(props: IHea
         />
       )}
       <div className="relative flex w-full flex-shrink-0 flex-row items-center gap-1">
-        <div className="flex size-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
+        <div className="flex h-5 min-w-5 flex-shrink-0 items-center justify-center overflow-hidden rounded-xs">
           {icon ? icon : <CircleOutline width={16} height={16} />}
         </div>
 

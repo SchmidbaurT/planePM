@@ -128,6 +128,7 @@ export const ISSUE_GROUP_BY_KEY: Record<TIssueDisplayFilterOptions, keyof TIssue
   target_date: "target_date",
   cycle: "cycle_id",
   module: "module_ids",
+  phase: "phase_id",
   team_project: "project_id",
 };
 
@@ -135,6 +136,7 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   project: "project_id",
   cycle: "cycle_id",
   module: "module_ids",
+  phase: "phase_id",
   state: "state_id",
   "state_detail.group": "state__group", // state_detail.group is only being used for state_group display,
   priority: "priority",
@@ -178,6 +180,8 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-sub_issues_count": "sub_issues_count",
   progress: "progress",
   "-progress": "progress",
+  phase_order: "phase_id",
+  "-phase_order": "phase_id",
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
@@ -617,6 +621,7 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         this.updateIssueList(refreshed, { ...issueBeforeUpdate, ...data } as TIssue);
       }
 
+      this.passOnPhase(workspaceSlug, projectId, issueId, data);
       if (isProgressAffected(data))
         this.rootIssueStore.issues.refreshProgress(workspaceSlug, projectId, [issueId, issueBeforeUpdate?.parent_id]);
 
@@ -628,6 +633,22 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
       this.updateIssueList(issueBeforeUpdate, { ...issueBeforeUpdate, ...data } as TIssue);
       throw error;
     }
+  }
+
+  /** Shows at once what the server does: work items below without a phase take over the one of their parent. */
+  private passOnPhase(workspaceSlug: string, projectId: string, issueId: string, data: Partial<TIssue>) {
+    if (!data.phase_id && !data.parent_id) return;
+    const { getIssueById, issuesMap } = this.rootIssueStore.issues;
+    const phaseId = data.phase_id ?? getIssueById(data.parent_id ?? "")?.phase_id;
+    if (!phaseId) return;
+    const visit = (id: string, seen: string[]) => {
+      if (!getIssueById(id)?.phase_id)
+        void this.issueUpdate(workspaceSlug, projectId, id, { phase_id: phaseId }, false);
+      Object.values(issuesMap)
+        .filter((issue) => issue.parent_id === id && !seen.includes(issue.id))
+        .forEach((issue) => visit(issue.id, [...seen, issue.id]));
+    };
+    visit(issueId, [issueId]);
   }
 
   /**
@@ -1969,6 +1990,18 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         return getIssueIds(orderBy(array, "progress"));
       case "-progress":
         return getIssueIds(orderBy(array, "progress", ["desc"]));
+
+      case "phase_order":
+      case "-phase_order": {
+        // Work items without a phase come last either way, as they do from the server
+        const isDescending = key === "-phase_order";
+        const position = (issue: TIssue) => {
+          const phase = this.rootIssueStore.rootStore.phase.getPhaseById(issue.phase_id);
+          if (!phase) return Infinity;
+          return isDescending ? -phase.sort_order : phase.sort_order;
+        };
+        return getIssueIds(orderBy(array, position));
+      }
 
       // Array
       case "labels__name":

@@ -45,6 +45,7 @@ from plane.db.models import (
     IssueType,
 )
 from plane.db.models.issue_type import ProjectIssueType
+from plane.schmidbaur.models import IssueExtension, Phase
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
 from plane.utils.html_processor import strip_tags
 
@@ -248,6 +249,9 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         "page_labels": list(PageLabel.objects.filter(page_id__in=page_ids).values("page_id", "label_id")),
         "issue_types": list(
             ProjectIssueType.objects.filter(project=project).values("issue_type_id", "level", "is_default")
+        ),
+        "phases": list(
+            IssueExtension.objects.filter(issue__in=issues, phase__isnull=False).values("issue_id", "phase_id")
         ),
         "links": list(IssueLink.objects.filter(issue__in=issues).values("issue_id", "title", "url", "metadata")),
     }
@@ -482,6 +486,17 @@ def instantiate_project_template(
     Issue.objects.bulk_create(issues, batch_size=500)
     IssueSequence.objects.bulk_create(
         [IssueSequence(issue=issue, sequence=issue.sequence_id, **project_audit) for issue in issues], batch_size=500
+    )
+    # Templates from before there were phases have none, and a phase may have been switched off since
+    phases = Phase.objects.filter(workspace_id=project.workspace_id, is_active=True)
+    phase_ids = {str(phase_id) for phase_id in phases.values_list("id", flat=True)}
+    IssueExtension.objects.bulk_create(
+        [
+            IssueExtension(issue_id=id_map[item["issue_id"]], phase_id=item["phase_id"])
+            for item in snapshot.get("phases", [])
+            if item["phase_id"] in phase_ids
+        ],
+        batch_size=500,
     )
     global_label_ids = {
         item["label_id"]

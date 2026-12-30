@@ -8,6 +8,7 @@ export * from "./cycle";
 export * from "./date";
 export * from "./label";
 export * from "./module";
+export * from "./phase";
 export * from "./priority";
 export * from "./progress";
 export * from "./project";

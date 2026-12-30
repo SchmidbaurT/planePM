@@ -161,6 +161,9 @@ class IssueFilterSet(BaseFilterSet):
     state_group = filters.CharFilter(field_name="state__group")
     state_group__in = CharInFilter(field_name="state__group", lookup_expr="in")
 
+    phase_id = filters.UUIDFilter(field_name="extension__phase_id")
+    phase_id__in = UUIDInFilter(field_name="extension__phase_id", lookup_expr="in")
+
     progress_group = filters.CharFilter(method="filter_progress_group")
     progress_group__in = CharInFilter(method="filter_progress_group", lookup_expr="in")
 

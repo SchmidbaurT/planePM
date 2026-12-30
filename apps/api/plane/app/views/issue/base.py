@@ -76,7 +76,7 @@ from plane.utils.serializers import writable_data
 from plane.utils.issue_filters import issue_filters
 from plane.utils.order_queryset import order_issue_queryset
 from plane.utils.paginator import GroupedOffsetPaginator, SubGroupedOffsetPaginator
-from plane.utils.progress import with_progress
+from plane.utils.progress import with_own_fields
 from plane.utils.timezone_converter import user_timezone_converter
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
 
@@ -197,6 +197,7 @@ class IssueListEndpoint(BaseAPIView):
                 "assignee_ids",
                 "sub_issues_count",
                 "progress",
+                "phase_id",
                 "is_progress_calculated",
                 "created_at",
                 "updated_at",
@@ -465,6 +466,7 @@ class IssueViewSet(BaseViewSet):
                     "assignee_ids",
                     "sub_issues_count",
                     "progress",
+                    "phase_id",
                     "is_progress_calculated",
                     "created_at",
                     "updated_at",
@@ -913,6 +915,7 @@ class IssuePaginatedViewSet(BaseViewSet):
             "attachment_count",
             "sub_issues_count",
             "progress",
+            "phase_id",
             "is_progress_calculated",
         ]
 
@@ -979,7 +982,7 @@ class IssuePaginatedViewSet(BaseViewSet):
             ),
         )
 
-        queryset = with_progress(queryset)
+        queryset = with_own_fields(queryset)
 
         paginated_data = paginate(
             base_queryset=base_queryset,
@@ -1093,7 +1096,7 @@ class IssueDetailEndpoint(BaseAPIView):
         total_issue_queryset = copy.deepcopy(issue)
 
         # Applying annotations to the issue queryset
-        issue = with_progress(self.apply_annotations(issue))
+        issue = with_own_fields(self.apply_annotations(issue))
 
         order_by_param = request.GET.get("order_by", "-created_at")
 

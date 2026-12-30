@@ -48,7 +48,7 @@ from .. import BaseViewSet
 from plane.db.models import UserFavorite
 from plane.utils.filters import ComplexFilterBackend
 from plane.utils.filters import IssueFilterSet
-from plane.utils.progress import with_progress
+from plane.utils.progress import with_own_fields
 
 
 class WorkspaceViewViewSet(BaseViewSet):
@@ -201,7 +201,7 @@ class WorkspaceViewIssuesViewSet(BaseViewSet):
 
     def apply_annotations(self, issues):
         return (
-            with_progress(issues)
+            with_own_fields(issues)
             .annotate(
                 cycle_id=Subquery(
                     CycleIssue.objects.filter(issue=OuterRef("id"), deleted_at__isnull=True).values("cycle_id")[:1]

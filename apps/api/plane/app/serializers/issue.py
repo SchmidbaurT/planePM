@@ -11,6 +11,7 @@ from django.db import IntegrityError
 # Third Party imports
 from rest_framework import serializers
 from plane.utils.content_validator import validate_reaction_value
+from plane.utils.phases import PhaseIdField
 from plane.utils.progress import ProgressField, is_progress_calculated
 
 # Module imports
@@ -90,6 +91,7 @@ class IssueCreateSerializer(ResourceIssueSerializerMixin, BaseSerializer):
     )
     resource_requirements = ResourceRequirementsField(required=False)
     progress = ProgressField()
+    phase_id = PhaseIdField()
     # ids
     state_id = serializers.PrimaryKeyRelatedField(
         source="state", queryset=State.all_state_objects.all(), required=False, allow_null=True
@@ -815,6 +817,7 @@ class IssueSerializer(DynamicBaseSerializer):
     attachment_count = serializers.IntegerField(read_only=True)
     link_count = serializers.IntegerField(read_only=True)
     progress = ProgressField(read_only=True)
+    phase_id = PhaseIdField(read_only=True)
     is_progress_calculated = serializers.SerializerMethodField()
 
     class Meta:
@@ -838,6 +841,7 @@ class IssueSerializer(DynamicBaseSerializer):
             "assignee_ids",
             "sub_issues_count",
             "progress",
+            "phase_id",
             "is_progress_calculated",
             "created_at",
             "updated_at",
@@ -910,6 +914,7 @@ class IssueListDetailSerializer(serializers.Serializer):
             "attachment_count": instance.attachment_count,
             "link_count": instance.link_count,
             "progress": instance.progress,
+            "phase_id": instance.phase_id,
             "is_progress_calculated": instance.is_progress_calculated,
         }
 

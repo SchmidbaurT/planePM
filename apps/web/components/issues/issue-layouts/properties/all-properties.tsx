@@ -19,6 +19,7 @@ import {
   LinkOutline,
   ModuleOutline,
   StartDateOutline,
+  StackLayersOutline,
   SubWorkItemsOutline,
   TrendUpOutline,
 } from "@makeplane/propel/icons";
@@ -52,6 +53,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { PhaseSelect } from "@/components/phases/phase-select";
 import { ProgressSelect } from "@/components/issues/progress/progress-select";
 import { formatProgress, getShownProgress } from "@/helpers/issue-progress";
 // hooks
@@ -60,6 +62,7 @@ import { useEstimate } from "@/hooks/store/estimates/use-estimate";
 import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useLabel } from "@/hooks/store/use-label";
+import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useUserProfile } from "@/hooks/store/user";
@@ -123,6 +126,7 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
   );
   const { getCycleNameById } = useCycle();
   const { getStateById } = useProjectState();
+  const { phases, getPhaseById } = usePhase();
   const { data: userProfile } = useUserProfile();
   const { isMobile } = usePlatformOS();
   const projectDetails = getProjectById(issue.project_id);
@@ -159,6 +163,10 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
 
   const handleState = async (stateId: string) => {
     if (updateIssue) await updateIssue(issue.project_id, issue.id, { state_id: stateId });
+  };
+
+  const handlePhase = async (phase_id: string | null) => {
+    if (updateIssue) await updateIssue(issue.project_id, issue.id, { phase_id });
   };
 
   const handleProgress = async (data: Partial<TIssue>) => {
@@ -295,6 +303,34 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         preview: stateDetails?.name ?? none,
         disabled: isReadOnly,
         editor: ({ onEditorClose }) => renderState(getPropertyEditorProps(onEditorClose)),
+      },
+    });
+  }
+
+  // phase
+  if (isShown("phase") && !isEpic && phases.length > 0) {
+    const phase = getPhaseById(issue.phase_id);
+    const renderPhase = (extra: TPropertyEditorProps) => (
+      <PhaseSelect
+        value={issue.phase_id}
+        onChange={handlePhase}
+        disabled={isReadOnly}
+        variant="pill-md"
+        isShort
+        {...extra}
+      />
+    );
+    entries.push({
+      key: "phase",
+      hidePriority: getWorkItemPropertyHidePriority("phase"),
+      measureKey: phase?.short_name,
+      chip: chipShell(renderPhase({ tooltip: true })),
+      menuRow: {
+        icon: <Icon icon={StackLayersOutline} />,
+        label: t("planning.phase"),
+        preview: phase?.name ?? none,
+        disabled: isReadOnly,
+        editor: ({ onEditorClose }) => renderPhase(getPropertyEditorProps(onEditorClose)),
       },
     });
   }

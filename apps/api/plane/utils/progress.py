@@ -26,10 +26,16 @@ def progress_percent():
     return Func(F("pk"), function="schmidbaur_issue_progress_percent", output_field=IntegerField())
 
 
-def with_progress(queryset):
-    """Adds the shown progress and whether it comes from the sub-work items, without a query per row."""
+def with_own_fields(queryset):
+    """Adds our own values to work items without a query per row.
+
+    That is the shown progress, whether it comes from the sub-work items, and the phase.
+    """
     return queryset.annotate(
-        progress=progress_percent(), is_progress_calculated=Exists(counted_sub_issues(OuterRef("pk")))
+        progress=progress_percent(),
+        is_progress_calculated=Exists(counted_sub_issues(OuterRef("pk"))),
+        phase_id=F("extension__phase_id"),
+        phase_order=F("extension__phase__sort_order"),
     )
 
 
@@ -45,7 +51,7 @@ def read_progress(issue):
 
 
 class ProgressField(serializers.IntegerField):
-    """Reads the value of with_progress() and only asks the database if the work item came without it."""
+    """Reads the value of with_own_fields() and only asks the database if the work item came without it."""
 
     def __init__(self, **kwargs):
         if not kwargs.get("read_only"):

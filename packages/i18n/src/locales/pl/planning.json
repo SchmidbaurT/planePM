@@ -92,6 +92,8 @@
     "blocked_state": "Zablokowane",
     "blocking_active": "Przed zmianą stanu należy rozwiązać lub usunąć blokujące elementy pracy.",
     "clear_blockers": "Usunąć ostatnią blokadę i przywrócić ten element pracy do backlogu.",
-    "project_overview": "Przegląd projektów"
+    "project_overview": "Przegląd projektów",
+    "phase": "Etap",
+    "phases": "Etapy"
   }
 }

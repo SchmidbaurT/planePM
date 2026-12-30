@@ -154,6 +154,7 @@ export class IssueStore implements IIssueStore {
       estimate_point: issue?.estimate_point,
       sub_issues_count: issue?.sub_issues_count,
       progress: issue?.progress,
+      phase_id: issue?.phase_id,
       is_progress_calculated: issue?.is_progress_calculated,
       attachment_count: issue?.attachment_count,
       link_count: issue?.link_count,

@@ -32,6 +32,7 @@ from plane.utils.content_validator import (
     validate_binary_data,
 )
 
+from plane.utils.phases import PhaseIdField
 from plane.utils.progress import ProgressField
 
 from .base import BaseSerializer
@@ -61,6 +62,7 @@ class IssueSerializer(ResourceIssueSerializerMixin, BaseSerializer):
     )
     resource_requirements = ResourceRequirementsField(required=False)
     progress = ProgressField(help_text="Progress in percent, in steps of 5. Calculated for parents, 100 when done.")
+    phase_id = PhaseIdField(help_text="Phase of the workspace this work item belongs to.")
     assignees = serializers.ListField(
         child=serializers.PrimaryKeyRelatedField(queryset=User.objects.values_list("id", flat=True)),
         write_only=True,
@@ -869,6 +871,7 @@ class IssueExpandSerializer(BaseSerializer):
     state = StateLiteSerializer(read_only=True)
     description = serializers.JSONField(source="description_json", read_only=True)
     progress = ProgressField(read_only=True)
+    phase_id = PhaseIdField(read_only=True)
 
     def get_labels(self, obj):
         expand = self.context.get("expand", [])

@@ -21,6 +21,7 @@ import { useCycle } from "@/hooks/store/use-cycle";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useIssues } from "@/hooks/store/use-issues";
 import { useModule } from "@/hooks/store/use-module";
+import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useIssueStoreType } from "@/hooks/use-issue-layout-store";
 import { useIssuesActions } from "@/hooks/use-issues-actions";
@@ -69,6 +70,7 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
   const [isDuplicateModalOpen, setIsDuplicateModalOpen] = useState(false);
   // store hooks
   const { t } = useTranslation();
+  const { getPhaseById } = usePhase();
   const { workspaceSlug, projectId: routerProjectId, cycleId, moduleId, workItem } = useParams();
   const { fetchCycleDetails } = useCycle();
   const { fetchModuleDetails } = useModule();
@@ -371,7 +373,15 @@ export const CreateUpdateIssueModalBase = observer(function CreateUpdateIssueMod
       if (beforeFormSubmit) await beforeFormSubmit();
       // A copy starts at 0 %, the progress belongs to the original
       if (!data?.id)
-        response = await handleCreateIssue(omit(payload, ["progress", "is_progress_calculated"]), is_draft_issue);
+        response = await handleCreateIssue(
+          omit(payload, [
+            "progress",
+            "is_progress_calculated",
+            // A phase that has been switched off since cannot be given to a new one
+            ...(payload.phase_id && !getPhaseById(payload.phase_id)?.is_active ? (["phase_id"] as const) : []),
+          ]),
+          is_draft_issue
+        );
       else response = await handleUpdateIssue(payload);
     } finally {
       if (response != undefined && onSubmit) await onSubmit(response);

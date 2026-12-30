@@ -22,7 +22,8 @@ from plane.db.models import (
     ModuleIssue,
     IssueLabel,
 )
-from plane.utils.progress import with_progress
+from plane.schmidbaur.models import Phase
+from plane.utils.progress import with_own_fields
 from typing import Optional, Dict, Tuple, Any, Union, List
 
 
@@ -88,7 +89,7 @@ def issue_queryset_grouper(
             continue
         default_annotations[key] = expression
 
-    return with_progress(queryset.annotate(**default_annotations))
+    return with_own_fields(queryset.annotate(**default_annotations))
 
 
 def issue_on_results(
@@ -120,6 +121,7 @@ def issue_on_results(
         "cycle_id",
         "sub_issues_count",
         "progress",
+        "phase_id",
         "is_progress_calculated",
         "created_at",
         "updated_at",
@@ -183,6 +185,10 @@ def issue_group_values(
 
     if field == "issue_module__module_id":
         queryset = Module.objects.filter(workspace__slug=slug, project_id__in=project_ids).values_list("id", flat=True)
+        return list(queryset) + ["None"]
+
+    if field == "phase_id":
+        queryset = Phase.objects.filter(workspace__slug=slug).values_list("id", flat=True)
         return list(queryset) + ["None"]
 
     if field == "cycle_id":

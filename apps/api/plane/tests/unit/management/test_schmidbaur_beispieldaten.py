@@ -91,7 +91,9 @@ def test_beispiele_gelten_an_jedem_wochentag(testumgebung, blockier_regeln, crea
     assert ProjectTemplate.objects.filter(is_shared=True).count() == 1
     assert ProjectMilestone.objects.filter(name="Liefertermin").count() == 8
     assert IssueExtension.objects.filter(progress__range=(5, 95)).exists()
-    assert not IssueExtension.objects.filter(issue__parent__isnull=True).exists()
+    assert not IssueExtension.objects.filter(issue__parent__isnull=True, progress__gt=0).exists()
+    # Alles aus dem Ablauf hat eine Stufe, nur die spontane Störung nicht.
+    assert Issue.objects.filter(extension__phase__isnull=True).count() == 1
     assert not Issue.objects.filter(start_date__week_day__in=[1, 7]).exists()
     # Mit den erfundenen Personen kann sich niemand anmelden.
     assert not any(p.has_usable_password() for p in User.objects.filter(email__endswith=".invalid"))

@@ -92,6 +92,8 @@
     "blocked_state": "Bloqueado",
     "blocking_active": "Resolva ou remova os itens de trabalho bloqueadores antes de alterar este status.",
     "clear_blockers": "Remover o último bloqueio e devolver este item de trabalho ao backlog.",
-    "project_overview": "Visão geral dos projetos"
+    "project_overview": "Visão geral dos projetos",
+    "phase": "Fase",
+    "phases": "Fases"
   }
 }

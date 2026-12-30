@@ -1,0 +1,34 @@
+# Copyright (c) 2023-present Plane Software, Inc. and contributors
+# SPDX-License-Identifier: AGPL-3.0-only
+# See the LICENSE file for details.
+
+from rest_framework import serializers
+
+from plane.schmidbaur.models import Phase
+
+
+class PhaseSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Phase
+        fields = ["id", "name", "short_name", "color", "sort_order", "is_active"]
+        read_only_fields = ["id", "sort_order"]
+
+    def _unique(self, field, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("This field may not be blank.", code="blank")
+        others = Phase.objects.filter(workspace=self.context["workspace"], **{f"{field}__iexact": value})
+        if self.instance is not None:
+            others = others.exclude(pk=self.instance.pk)
+        if others.exists():
+            raise serializers.ValidationError("Already in use.", code="unique")
+        return value
+
+    def validate_name(self, value):
+        return self._unique("name", value)
+
+    def validate_short_name(self, value):
+        return self._unique("short_name", value).upper()
+
+    def validate_color(self, value):
+        return value.upper()

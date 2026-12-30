@@ -92,6 +92,8 @@
     "blocked_state": "Bị chặn",
     "blocking_active": "Giải quyết hoặc gỡ các mục công việc đang chặn trước khi đổi trạng thái này.",
     "clear_blockers": "Gỡ trở ngại cuối cùng và đưa mục công việc này về danh sách chờ.",
-    "project_overview": "Tổng quan dự án"
+    "project_overview": "Tổng quan dự án",
+    "phase": "Giai đoạn",
+    "phases": "Giai đoạn"
   }
 }

@@ -62,6 +62,7 @@ export type TBaseIssue = {
   /** In percent. Calculated for work items with sub-work items, always 100 when done. */
   progress?: number;
   is_progress_calculated?: boolean;
+  phase_id?: string | null;
   attachment_count: number;
   link_count: number;
 

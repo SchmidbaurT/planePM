@@ -46,6 +46,7 @@ from plane.db.models import (
 )
 from plane.license.models import InstanceAdmin
 from plane.schmidbaur.models import IssueExtension
+from plane.utils.phases import create_default_phases
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
 
@@ -335,6 +336,7 @@ class Command(BaseCommand):
             for name, (kategorie, ort) in RESSOURCEN.items()
         }
         self.belegung = defaultdict(set)
+        self.stufen = {stufe.name: stufe for stufe in create_default_phases(self.bereich)}
 
         projekte = [self.projekt(nummer, daten) for nummer, daten in enumerate(PROJEKTE)]
         self.wartung("Laserschneidanlage", 2, "Jährliche Wartung")
@@ -373,12 +375,14 @@ class Command(BaseCommand):
             beginn = min(start for _, start, _ in schritte)
             ende = max(start + dauer for _, start, dauer in schritte)
             eltern = self.aufgabe(projekt, status, daten, stufe, beginn, ende - beginn)
+            IssueExtension.objects.create(issue=eltern, phase=self.stufen[stufe])
             aufgaben[stufe] = eltern
             reihenfolge.append(eltern)
             for name, start, dauer in schritte:
                 if name == daten.get("terminkonflikt"):
                     start -= 4
                 kind = self.aufgabe(projekt, status, daten, name, start, dauer, eltern)
+                IssueExtension.objects.update_or_create(issue=kind, defaults={"phase": self.stufen[stufe]})
                 aufgaben[name] = kind
                 reihenfolge.append(kind)
                 person = self.team[(nummer + len(reihenfolge)) % len(self.team)]
