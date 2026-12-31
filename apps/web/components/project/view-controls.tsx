@@ -169,8 +169,8 @@ function ProjectViewSettings({
                       widget_order: planningWidgets,
                       columns: planningColumns,
                       filters: {},
-                      sort: "name",
-                      gantt_zoom: "month",
+                      sort: "delivery",
+                      gantt_zoom: "quarter",
                     })
                   }
                 />

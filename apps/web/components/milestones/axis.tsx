@@ -8,11 +8,12 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import { AlertTriangle, Check } from "lucide-react";
 import { localText } from "@plane/i18n";
+import type { TPortfolioMilestone } from "@plane/types";
 import { cn, renderFormattedDate } from "@plane/utils";
 import { getCountdown, getKindLabel, getWeekLabel, toLocalISODate } from "@/helpers/deadline";
 import { getMonths, getPosition, getWeeks } from "@/helpers/milestone-axis";
 import type { TAxis } from "@/helpers/milestone-axis";
-import type { TMilestoneReason, TMilestoneState, TWorkspaceMilestone } from "@/services/project/milestone.service";
+import type { TMilestoneReason, TMilestoneState } from "@/services/project/milestone.service";
 
 /** The width of an element, also when the window or the sidebar changes */
 export function useWidth() {
@@ -67,14 +68,19 @@ export const describeReason = ({ kind, issue, days, waits_for }: TMilestoneReaso
     : localText("“{name}” ends on {date}, {count} days after this date", params);
 };
 
-export const getPeriodLabel = ({ target_date, end_date }: TWorkspaceMilestone) =>
+export const getPeriodLabel = ({ target_date, end_date }: Pick<TPortfolioMilestone, "target_date" | "end_date">) =>
   [target_date, end_date]
     .filter(Boolean)
     .map((day) => renderFormattedDate(day!))
     .join(" – ");
 
 /** Everything about a milestone in a few lines, for when the mouse rests on it */
-export const getSummary = (milestone: TWorkspaceMilestone) =>
+export const getSummary = (
+  milestone: Pick<
+    TPortfolioMilestone,
+    "name" | "kind" | "target_date" | "end_date" | "completed_at" | "state" | "reasons"
+  >
+) =>
   [
     milestone.kind === "standard" ? milestone.name : `${milestone.name} · ${getKindLabel(milestone.kind)}`,
     `${getPeriodLabel(milestone)} ${getWeekLabel(milestone)}`,

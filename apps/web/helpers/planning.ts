@@ -123,14 +123,28 @@ export function normalizePlanningPreferences(data: TProjectOverviewPreferences):
     enabled_widgets: validList(source.enabled_widgets, planningWidgets, defaultDashboardWidgets),
     widget_order: [...validOrder, ...planningWidgets.filter((value) => !validOrder.includes(value))],
     columns: validList(source.columns, planningColumns, planningColumns),
-    sort: ["name", "-name", "overdue", "progress"].includes(source.sort ?? "") ? source.sort : "name",
-    gantt_zoom: ["week", "month", "quarter"].includes(source.gantt_zoom ?? "") ? source.gantt_zoom : "month",
+    sort: ["delivery", "name", "-name", "overdue", "progress"].includes(source.sort ?? "") ? source.sort : "delivery",
+    // Missing means all, an empty list means none
+    ...(Array.isArray(source.milestone_kinds) && { milestone_kinds: source.milestone_kinds }),
+    gantt_zoom: ["week", "month", "quarter"].includes(source.gantt_zoom ?? "") ? source.gantt_zoom : "quarter",
     filters: getPlanningFilters(source.filters ?? {}, new URLSearchParams()),
   };
 }
 
 export function getPlanningFilters(saved: Record<string, string>, search: URLSearchParams): Record<string, string> {
-  const allowed = new Set(["search", "project_ids", "lead_id", "resource_id", "risk", "from", "to", "sort"]);
+  const allowed = new Set([
+    "search",
+    "project_ids",
+    "lead_id",
+    "resource_id",
+    "risk",
+    "from",
+    "to",
+    "sort",
+    "customer_id",
+    "kind",
+    "phase_id",
+  ]);
   const merged = { ...saved, ...Object.fromEntries(search) };
   return Object.fromEntries(
     Object.entries(merged).filter(

@@ -12,7 +12,7 @@ from rest_framework import serializers
 from rest_framework.exceptions import PermissionDenied
 
 from plane.db.models import Issue, Project, ProjectMember, WorkspaceMember
-from plane.utils.progress import project_progress, total_percent
+from plane.utils.progress import phase_progress, project_progress, total_percent
 from plane.utils.scheduling import Span, has_date_conflict
 
 
@@ -118,6 +118,8 @@ def portfolio_filters(params):
         ids = [UUID(value) for value in params.get("project_ids", "").split(",") if value]
         lead = UUID(params["lead_id"]) if params.get("lead_id") else None
         resource = UUID(params["resource_id"]) if params.get("resource_id") else None
+        customer = UUID(params["customer_id"]) if params.get("customer_id") else None
+        phase = UUID(params["phase_id"]) if params.get("phase_id") else None
         page = max(0, int(params.get("cursor", "0")))
         size = min(100, max(1, int(params.get("per_page", "100"))))
     except (ValueError, TypeError, OverflowError):
@@ -131,14 +133,45 @@ def portfolio_filters(params):
         "ids": ids,
         "lead": lead,
         "resource": resource,
+        "customer": customer,
+        "phase": phase,
+        "kind": params.get("kind", ""),
         "page": page,
         "size": size,
         "risk": risk,
     }
 
 
+def _project_health(row, tasks):
+    """A traffic light for a project, always with the reasons for it."""
+    reasons, level = [], "green"
+    for milestone in row["milestones"]:
+        if milestone["state"] in ("overdue", "at_risk"):
+            is_red = milestone["state"] == "overdue" or milestone["kind"] == "delivery"
+            level = "red" if is_red else "yellow" if level == "green" else level
+            reasons.append(
+                {
+                    "kind": f"milestone_{milestone['state']}",
+                    "id": milestone["id"],
+                    "name": milestone["name"],
+                    "reason": milestone["reasons"][0] if milestone["state"] == "at_risk" else None,
+                }
+            )
+    for kind, issues in tasks.items():
+        if issues:
+            level = "yellow" if level == "green" else level
+            # Three are enough to know what it is about
+            named = [{"id": issue["id"], "name": issue["name"]} for issue in issues[:3]]
+            reasons.append({"kind": kind, "count": len(issues), "issues": named})
+    if row["total"] and row["total"] == row["completed"] and not reasons:
+        level = "done"
+    return {"level": level if row["total"] or reasons else None, "reasons": reasons[:5]}
+
+
 def build_portfolio(workspace, user, params):
     from plane.db.models import IssueAssignee, IssueRelation, IssueResourceRequirement, Module, ProjectMember
+    from plane.schmidbaur.milestones import broken_dependencies, milestone_rows
+    from plane.schmidbaur.models import Phase
 
     filters = portfolio_filters(params)
     projects = visible_projects(workspace, user)
@@ -147,7 +180,18 @@ def build_portfolio(workspace, user, params):
     if filters["lead"]:
         projects = projects.filter(project_lead_id=filters["lead"])
     if params.get("search"):
-        projects = projects.filter(name__icontains=params["search"][:255])
+        text = params["search"][:255]
+        projects = projects.filter(
+            Q(name__icontains=text)
+            | Q(identifier__icontains=text)
+            | Q(extension__number_switchgear__icontains=text)
+            | Q(extension__number_systems__icontains=text)
+            | Q(extension__customer__name__icontains=text)
+        )
+    if filters["customer"]:
+        projects = projects.filter(extension__customer_id=filters["customer"])
+    if filters["kind"]:
+        projects = projects.filter(extension__kind=filters["kind"])
     if filters["resource"]:
         projects = projects.filter(
             id__in=IssueResourceRequirement.objects.filter(
@@ -177,7 +221,16 @@ def build_portfolio(workspace, user, params):
     issues = {
         item["id"]: item
         for item in issues_query.values(
-            "id", "name", "project_id", "sequence_id", "start_date", "target_date", "state__group"
+            "id",
+            "name",
+            "project_id",
+            "sequence_id",
+            "start_date",
+            "target_date",
+            "state__group",
+            "state__is_blocked",
+            "parent_id",
+            "extension__phase_id",
         )
     }
 
@@ -198,6 +251,11 @@ def build_portfolio(workspace, user, params):
         row["period_source"] = kind if row["period_source"] in ("none", kind) else "mixed"
 
     today = timezone.localdate()
+    parents = {item["parent_id"] for item in issues.values() if item["state__group"] != "completed"}
+    tasks = defaultdict(lambda: {"tasks_overdue": [], "tasks_conflict": [], "tasks_blocked": []})
+    open_issues = {item["id"] for item in issues.values() if item["state__group"] != "completed"}
+    conflicts = broken_dependencies(open_issues, issues, open_issues)
+    periods = defaultdict(lambda: {"dates": [], "open": 0})
     for item in issues.values():
         row = summaries[item["project_id"]]
         row["total"] += 1
@@ -206,6 +264,18 @@ def build_portfolio(workspace, user, params):
             item["state__group"] != "completed" and item["target_date"] is not None and item["target_date"] < today
         )
         add_period(row, item, "issues")
+        is_open = item["state__group"] != "completed"
+        if is_open and item["id"] not in parents:
+            if item["target_date"] and item["target_date"] < today:
+                tasks[row["id"]]["tasks_overdue"].append(item)
+            if item["state__is_blocked"]:
+                tasks[row["id"]]["tasks_blocked"].append(item)
+        if item["id"] in conflicts:
+            tasks[row["id"]]["tasks_conflict"].append(item)
+        if item["extension__phase_id"]:
+            period = periods[(row["id"], item["extension__phase_id"])]
+            period["dates"] += [day for day in (item["start_date"], item["target_date"]) if day]
+            period["open"] += is_open
     restricted_modules = ProjectMember.objects.filter(
         workspace=workspace, member=user, role=5, is_active=True, project__guest_view_all_features=False
     ).values("project_id")
@@ -299,8 +369,37 @@ def build_portfolio(workspace, user, params):
             row["resource_ids"].append(requirement["resource_id"])
         if issue["state__group"] != "completed" and (not issue["start_date"] or not issue["target_date"]):
             row["pending_resources"] += 1
-    progress = project_progress(visible_issues(workspace, user, Issue.objects.filter(project_id__in=summaries)))
+    counted = visible_issues(workspace, user, Issue.objects.filter(project_id__in=summaries))
+    progress = project_progress(counted)
+    progress_of_phases = phase_progress(counted)
+    phase_order = list(
+        Phase.objects.filter(workspace=workspace).order_by("sort_order", "name").values_list("id", flat=True)
+    )
+    for milestone in milestone_rows(workspace, user, list(summaries)):
+        for key in ("history", "description", "issues", "issue_ids"):
+            del milestone[key]
+        summaries[UUID(milestone["project_id"])]["milestones"].append(milestone)
     for row in rows:
+        phases = [
+            (phase_id, periods[(row["id"], phase_id)]) for phase_id in phase_order if (row["id"], phase_id) in periods
+        ]
+        row["phases"] = [
+            {
+                "phase_id": phase_id,
+                "start_date": min(period["dates"], default=None),
+                "end_date": max(period["dates"], default=None),
+                "progress": total_percent(
+                    [progress_of_phases[(row["id"], phase_id)]] if (row["id"], phase_id) in progress_of_phases else []
+                ),
+            }
+            for phase_id, period in phases
+        ]
+        # The first one with something left to do, that is what the others wait for
+        row["current_phase_id"] = next((phase_id for phase_id, period in phases if period["open"]), None)
+        row["next_delivery"] = next(
+            (item for item in row["milestones"] if item["kind"] == "delivery" and item["state"] != "reached"), None
+        )
+        row["health"] = _project_health(row, tasks[row["id"]])
         dates = endpoints[row["id"]]
         row.update(
             start_date=min(dates) if dates else None,
@@ -308,15 +407,18 @@ def build_portfolio(workspace, user, params):
             progress=total_percent([progress[row["id"]]] if row["id"] in progress else []),
             people_overlap=row["id"] in overlap_projects,
         )
-    if filters["risk"]:
+    if filters["risk"] or filters["phase"]:
         keys = {
+            "": lambda row: True,
             "overdue": lambda row: row["overdue"],
             "dependencies": lambda row: row["dependencies"],
             "people": lambda row: row["people_overlap"],
             "resources": lambda row: row["pending_resources"],
             "quality": lambda row: row["undated_issue_count"] + row["partial_dates_count"] + row["invalid_dates_count"],
         }
-        rows = [row for row in rows if keys[filters["risk"]](row)]
+        rows = [
+            row for row in rows if keys[filters["risk"]](row) and filters["phase"] in (None, row["current_phase_id"])
+        ]
         selected = {row["id"] for row in rows}
         dependencies = [
             edge
@@ -332,39 +434,10 @@ def build_portfolio(workspace, user, params):
         rows.sort(key=lambda row: (-(row[sort] or 0), row["name"], str(row["id"])))
     elif sort == "-name":
         rows.reverse()
+    elif sort == "delivery":
+        rows.sort(key=lambda row: row["next_delivery"]["target_date"] if row["next_delivery"] else date.max)
     offset = filters["page"]
     result = rows[offset : offset + filters["size"]]
-    from zoneinfo import ZoneInfo
-    from plane.db.models import ProjectMilestone
-
-    memberships = ProjectMember.objects.filter(workspace=workspace, member=user, is_active=True)
-    visible_milestones = (
-        ProjectMilestone.objects.filter(project_id__in=[row["id"] for row in result])
-        .filter(project_id__in=memberships.values("project_id"))
-        .exclude(project_id__in=memberships.filter(role=5, project__guest_view_all_features=False).values("project_id"))
-        .select_related("owner", "project", "extension")
-    )
-    for milestone in visible_milestones:
-        extension = getattr(milestone, "extension", None)
-        last_day = (extension and extension.end_date) or milestone.target_date
-        milestone_today = timezone.localdate(timezone=ZoneInfo(milestone.project.timezone))
-        completed_date = (
-            timezone.localtime(milestone.completed_at, ZoneInfo(milestone.project.timezone)).date()
-            if milestone.completed_at
-            else None
-        )
-        summaries[milestone.project_id]["milestones"].append(
-            {
-                "id": milestone.id,
-                "name": milestone.name,
-                "kind": extension.kind if extension else "standard",
-                "target_date": milestone.target_date,
-                "end_date": extension.end_date if extension else None,
-                "owner_name": milestone.owner.display_name,
-                "status": "reached" if completed_date else "overdue" if last_day < milestone_today else "open",
-                "is_late": bool(completed_date and completed_date > last_day),
-            }
-        )
     return {
         "results": result,
         "next_cursor": str(offset + len(result)) if offset + len(result) < len(rows) else None,

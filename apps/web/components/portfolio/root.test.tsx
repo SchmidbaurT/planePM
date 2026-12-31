@@ -11,7 +11,26 @@ import { describe, expect, it, vi } from "vitest";
 import { PortfolioRoot } from "./root";
 import { ResourceCapacitySummary } from "@/components/resources/overview";
 
-vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("@plane/i18n", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  localText: (text: string, params: Record<string, string | number> = {}) =>
+    text.replace(/\{(\w+)\}/g, (_, key: string) => String(params[key])),
+}));
+const PHASE = { id: "production", name: "Production", short_name: "PR", color: "#112233" };
+vi.mock("@/hooks/store/use-phase", () => ({
+  usePhase: () => ({
+    activePhases: [PHASE],
+    getPhaseById: (id: string) => (id === PHASE.id ? PHASE : undefined),
+  }),
+}));
+vi.mock("@/hooks/store/use-project-profile", () => ({
+  useProjectProfile: () => ({
+    customers: [{ id: "customer", name: "Sample Works" }],
+    getProfile: () => ({ number_switchgear: "P01-0815", number_systems: "", approved_at: null }),
+    getCustomerOf: () => undefined,
+  }),
+}));
+vi.mock("@/hooks/store/use-member", () => ({ useMember: () => ({ getUserDetails: () => undefined }) }));
 vi.mock("@/hooks/store/user", () => ({
   useUser: () => ({ data: { id: "user" } }),
   useUserPermissions: () => ({ allowPermissions: () => true }),
@@ -59,8 +78,22 @@ vi.mock("@/services/planning.service", () => ({
     resources: async () => [],
     detail: vi.fn(async () => ({
       results: [
-        { id: "parent", name: "Parent task", parent_id: null, start_date: "2026-10-01", target_date: "2026-10-10" },
-        { id: "child", name: "Child task", parent_id: "parent", start_date: "2026-10-02", target_date: "2026-10-03" },
+        {
+          id: "parent",
+          phase_id: "production",
+          name: "Parent task",
+          parent_id: null,
+          start_date: "2026-10-01",
+          target_date: "2026-10-10",
+        },
+        {
+          id: "child",
+          phase_id: "production",
+          name: "Child task",
+          parent_id: "parent",
+          start_date: "2026-10-02",
+          target_date: "2026-10-03",
+        },
       ],
       next_cursor: null,
     })),
@@ -81,9 +114,19 @@ vi.mock("@/services/planning.service", () => ({
           undated_issue_count: 0,
           partial_dates_count: 0,
           invalid_dates_count: 0,
+          current_phase_id: "production",
+          phases: [{ phase_id: "production", start_date: "2026-10-01", end_date: "2026-10-14", progress: 50 }],
+          next_delivery: null,
+          health: { level: "yellow", reasons: [{ kind: "tasks_overdue", count: 3, issues: [] }] },
           milestones: [
             {
               id: "acceptance",
+              project_id: "project",
+              kind: "visit",
+              state: "open",
+              end_date: null,
+              completed_at: null,
+              reasons: [],
               name: "Customer acceptance",
               target_date: "2026-10-15",
               owner_name: "Owner",
@@ -130,7 +173,8 @@ describe("separate project overview layouts", () => {
     renderView();
     await screen.findByRole("heading", { name: "planning.dashboard" });
     expect(screen.getByRole("table")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "PA Project A" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Project A" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "3 tasks are overdue" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "planning.dependencies" })).toBeTruthy();
     expect(screen.getByRole("heading", { name: "planning.people" })).toBeTruthy();
     expect(screen.getByText("resource-capacity-summary")).toBeTruthy();
@@ -150,8 +194,12 @@ describe("separate project overview layouts", () => {
   it("expands projects and children without duplicate top-level tasks", async () => {
     renderView(true);
     await screen.findByRole("heading", { name: "planning.timeline" });
-    expect(screen.getByText("Customer acceptance")).toBeTruthy();
+    // A closed project is a single row, its milestones and phases come below it
+    expect(screen.queryByText("Customer acceptance")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "common.sub_work_items: Project A" }));
+    expect(screen.getByText("Customer acceptance")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Parent task" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "common.sub_work_items: Production" }));
     await screen.findByRole("link", { name: "Parent task" });
     expect(screen.queryByRole("link", { name: "Child task" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "common.sub_work_items: Parent task" }));

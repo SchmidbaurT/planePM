@@ -48,7 +48,15 @@ class PortfolioEndpoint(BaseAPIView):
             )
             rows = list(
                 issues.values(
-                    "id", "name", "sequence_id", "start_date", "target_date", "state__group", "parent_id", "is_blocked"
+                    "id",
+                    "name",
+                    "sequence_id",
+                    "start_date",
+                    "target_date",
+                    "state__group",
+                    "parent_id",
+                    "is_blocked",
+                    phase_id=F("extension__phase_id"),
                 )[offset : offset + 101]
             )
             return Response({"results": rows[:100], "next_cursor": str(offset + 100) if len(rows) > 100 else None})

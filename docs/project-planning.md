@@ -42,6 +42,20 @@ Bars of work items can be moved like in the timeline, with the same question abo
 
 Agreed periods are part of project templates and are shifted like all other dates; the responsible persons are not copied.
 
+## Project overview
+
+**Project overview** shows all projects a user can see, the next delivery at the top. The bar of a project consists of its phases in their colours, filled as far as the work has come. Where phases overlap, the bar shows the one that has begun last; opening the project shows each phase in a row of its own, and below it its work items.
+
+Next to the name are the current phase, the first project number, and the days until the delivery. The **current phase** is the first one with an open work item, as that is what the others wait for. The traffic light always has a reason, which is its tooltip:
+
+- **Red**: a milestone is overdue, or a delivery is at risk.
+- **Yellow**: another milestone is at risk, or work items are overdue, blocked, or start before the work item they wait for is done. Parents are not counted.
+- **Green**: none of this. A tick means that everything is done.
+
+Milestones are drawn in the row of their project. **Milestones** in the header of the timelines sets which kinds are shown. The choice is kept per user and also counts for the timeline and the plan of a single project, where the lines for fixed dates always stay. Settings saved before are still valid.
+
+The overview needs the same number of database queries for any number of projects.
+
 ## Customers
 
 **Customers** in the sidebar lists the customers of the workspace with their SAP number, contact person, logo, and projects. Members edit it, guests only ever get the name and logo of customers whose projects they can see. A customer with projects cannot be deleted, only set to inactive; it stays with its projects then but is not offered for new ones.

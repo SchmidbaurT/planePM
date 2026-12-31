@@ -4,10 +4,12 @@
  * See the LICENSE file for details.
  */
 
+import { useContext } from "react";
 import type { RefObject } from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 // components
+import { GANTT_TIMELINE_TYPE } from "@plane/types";
 import type { IBlockUpdateData } from "@plane/types";
 import { Row, ERowVariant } from "@plane/blocks/layout";
 import { cn } from "@plane/utils";
@@ -16,6 +18,7 @@ import { MultipleSelectGroupAction } from "@/components/core/multiple-select";
 // hooks
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 // constants
+import { TimeLineTypeContext } from "../contexts";
 import { GANTT_SELECT_GROUP, HEADER_HEIGHT, SIDEBAR_WIDTH } from "../constants";
 
 type Props = {
@@ -50,6 +53,7 @@ export const GanttChartSidebar = observer(function GanttChartSidebar(props: Prop
     isEpic = false,
   } = props;
 
+  const timelineType = useContext(TimeLineTypeContext);
   const isGroupSelectionEmpty = selectionHelpers.isGroupSelected(GANTT_SELECT_GROUP) === "empty";
 
   return (
@@ -85,7 +89,8 @@ export const GanttChartSidebar = observer(function GanttChartSidebar(props: Prop
           )}
           <h6>{title}</h6>
         </div>
-        <h6>{t("common.duration")}</h6>
+        {/* The projects have their progress in this place */}
+        <h6>{timelineType === GANTT_TIMELINE_TYPE.PROJECT ? t("planning.progress") : t("common.duration")}</h6>
       </Row>
 
       <Row variant={ERowVariant.HUGGING} className="h-max min-h-full bg-surface-1">

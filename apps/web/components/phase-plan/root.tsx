@@ -27,6 +27,7 @@ import { IssuesSidebarBlock } from "@/components/gantt-chart/sidebar/issues/bloc
 import { IssueGanttBlock, IssueTimelineHierarchyContext } from "@/components/issues/issue-layouts/gantt/blocks";
 import { CreateUpdateIssueModal } from "@/components/issues/issue-modal/modal";
 import { IssuePeekOverview } from "@/components/issues/peek-overview";
+import { MilestoneKindFilter, useShownMilestones } from "@/components/milestones/kind-filter";
 import { getMilestoneRows } from "@/components/project/milestone-rows";
 import { useMilestones } from "@/components/project/milestones";
 import { ProjectHead } from "@/components/project-head/project-head";
@@ -91,6 +92,7 @@ export const PhasePlanRoot = observer(function PhasePlanRoot({ workspaceSlug, pr
   const { data: issueIds, error } = useAllIssues(workspaceSlug, projectId);
   const { plans, isLoaded, save } = usePhasePlan(workspaceSlug, projectId);
   const { data: milestones } = useMilestones(workspaceSlug, projectId);
+  const { isShown } = useShownMilestones(workspaceSlug);
   const { days } = useWorkCalendar();
   useSWR(
     `PROJECT_ISSUES_${workspaceSlug}_${projectId}`,
@@ -290,7 +292,8 @@ export const PhasePlanRoot = observer(function PhasePlanRoot({ workspaceSlug, pr
                 deadlineOverlay={
                   milestones && <TimelineDeadlines milestones={milestones} onOpen={setSelectedMilestone} />
                 }
-                extraRows={getMilestoneRows(milestones, setSelectedMilestone)}
+                headerControl={<MilestoneKindFilter workspaceSlug={workspaceSlug} />}
+                extraRows={getMilestoneRows(milestones?.filter(isShown), setSelectedMilestone)}
                 blockUpdateHandler={(issue, data) => void updateBlock(issue, data)}
                 blockToRender={(data: { id: string }) =>
                   isPhaseRow(data.id) ? (

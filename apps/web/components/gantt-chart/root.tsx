@@ -41,6 +41,8 @@ type GanttChartRootProps = {
   extraRows?: { id: string; sidebar: React.ReactNode; chart: React.ReactNode }[];
   itemCount?: number;
   dependencyOverlay?: React.ReactNode;
+  /** Shown in the header, next to the settings of the chart itself */
+  headerControl?: React.ReactNode;
   /** Lines for fixed dates, across all rows */
   deadlineOverlay?: React.ReactNode;
 };
@@ -74,6 +76,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
     extraRows,
     itemCount,
     dependencyOverlay,
+    headerControl,
     deadlineOverlay,
   } = props;
 
@@ -113,6 +116,7 @@ export const GanttChartRoot = observer(function GanttChartRoot(props: GanttChart
       defaultView={defaultView}
       extraRows={extraRows}
       itemCount={itemCount}
+      headerControl={headerControl}
       dependencyOverlay={dependencyOverlay}
       deadlineOverlay={deadlineOverlay}
     />

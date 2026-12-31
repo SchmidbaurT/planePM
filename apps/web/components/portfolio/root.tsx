@@ -4,12 +4,12 @@
  * See the LICENSE file for details.
  */
 
-import { startTransition, useContext, useDeferredValue, useEffect, useMemo, useState } from "react";
+import { startTransition, useDeferredValue, useState } from "react";
 import { observer } from "mobx-react";
 import { Link, useParams, useSearchParams } from "react-router";
 import useSWR from "swr";
 import useSWRInfinite from "swr/infinite";
-import { ChevronDown, ChevronRight, RefreshCw, Save, TriangleAlert } from "lucide-react";
+import { ChevronDown, RefreshCw, Save, TriangleAlert } from "lucide-react";
 import { Button } from "@makeplane/propel/components/button";
 import {
   Dialog,
@@ -20,19 +20,8 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
-import { GANTT_TIMELINE_TYPE } from "@plane/types";
-import type {
-  TPortfolioProject,
-  TPortfolioResponse,
-  TPlanningWidget,
-  TPortfolioDetail,
-  TPortfolioTimelineRow,
-} from "@plane/types";
-import { GanttChartRoot } from "@/components/gantt-chart";
-import { TimelineDependencies } from "@/components/gantt-chart/dependencies";
-import { BLOCK_HEIGHT } from "@/components/gantt-chart/constants";
-import { TimeLineTypeContext } from "@/components/gantt-chart/contexts";
+import { localText, useTranslation } from "@plane/i18n";
+import type { TPortfolioProject, TPortfolioResponse, TPlanningWidget } from "@plane/types";
 import { PageHead } from "@/components/core/page-title";
 import {
   ProjectViewControls,
@@ -40,266 +29,26 @@ import {
   planningInputClass,
   planningWidgets,
 } from "@/components/project/view-controls";
+import { getKindLabel } from "@/helpers/deadline";
 import { formatProgressOrDash } from "@/helpers/issue-progress";
 import { useProject } from "@/hooks/store/use-project";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useProjectOverviewPreferences } from "@/hooks/use-project-overview-preferences";
-import { StoreContext } from "@/lib/store-context";
 import { planningService } from "@/services/planning.service";
-import { getHierarchyRows, getPlanningFilters } from "@/helpers/planning";
+import { getPlanningFilters } from "@/helpers/planning";
 import { ResourceCapacitySummary } from "@/components/resources/overview";
-import { MilestoneManager, MilestoneTimelineMarker } from "@/components/project/milestones";
+import { getProjectKindLabel, PROJECT_KINDS } from "@/helpers/project-details";
+import { usePhase } from "@/hooks/store/use-phase";
+import { useProjectProfile } from "@/hooks/store/use-project-profile";
+import { useMember } from "@/hooks/store/use-member";
+import { HealthIcon, ProjectSummary } from "./project-summary";
+import { ProjectTimeline } from "./project-timeline";
 
 function formattedDate(value: string | null) {
   return value
     ? new Intl.DateTimeFormat(undefined, { dateStyle: "medium" }).format(new Date(`${value}T12:00:00`))
     : "-";
 }
-
-const ProjectTimeline = observer(function ProjectTimeline({
-  projects,
-  select,
-  zoom,
-  workspace,
-}: {
-  projects: TPortfolioProject[];
-  select: (project: TPortfolioProject) => void;
-  zoom: "week" | "month" | "quarter";
-  workspace: string;
-}) {
-  const { t, currentLocale } = useTranslation();
-  const [expanded, setExpanded] = useState<Set<string>>(new Set());
-  const [details, setDetails] = useState<Record<string, TPortfolioDetail>>({});
-  const [loading, setLoading] = useState<Set<string>>(new Set());
-  const [failedProjects, setFailedProjects] = useState<Set<string>>(new Set());
-  const [error, setError] = useState(false);
-  const [milestoneSelection, setMilestoneSelection] = useState<{ project: string; id: string }>();
-  const context = useContext(StoreContext);
-  const store = context?.timelineStore.projectTimeLineStore;
-  const issueMap = Object.fromEntries(
-    Object.values(details)
-      .flatMap((detail) => detail.results)
-      .map((issue) => [issue.id, issue])
-  );
-  const rows = useMemo(() => {
-    const result: (TPortfolioTimelineRow & {
-      depth: number;
-      kind: "project" | "issue" | "more";
-      source: TPortfolioProject;
-    })[] = [];
-    for (const project of projects) {
-      result.push({ ...project, depth: 0, kind: "project", source: project });
-      if (!expanded.has(project.id)) continue;
-      const issues = details[project.id]?.results ?? [];
-      const hierarchy = getHierarchyRows(
-        issues.map((issue) => issue.id),
-        Object.fromEntries(issues.map((issue) => [issue.id, issue])),
-        expanded
-      );
-      for (const row of hierarchy) {
-        const issue = issues.find((item) => item.id === row.id);
-        if (issue)
-          result.push({ ...issue, project_id: project.id, depth: row.depth + 1, kind: "issue", source: project });
-      }
-      if (details[project.id]?.next_cursor || loading.has(project.id) || failedProjects.has(project.id))
-        result.push({
-          id: `more:${project.id}`,
-          project_id: project.id,
-          name: t(loading.has(project.id) ? "loading" : "load_more"),
-          start_date: null,
-          target_date: null,
-          depth: 1,
-          kind: "more",
-          source: project,
-        });
-    }
-    return result;
-  }, [projects, details, expanded, loading, failedProjects, t]);
-  const load = async (projectId: string, cursor = "0") => {
-    setLoading((previous) => new Set([...previous, projectId]));
-    setError(false);
-    setFailedProjects((previous) => new Set([...previous].filter((id) => id !== projectId)));
-    try {
-      const page = await planningService.detail(workspace, projectId, cursor);
-      setDetails((previous) => ({
-        ...previous,
-        [projectId]: {
-          ...page,
-          results: cursor === "0" ? page.results : [...(previous[projectId]?.results ?? []), ...page.results],
-        },
-      }));
-    } catch {
-      setError(true);
-      setFailedProjects((previous) => new Set([...previous, projectId]));
-    } finally {
-      setLoading((previous) => new Set([...previous].filter((id) => id !== projectId)));
-    }
-  };
-  const toggle = (id: string, projectRow = false) => {
-    setExpanded(
-      (previous) => new Set(previous.has(id) ? [...previous].filter((value) => value !== id) : [...previous, id])
-    );
-    if (projectRow && !expanded.has(id) && !details[id]) void load(id);
-  };
-  useEffect(() => {
-    store?.setProjects(rows);
-  }, [rows, store]);
-  useEffect(
-    () => () => {
-      store?.setProjects([]);
-    },
-    [store]
-  );
-  return (
-    <TimeLineTypeContext.Provider value={GANTT_TIMELINE_TYPE.PROJECT}>
-      {error && (
-        <p role="alert" className="text-13 text-danger-primary">
-          {t("planning.error")}
-        </p>
-      )}
-      <GanttChartRoot
-        initialView={zoom}
-        title={t("sidebar.projects")}
-        loaderTitle={t("sidebar.projects")}
-        itemCount={projects.length}
-        blockIds={rows.map((row) => row.id)}
-        dependencyOverlay={
-          <TimelineDependencies
-            workspace={workspace}
-            projectIds={projects.map((project) => project.id)}
-            rowIds={rows.map((row) => row.id)}
-            getIssue={(id) => issueMap[id]}
-          />
-        }
-        blockUpdateHandler={() => undefined}
-        showAllBlocks
-        sidebarToRender={() => (
-          <div>
-            {rows.map((row) => (
-              <div
-                key={row.id}
-                className="flex w-full items-center justify-between gap-2 border-b border-subtle px-3 text-left text-13 hover:bg-layer-1"
-                style={{ height: BLOCK_HEIGHT, paddingLeft: 8 + row.depth * 16 }}
-              >
-                {row.kind === "project" ||
-                (row.kind === "issue" &&
-                  details[row.source.id]?.results.some((issue) => issue.parent_id === row.id)) ? (
-                  <button
-                    type="button"
-                    className="flex size-6 shrink-0 items-center justify-center"
-                    aria-expanded={expanded.has(row.id)}
-                    aria-label={`${t("common.sub_work_items")}: ${row.name}`}
-                    title={t("common.sub_work_items")}
-                    disabled={loading.has(row.id)}
-                    onClick={() => toggle(row.id, row.kind === "project")}
-                  >
-                    {expanded.has(row.id) ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-                  </button>
-                ) : (
-                  <span className="size-6 shrink-0" />
-                )}
-                {row.kind === "issue" ? (
-                  <Link
-                    className="min-w-0 flex-1 truncate"
-                    to={`/${workspace}/projects/${row.source.id}/issues/${row.id}/`}
-                  >
-                    {row.name}
-                  </Link>
-                ) : (
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 truncate text-left"
-                    disabled={row.kind === "more" && loading.has(row.source.id)}
-                    onClick={() =>
-                      row.kind === "more"
-                        ? void load(row.source.id, details[row.source.id]?.next_cursor ?? "0")
-                        : select(row.source)
-                    }
-                  >
-                    {row.name}
-                  </button>
-                )}
-                <span className="shrink-0 text-11 text-tertiary">
-                  {row.kind === "project" ? formatProgressOrDash(row.progress, currentLocale) : ""}
-                </span>
-              </div>
-            ))}
-          </div>
-        )}
-        blockToRender={(project: TPortfolioTimelineRow) => {
-          const className = `relative flex h-full w-full min-w-0 items-center overflow-hidden rounded border px-2 text-left text-12 ${project.is_blocked ? "border-danger-strong bg-danger-subtle text-danger-primary" : "border-accent-primary bg-accent-primary/10 text-primary"}`;
-          const title = `${project.name}: ${formattedDate(project.start_date)} - ${formattedDate(project.target_date)}`;
-          const content = (
-            <>
-              <span
-                className="absolute inset-y-0 left-0 bg-accent-primary/20"
-                style={{ width: `${project.progress ?? 0}%` }}
-              />
-              <span className="relative truncate">{project.name}</span>
-            </>
-          );
-          if (project.project_id && project.id !== project.project_id)
-            return (
-              <Link
-                className={className}
-                title={title}
-                to={`/${workspace}/projects/${project.project_id}/issues/${project.id}/`}
-              >
-                {content}
-              </Link>
-            );
-          return (
-            <button
-              type="button"
-              className={className}
-              title={title}
-              onClick={() => {
-                const source = projects.find((item) => item.id === project.id);
-                if (source) select(source);
-              }}
-            >
-              {content}
-            </button>
-          );
-        }}
-        extraRows={projects.flatMap((project) =>
-          (project.milestones ?? []).map((milestone) => ({
-            id: milestone.id,
-            sidebar: (
-              <button
-                type="button"
-                className="min-w-0 text-left text-12"
-                title={`${project.name} / ${milestone.name} / ${milestone.owner_name}`}
-                onClick={() => setMilestoneSelection({ project: project.id, id: milestone.id })}
-              >
-                <span className="block truncate font-medium">{milestone.name}</span>
-                <span className="block truncate text-10 text-secondary">
-                  {project.identifier} / {milestone.owner_name}
-                </span>
-              </button>
-            ),
-            chart: (
-              <MilestoneTimelineMarker
-                milestone={milestone}
-                onOpen={() => setMilestoneSelection({ project: project.id, id: milestone.id })}
-              />
-            ),
-          }))
-        )}
-      />
-      {milestoneSelection && (
-        <div className="hidden">
-          <MilestoneManager
-            workspace={workspace}
-            project={milestoneSelection.project}
-            selectedId={milestoneSelection.id}
-            onCloseSelection={() => setMilestoneSelection(undefined)}
-          />
-        </div>
-      )}
-    </TimeLineTypeContext.Provider>
-  );
-});
 
 function ProjectDetail({
   workspace,
@@ -397,6 +146,9 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
   const { allowPermissions } = useUserPermissions();
   const { preferences, save, isLoading: preferencesLoading } = useProjectOverviewPreferences(workspaceSlug);
   const { fetchProjects, totalProjectIds, getProjectById } = useProject();
+  const { customers } = useProjectProfile();
+  const { activePhases } = usePhase();
+  const { getUserDetails } = useMember();
   useSWR(workspaceSlug ? `WORKSPACE_PROJECTS_${workspaceSlug}` : null, () => fetchProjects(workspaceSlug));
   const [selected, setSelected] = useState<TPortfolioProject | null>(null);
   const [settingsError, setSettingsError] = useState(false);
@@ -406,7 +158,7 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
   const query = {
     ...Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== "")),
     search: deferredSearch,
-    sort: filters.sort ?? preferences.sort ?? "name",
+    sort: filters.sort ?? preferences.sort ?? "delivery",
   };
   const canReadResources = allowPermissions(
     [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
@@ -436,6 +188,29 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
     next.set(key, value);
     startTransition(() => setSearch(next));
   };
+  const leads = new Set(totalProjectIds?.map((id) => getProjectById(id)?.project_lead));
+  const choices: { key: string; label: string; options: [value: string, name: string][] }[] = [
+    { key: "customer_id", label: localText("All customers"), options: customers.map(({ id, name }) => [id, name]) },
+    {
+      key: "kind",
+      label: localText("All kinds of projects"),
+      options: PROJECT_KINDS.map((kind) => [kind, getProjectKindLabel(kind)]),
+    },
+    {
+      key: "phase_id",
+      label: localText("All current phases"),
+      options: activePhases.map(({ id, name }) => [id, name]),
+    },
+    {
+      key: "lead_id",
+      label: localText("Led by anyone"),
+      options: [...leads].flatMap((lead) => {
+        const id = typeof lead === "string" ? lead : lead?.id;
+        return id ? [[id, getUserDetails(id)?.display_name ?? id]] : [];
+      }),
+    },
+  ];
+  const moreCount = ["risk", "resource_id", "from", "to"].filter((key) => filters[key]).length;
   const saveFilters = async () => {
     setSaving(true);
     setSettingsError(false);
@@ -488,7 +263,7 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
             workspace={workspaceSlug}
             projects={projects}
             select={setSelected}
-            zoom={preferences.gantt_zoom ?? "month"}
+            zoom={preferences.gantt_zoom ?? "quarter"}
           />
         </div>
       </section>
@@ -524,14 +299,10 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
               {projects.map((project) => (
                 <tr key={project.id} className="hover:bg-layer-1">
                   <td className="py-3 pr-4">
-                    <button
-                      type="button"
-                      className="text-left hover:text-accent-primary"
-                      onClick={() => setSelected(project)}
-                    >
-                      <span className="mr-2 text-11 text-tertiary">{project.identifier}</span>
-                      {project.name}
-                    </button>
+                    <div className="flex max-w-80 items-center gap-3">
+                      <HealthIcon health={project.health} />
+                      <ProjectSummary project={project} onSelect={() => setSelected(project)} />
+                    </div>
                   </td>
                   {columns.map((column) => (
                     <td key={column} className="px-3 py-3 tabular-nums">
@@ -714,54 +485,79 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
             ))}
           </div>
         </details>
-        <select
-          aria-label={t("planning.quality")}
-          className={`${planningInputClass} max-w-44`}
-          value={filters.risk ?? ""}
-          onChange={(event) => update("risk", event.target.value)}
-        >
-          <option value="">{t("planning.quality")}</option>
-          {(["overdue", "dependencies", "people", "quality", "resources"] as const).map((risk) => (
-            <option key={risk} value={risk}>
-              {t(`planning.${risk}`)}
-            </option>
-          ))}
-        </select>
-        {canReadResources && (
+        {choices.map(({ key, label, options }) => (
           <select
-            aria-label={t("planning.resources")}
-            className={`${planningInputClass} max-w-44`}
-            value={filters.resource_id ?? ""}
-            onChange={(event) => update("resource_id", event.target.value)}
+            key={key}
+            aria-label={label}
+            className={`${planningInputClass} w-auto max-w-44`}
+            value={filters[key] ?? ""}
+            onChange={(event) => update(key, event.target.value)}
           >
-            <option value="">{t("planning.resources")}</option>
-            {resources?.map((resource) => (
-              <option key={resource.id} value={resource.id}>
-                {resource.name}
+            <option value="">{label}</option>
+            {options.map(([value, name]) => (
+              <option key={value} value={value}>
+                {name}
               </option>
             ))}
           </select>
-        )}
-        {(["from", "to"] as const).map((key) => (
-          <label key={key} className="flex min-w-0 flex-col gap-1 text-11 text-secondary">
-            {t(key === "from" ? "planning.start" : "planning.end")}
-            <input
-              type="date"
-              className={`${planningInputClass} w-40`}
-              value={filters[key] ?? overview?.[key] ?? ""}
-              onChange={(event) => update(key, event.target.value)}
-            />
-          </label>
         ))}
+        <details className="relative">
+          <summary className="flex cursor-pointer list-none items-center gap-2 rounded border border-subtle px-3 py-2 text-13">
+            {localText("More filters")}
+            {moreCount > 0 && ` (${moreCount})`}
+            <ChevronDown size={14} />
+          </summary>
+          <div className="absolute top-full left-0 z-20 mt-1 flex w-64 flex-col gap-3 rounded border border-subtle bg-surface-1 p-3 shadow-raised-200">
+            <select
+              aria-label={t("planning.quality")}
+              className={`${planningInputClass}`}
+              value={filters.risk ?? ""}
+              onChange={(event) => update("risk", event.target.value)}
+            >
+              <option value="">{t("planning.quality")}</option>
+              {(["overdue", "dependencies", "people", "quality", "resources"] as const).map((risk) => (
+                <option key={risk} value={risk}>
+                  {t(`planning.${risk}`)}
+                </option>
+              ))}
+            </select>
+            {canReadResources && (
+              <select
+                aria-label={t("planning.resources")}
+                className={`${planningInputClass}`}
+                value={filters.resource_id ?? ""}
+                onChange={(event) => update("resource_id", event.target.value)}
+              >
+                <option value="">{t("planning.resources")}</option>
+                {resources?.map((resource) => (
+                  <option key={resource.id} value={resource.id}>
+                    {resource.name}
+                  </option>
+                ))}
+              </select>
+            )}
+            {(["from", "to"] as const).map((key) => (
+              <label key={key} className="flex min-w-0 flex-col gap-1 text-11 text-secondary">
+                {t(key === "from" ? "planning.start" : "planning.end")}
+                <input
+                  type="date"
+                  className={`${planningInputClass}`}
+                  value={filters[key] ?? overview?.[key] ?? ""}
+                  onChange={(event) => update(key, event.target.value)}
+                />
+              </label>
+            ))}
+          </div>
+        </details>
         <select
           aria-label={t("planning.sort")}
           className={`${planningInputClass} max-w-36`}
           value={query.sort}
           onChange={(event) => update("sort", event.target.value)}
         >
-          {(["name", "overdue", "progress"] as const).map((sort) => (
+          {(["delivery", "name", "overdue", "progress"] as const).map((sort) => (
             <option key={sort} value={sort}>
-              {sort === "name" ? t("name") : t(`planning.${sort}`)}
+              {sort === "delivery" ? getKindLabel("delivery") : sort === "name" ? t("name") : t(`planning.${sort}`)}
             </option>
           ))}
         </select>
@@ -827,7 +623,7 @@ export const PortfolioRoot = observer(function PortfolioRoot({ timeline = false 
                   workspace={workspaceSlug}
                   projects={projects}
                   select={setSelected}
-                  zoom={preferences.gantt_zoom ?? "month"}
+                  zoom={preferences.gantt_zoom ?? "quarter"}
                 />
               </div>
             </>

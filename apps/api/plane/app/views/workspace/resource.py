@@ -28,6 +28,7 @@ from plane.db.models import (
     WorkspaceResource,
     WorkspaceUserProperties,
 )
+from plane.schmidbaur.models import MilestoneExtension
 from plane.utils.portfolio import visible_issues
 from plane.utils.resource_booking import capacity_segments, lock_resource_workspace, validate_resource_workspace
 
@@ -324,14 +325,17 @@ class ProjectOverviewPreferencesEndpoint(BaseAPIView):
             "enabled_widgets": {"metrics", "timeline", "projects", "dependencies", "people", "resources"},
             "widget_order": {"metrics", "timeline", "projects", "dependencies", "people", "resources"},
             "columns": {"period", "progress", "overdue", "dependencies", "resources", "quality", "lead"},
-            "sort": {"name", "-name", "overdue", "progress"},
+            "sort": {"name", "-name", "overdue", "progress", "delivery"},
+            "milestone_kinds": set(MilestoneExtension.Kind.values),
         }
         if not isinstance(data, dict) or set(data) - {*choices, "schema_version", "filters"}:
             raise serializers.ValidationError("Invalid project preferences.")
         for key, allowed in choices.items():
             if key not in data:
                 continue
-            values = data[key] if key in {"enabled_widgets", "widget_order", "columns"} else [data[key]]
+            values = (
+                data[key] if key in {"enabled_widgets", "widget_order", "columns", "milestone_kinds"} else [data[key]]
+            )
             if (
                 not isinstance(values, list)
                 or any(not isinstance(value, str) or value not in allowed for value in values)
@@ -341,7 +345,19 @@ class ProjectOverviewPreferencesEndpoint(BaseAPIView):
         filters = data.get("filters", {})
         if (
             not isinstance(filters, dict)
-            or set(filters) - {"search", "project_ids", "lead_id", "risk", "resource_id", "from", "to"}
+            or set(filters)
+            - {
+                "search",
+                "project_ids",
+                "lead_id",
+                "risk",
+                "resource_id",
+                "from",
+                "to",
+                "customer_id",
+                "kind",
+                "phase_id",
+            }
             or any(not isinstance(value, str) for value in filters.values())
             or len(str(filters)) > 24576
         ):
