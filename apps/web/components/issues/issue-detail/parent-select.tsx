@@ -114,6 +114,7 @@ export const IssueParentSelect = observer(function IssueParentSelect(props: TIss
                       projectId={parentIssue.project_id}
                       issueTypeId={parentIssue.type_id}
                       projectIdentifier={parentIssueProjectDetails?.identifier}
+                      numberOf={parentIssue.id}
                       issueSequenceId={parentIssue.sequence_id}
                       size="xs"
                       variant="secondary"

@@ -19,10 +19,11 @@ import { POWER_K_SEARCH_RESULTS_GROUPS_MAP } from "./search-results-map";
 type Props = {
   closePalette: () => void;
   results: IWorkspaceSearchResults;
+  searchTerm: string;
 };
 
 export const PowerKModalSearchResults = observer(function PowerKModalSearchResults(props: Props) {
-  const { closePalette, results } = props;
+  const { closePalette, results, searchTerm } = props;
   // router
   const router = useAppRouter();
   const { projectId: routerProjectId } = useParams();
@@ -48,7 +49,8 @@ export const PowerKModalSearchResults = observer(function PowerKModalSearchResul
               }
 
               if ("sequence_id" in item) {
-                value = `${value}-${item.sequence_id}`;
+                // The server also finds the number, like 1.2, which only it knows
+                value = `${value}-${item.sequence_id}-${searchTerm}`;
               }
 
               return (

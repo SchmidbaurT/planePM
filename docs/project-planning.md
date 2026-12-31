@@ -81,6 +81,16 @@ There are two kinds, both in working days of the work calendar:
 
 With less than half of it left the buffer is shown in orange, used up in red. A used up buffer makes the traffic light of the project yellow, only a work item that ends after the delivery makes it red. Moving a work item says how much is left when it takes from the buffer.
 
+## Numbers
+
+- Every work item has a number that says where it stands in the project: 1, 2, 3 for the main tasks in the order of their phases, 1.1 and 1.2 for the parts of the first one, 1.2.1 below that.
+- The number is shown in front of the ID. Both can be hidden with the displayed properties of a list. Where there is little room, as in the timeline, only the number is shown and the ID is in its tooltip.
+- Numbers change when work items are moved, added, deleted or archived, there are never gaps. For something that has to stay the same, like a link or a reference in a letter, the ID is there. It never changes.
+- The search finds both: `1.2` finds the work items with this number, `12` those with this number or ID.
+- Lists can be sorted by number, 1.10 comes after 1.9.
+
+The numbers are not saved but worked out from the parents, phases and order (`plane/utils/outline_numbers.py`), so nothing can get out of step. `GET /api/workspaces/<slug>/projects/<id>/outline-numbers/` returns those of a project.
+
 ## External work
 
 - Every work item is either internal (the default, also for everything from before) or external, which means that a supplier does it. This is set on the page of the work item, in the form for new ones, in the table, or by moving it in a board grouped by execution. It can be filtered, grouped and sorted by.

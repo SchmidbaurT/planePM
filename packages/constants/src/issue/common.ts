@@ -141,6 +141,7 @@ export const ISSUE_ORDER_BY_OPTIONS: {
   titleTranslationKey: string;
 }[] = [
   { key: "sort_order", titleTranslationKey: "common.order_by.manual" },
+  { key: "outline_number", titleTranslationKey: "planning.outline_number" },
   { key: "-created_at", titleTranslationKey: "common.order_by.last_created" },
   { key: "-updated_at", titleTranslationKey: "common.order_by.last_updated" },
   { key: "start_date", titleTranslationKey: "common.order_by.start_date" },
@@ -155,6 +156,7 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
   "start_date",
   "due_date",
   "labels",
+  "outline_number",
   "key",
   "priority",
   "state",
@@ -173,6 +175,7 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
 ];
 
 export const SUB_ISSUES_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
+  "outline_number",
   "key",
   "assignee",
   "start_date",
@@ -186,6 +189,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
   key: keyof IIssueDisplayProperties;
   titleTranslationKey: string;
 }[] = [
+  { key: "outline_number", titleTranslationKey: "planning.outline_number" },
   {
     key: "key",
     titleTranslationKey: "issue.display.properties.id",

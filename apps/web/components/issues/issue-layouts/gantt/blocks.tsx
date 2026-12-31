@@ -221,6 +221,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
               projectId={issueDetails.project_id}
               size="xs"
               variant="tertiary"
+              isCompact
               displayProperties={issuesFilter?.issueFilters?.displayProperties}
             />
           )}

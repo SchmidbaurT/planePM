@@ -184,6 +184,8 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-progress": "progress",
   phase_order: "phase_id",
   "-phase_order": "phase_id",
+  outline_number: "sort_order",
+  "-outline_number": "sort_order",
   execution: "execution",
   "-execution": "execution",
 };
@@ -1925,6 +1927,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const array = orderBy(issues, (issue) => convertToISODateString(issue["created_at"]), ["desc"]);
 
     switch (key) {
+      // Only the server knows the numbers. What is there keeps its place, what is new goes to the end.
+      case "outline_number":
+      case "-outline_number":
+        return getIssueIds(issues);
       case "sort_order":
         return getIssueIds(orderBy(array, "sort_order"));
       case "state__name":

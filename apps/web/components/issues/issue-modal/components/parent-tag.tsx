@@ -54,6 +54,7 @@ export const IssueParentTag = observer(function IssueParentTag(props: TIssuePare
               projectId={selectedParentIssue.project_id}
               issueTypeId={selectedParentIssue.type_id}
               projectIdentifier={selectedParentIssue?.project__identifier}
+              numberOf={selectedParentIssue.id}
               issueSequenceId={selectedParentIssue.sequence_id}
               size="xs"
               variant="secondary"

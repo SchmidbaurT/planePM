@@ -129,7 +129,16 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
           group_by: ["state_detail.group", "priority", "project", "labels", null],
-          order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority", "progress", "phase_order"],
+          order_by: [
+            "sort_order",
+            "outline_number",
+            "-created_at",
+            "-updated_at",
+            "start_date",
+            "-priority",
+            "progress",
+            "phase_order",
+          ],
           type: ["active", "backlog"],
         },
         extra_options: {
@@ -141,7 +150,16 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
           group_by: ["state_detail.group", "priority", "project", "labels"],
-          order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority", "progress", "phase_order"],
+          order_by: [
+            "sort_order",
+            "outline_number",
+            "-created_at",
+            "-updated_at",
+            "start_date",
+            "-priority",
+            "progress",
+            "phase_order",
+          ],
           type: ["active", "backlog"],
         },
         extra_options: {
@@ -267,6 +285,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
           ],
           order_by: [
             "sort_order",
+            "outline_number",
             "-created_at",
             "-updated_at",
             "start_date",
@@ -300,6 +319,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
           ],
           order_by: [
             "sort_order",
+            "outline_number",
             "-created_at",
             "-updated_at",
             "start_date",
@@ -328,7 +348,16 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       spreadsheet: {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
-          order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority", "progress", "phase_order"],
+          order_by: [
+            "sort_order",
+            "outline_number",
+            "-created_at",
+            "-updated_at",
+            "start_date",
+            "-priority",
+            "progress",
+            "phase_order",
+          ],
           type: ["active", "backlog"],
         },
         extra_options: {
@@ -339,7 +368,16 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       gantt_chart: {
         display_properties: ["key", "phase", "progress", "issue_type"],
         display_filters: {
-          order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority", "progress", "phase_order"],
+          order_by: [
+            "sort_order",
+            "outline_number",
+            "-created_at",
+            "-updated_at",
+            "start_date",
+            "-priority",
+            "progress",
+            "phase_order",
+          ],
           type: ["active", "backlog"],
         },
         extra_options: {
@@ -355,7 +393,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       list: {
         display_properties: SUB_ISSUES_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
-          order_by: ["-created_at", "-updated_at", "start_date", "-priority", "progress"],
+          order_by: ["outline_number", "-created_at", "-updated_at", "start_date", "-priority", "progress"],
           group_by: ["state", "priority", "assignees", null],
         },
         extra_options: {

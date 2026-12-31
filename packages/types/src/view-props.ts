@@ -61,6 +61,8 @@ export type TIssueOrderByOptions =
   | "-progress"
   | "execution"
   | "-execution"
+  | "outline_number"
+  | "-outline_number"
   | "phase_order"
   | "-phase_order";
 
@@ -177,6 +179,7 @@ export interface IIssueDisplayProperties {
   due_date?: boolean;
   labels?: boolean;
   key?: boolean;
+  outline_number?: boolean;
   priority?: boolean;
   state?: boolean;
   sub_issue_count?: boolean;

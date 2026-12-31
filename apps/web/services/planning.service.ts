@@ -84,6 +84,10 @@ class PlanningService extends APIService {
   ): Promise<TExternalWork> {
     return (await this.patch(`${this.root(workspace)}/projects/${projectId}/issues/${issueId}/external/`, data)).data;
   }
+  /** The number of every work item of the project, by id */
+  async outlineNumbers(workspace: string, projectId: string): Promise<Record<string, string>> {
+    return (await this.get(`${this.root(workspace)}/projects/${projectId}/outline-numbers/`)).data;
+  }
   async suppliers(workspace: string): Promise<string[]> {
     return (await this.get(`${this.root(workspace)}/suppliers/`)).data;
   }

@@ -147,6 +147,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
                     projectId={projectDetail.id}
                     issueTypeId={issue.type_id}
                     projectIdentifier={projectDetail.identifier}
+                    numberOf={issue.id}
                     issueSequenceId={issue.sequence_id}
                     size="xs"
                     variant="secondary"

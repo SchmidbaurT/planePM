@@ -182,6 +182,7 @@
   "Change parent work item": "Übergeordnete Aufgabe ändern",
   "changed project timezone to": "hat die Zeitzone des Projekts geändert auf",
   "changed the progress from {from} to {to}.": "hat den Fortschritt von {from} auf {to} geändert.",
+  "Changes when tasks are moved. Use the ID to refer to a task for good.": "Ändert sich beim Umsortieren. Für dauerhafte Verweise die ID verwenden.",
   "Choose a phase": "Stufe wählen",
   "Choose color mode": "Farbmodus wählen",
   "Choose logo": "Logo auswählen",
