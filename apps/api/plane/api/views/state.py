@@ -161,11 +161,9 @@ class StateListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(self.get_queryset()),
-            on_results=lambda states: (
-                StateSerializer(
-                    states, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
-                ).data
-            ),
+            on_results=lambda states: StateSerializer(
+                states, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
 

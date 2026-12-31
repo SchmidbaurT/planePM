@@ -236,7 +236,9 @@ class TestWorkItemDetailGuestScope:
         assert str(response.data["id"]) == str(own_issue.id)
 
     @pytest.mark.django_db
-    def test_guest_with_view_all_allowed_foreign_issue_detail(self, guest_client, workspace, project, foreign_issue):
+    def test_guest_with_view_all_allowed_foreign_issue_detail(
+        self, guest_client, workspace, project, foreign_issue
+    ):
         _enable_guest_view_all(project)
         response = guest_client.get(_detail_url(workspace, project, foreign_issue))
         assert response.status_code == status.HTTP_200_OK
@@ -337,7 +339,9 @@ class TestWorkItemSearchGuestScope:
         project_a = Project.objects.create(
             name="Member Project", identifier="MP9423", workspace=workspace, created_by=create_user
         )
-        ProjectMember.objects.create(project=project_a, member=mixed_user, workspace=workspace, role=15, is_active=True)
+        ProjectMember.objects.create(
+            project=project_a, member=mixed_user, workspace=workspace, role=15, is_active=True
+        )
         state_a = State.objects.create(
             name="Todo", project=project_a, workspace=workspace, group="backlog", default=True
         )
@@ -413,7 +417,9 @@ def _link_detail_url(workspace, project, issue, link):
 @pytest.mark.contract
 class TestWorkItemLinksGuestScope:
     @pytest.mark.django_db
-    def test_guest_denied_links_on_foreign_issue(self, guest_client, workspace, project, foreign_issue, foreign_link):
+    def test_guest_denied_links_on_foreign_issue(
+        self, guest_client, workspace, project, foreign_issue, foreign_link
+    ):
         response = guest_client.get(_links_url(workspace, project, foreign_issue))
         assert response.status_code == status.HTTP_404_NOT_FOUND, f"Got {response.status_code}: {response.data!r}"
 
@@ -564,7 +570,9 @@ class TestWorkItemCommentDetailGuestScope:
         assert response.status_code == status.HTTP_404_NOT_FOUND, f"Got {response.status_code}: {response.data!r}"
 
     @pytest.mark.django_db
-    def test_guest_allowed_comment_detail_on_own_issue(self, guest_client, workspace, project, own_issue, own_comment):
+    def test_guest_allowed_comment_detail_on_own_issue(
+        self, guest_client, workspace, project, own_issue, own_comment
+    ):
         response = guest_client.get(_comment_detail_url(workspace, project, own_issue, own_comment))
         assert response.status_code == status.HTTP_200_OK
         assert str(response.data["id"]) == str(own_comment.id)
@@ -633,7 +641,9 @@ class TestWorkItemActivitiesGuestScope:
         assert response.status_code == status.HTTP_404_NOT_FOUND, f"Got {response.status_code}: {response.data!r}"
 
     @pytest.mark.django_db
-    def test_guest_allowed_activities_on_own_issue(self, guest_client, workspace, project, own_issue, own_activity):
+    def test_guest_allowed_activities_on_own_issue(
+        self, guest_client, workspace, project, own_issue, own_activity
+    ):
         response = guest_client.get(_activities_url(workspace, project, own_issue))
         assert response.status_code == status.HTTP_200_OK
         ids = {str(row["id"]) for row in response.data["results"]}
@@ -740,7 +750,9 @@ class TestWorkItemAttachmentsGuestScope:
         assert response.status_code == status.HTTP_404_NOT_FOUND, f"Got {response.status_code}: {response.data!r}"
 
     @pytest.mark.django_db
-    def test_guest_allowed_attachments_on_own_issue(self, guest_client, workspace, project, own_issue, own_attachment):
+    def test_guest_allowed_attachments_on_own_issue(
+        self, guest_client, workspace, project, own_issue, own_attachment
+    ):
         response = guest_client.get(_attachments_url(workspace, project, own_issue))
         assert response.status_code == status.HTTP_200_OK
         ids = {str(row["id"]) for row in response.data}
@@ -873,7 +885,9 @@ class TestWorkItemAttachmentWriteGuestScope:
         )
 
     @pytest.mark.django_db
-    def test_admin_denied_cross_parent_delete(self, api_key_client, workspace, project, own_issue, foreign_attachment):
+    def test_admin_denied_cross_parent_delete(
+        self, api_key_client, workspace, project, own_issue, foreign_attachment
+    ):
         """The attachment must belong to the work item in the URL, for every role."""
         response = api_key_client.delete(_attachment_detail_url(workspace, project, own_issue, foreign_attachment))
         assert response.status_code == status.HTTP_404_NOT_FOUND, (
@@ -925,7 +939,9 @@ class TestWorkItemAttachmentWriteGuestScope:
     ):
         """Positive control, non-guest: a correctly-paired issue_id/pk on the
         same issue still works."""
-        response = api_key_client.delete(_attachment_detail_url(workspace, project, foreign_issue, foreign_attachment))
+        response = api_key_client.delete(
+            _attachment_detail_url(workspace, project, foreign_issue, foreign_attachment)
+        )
         assert response.status_code == status.HTTP_204_NO_CONTENT, (
             f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
         )
@@ -1287,7 +1303,9 @@ class TestWorkItemCommentWriteGuestScope:
         assert "Edited by guest" in own_comment.comment_html
 
     @pytest.mark.django_db
-    def test_guest_allowed_delete_on_own_issue_comment(self, guest_client, workspace, project, own_issue, own_comment):
+    def test_guest_allowed_delete_on_own_issue_comment(
+        self, guest_client, workspace, project, own_issue, own_comment
+    ):
         response = guest_client.delete(_comment_detail_url(workspace, project, own_issue, own_comment))
         assert response.status_code == status.HTTP_204_NO_CONTENT, f"Got {response.status_code}: {response.data!r}"
         assert not IssueComment.objects.filter(pk=own_comment.pk).exists()
@@ -1357,7 +1375,9 @@ class TestWorkItemCommentCreateGuestScope:
         assert IssueComment.objects.filter(issue=own_issue).exists()
 
     @pytest.mark.django_db
-    def test_guest_with_view_all_allowed_create_on_foreign_issue(self, guest_client, workspace, project, foreign_issue):
+    def test_guest_with_view_all_allowed_create_on_foreign_issue(
+        self, guest_client, workspace, project, foreign_issue
+    ):
         _enable_guest_view_all(project)
         response = guest_client.post(
             _comments_url(workspace, project, foreign_issue),

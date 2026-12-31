@@ -325,8 +325,7 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
 
     def get_queryset(self):
         return (
-            with_own_fields(Issue.issue_objects)
-            .annotate(
+            with_own_fields(Issue.issue_objects).annotate(
                 sub_issues_count=Issue.issue_objects.filter(parent=OuterRef("id"))
                 .order_by()
                 .annotate(count=Func(F("id"), function="Count"))
@@ -495,11 +494,9 @@ class IssueListCreateAPIEndpoint(BaseAPIView):
             request=request,
             queryset=(issue_queryset),
             total_count_queryset=total_issue_queryset,
-            on_results=lambda issues: (
-                IssueSerializer(
-                    issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
-                ).data
-            ),
+            on_results=lambda issues: IssueSerializer(
+                issues, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
     @work_item_docs(
@@ -1072,11 +1069,9 @@ class LabelListCreateAPIEndpoint(BaseAPIView):
         return self.paginate(
             request=request,
             queryset=(self.get_queryset()),
-            on_results=lambda labels: (
-                LabelSerializer(
-                    labels, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
-                ).data
-            ),
+            on_results=lambda labels: LabelSerializer(
+                labels, many=True, fields=self.fields, expand=self.expand, context={"request": self.request}
+            ).data,
         )
 
 
