@@ -13,6 +13,7 @@ export * from "./label-column";
 export * from "./link-column";
 export * from "./priority-column";
 export * from "./start-date-column";
+export * from "./execution-column";
 export * from "./phase-column";
 export * from "./progress-column";
 export * from "./state-column";

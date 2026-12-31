@@ -41,6 +41,7 @@
     "columns": "Columns",
     "period": "Derived period",
     "progress": "Progress",
+    "execution": "Execution",
     "overdue": "Overdue",
     "dependencies": "Dependencies",
     "people": "Possible people overlaps",

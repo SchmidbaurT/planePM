@@ -9,6 +9,7 @@ export const ISSUE_FORM_TAB_INDICES = [
   "description_html",
   "feeling_lucky",
   "phase_id",
+  "execution",
   "state_id",
   "priority",
   "assignee_ids",

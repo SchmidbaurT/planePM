@@ -5,6 +5,7 @@
  * See the LICENSE file for details.
  */
 
+import { Factory, Truck } from "lucide-react";
 import { localText } from "@plane/i18n";
 import type { CSSProperties } from "react";
 import { extractInstruction } from "@atlaskit/pragmatic-drag-and-drop-hitbox/tree-item";
@@ -74,6 +75,7 @@ import {
   SpreadsheetPriorityColumn,
   SpreadsheetStartDateColumn,
   SpreadsheetStateColumn,
+  SpreadsheetExecutionColumn,
   SpreadsheetPhaseColumn,
   SpreadsheetProgressColumn,
   SpreadsheetSubIssueColumn,
@@ -153,6 +155,7 @@ export const getGroupByColumns = ({
     cycle: getCycleColumns,
     module: getModuleColumns,
     phase: getPhaseColumns,
+    execution: getExecutionColumns,
     state: getStateColumns,
     "state_detail.group": getStateGroupColumns,
     priority: getPriorityColumns,
@@ -245,6 +248,21 @@ const getModuleColumns = (): IGroupByColumn[] | undefined => {
   });
   return modules;
 };
+
+const getExecutionColumns = (): IGroupByColumn[] => [
+  {
+    id: "internal",
+    name: localText("Internal"),
+    icon: <Factory className="h-3.5 w-3.5" />,
+    payload: { execution: "internal" },
+  },
+  {
+    id: "external",
+    name: localText("External"),
+    icon: <Truck className="h-3.5 w-3.5" />,
+    payload: { execution: "external" },
+  },
+];
 
 const getPhaseColumns = (): IGroupByColumn[] => [
   ...store.phase.phases.map((phase) => ({
@@ -886,6 +904,7 @@ export const SpreadSheetPropertyIconMap: Record<string, FC<ISvgIcons>> = {
   LayersIcon: WorkItemsOutline,
   ProgressIcon: TrendUpOutline,
   PhaseIcon: StackLayersOutline,
+  ExecutionIcon: Truck,
 };
 
 export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpreadsheetColumn } = {
@@ -902,6 +921,7 @@ export const SPREADSHEET_COLUMNS: { [key in keyof IIssueDisplayProperties]: TSpr
   state: SpreadsheetStateColumn,
   progress: SpreadsheetProgressColumn,
   phase: SpreadsheetPhaseColumn,
+  execution: SpreadsheetExecutionColumn,
   sub_issue_count: SpreadsheetSubIssueColumn,
   updated_on: SpreadsheetUpdatedOnColumn,
   attachment_count: SpreadsheetAttachmentColumn,

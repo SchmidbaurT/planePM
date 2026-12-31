@@ -8,6 +8,7 @@ import { API_BASE_URL } from "@plane/constants";
 import { sortBy } from "lodash-es";
 import type {
   TDateChangeMode,
+  TExternalWork,
   TPortfolioDetail,
   TPortfolioResponse,
   TProjectOverviewPreferences,
@@ -71,6 +72,20 @@ class PlanningService extends APIService {
         resource_requirements,
       })
     ).data;
+  }
+  async externalWork(workspace: string, projectId: string, issueId: string): Promise<TExternalWork> {
+    return (await this.get(`${this.root(workspace)}/projects/${projectId}/issues/${issueId}/external/`)).data;
+  }
+  async saveExternalWork(
+    workspace: string,
+    projectId: string,
+    issueId: string,
+    data: Partial<TExternalWork>
+  ): Promise<TExternalWork> {
+    return (await this.patch(`${this.root(workspace)}/projects/${projectId}/issues/${issueId}/external/`, data)).data;
+  }
+  async suppliers(workspace: string): Promise<string[]> {
+    return (await this.get(`${this.root(workspace)}/suppliers/`)).data;
   }
   async portfolio(workspace: string, filters: Record<string, string>): Promise<TPortfolioResponse> {
     return (await this.get(`${this.root(workspace)}/portfolio/`, { params: filters })).data;

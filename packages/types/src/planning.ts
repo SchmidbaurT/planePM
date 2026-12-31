@@ -27,6 +27,15 @@ export type TWorkspaceResource = {
   location: string;
   archived_at: string | null;
 };
+/** What is known about work that a supplier does */
+export type TExternalWork = {
+  supplier: string;
+  order_number: string;
+  sent_on: string | null;
+  returns_on: string | null;
+  /** Work items that are planned to start before it is back */
+  too_late_for: { id: string; project_id: string; name: string; start_date: string | null }[];
+};
 export type TResourceRequirement = { resource_id: string; allocation_percent: number };
 export type TResourceOverview = {
   from: string;

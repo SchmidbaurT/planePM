@@ -43,6 +43,8 @@ class IssueExtension(models.Model):
     A work item without a row has the default values, no code may rely on the row being there.
     """
 
+    INTERNAL, EXTERNAL = "internal", "external"
+
     # The foreign key is created in the migration with ON DELETE CASCADE. That way a version of the
     # app that does not know this table can still delete work items.
     issue = models.OneToOneField(
@@ -53,6 +55,17 @@ class IssueExtension(models.Model):
     phase = models.ForeignKey(
         Phase, on_delete=models.SET_NULL, null=True, blank=True, related_name="issues", db_constraint=False
     )
+    execution = models.CharField(
+        max_length=10,
+        choices=[(INTERNAL, "In our own company"), (EXTERNAL, "By a supplier")],
+        default=INTERNAL,
+        db_default=INTERNAL,
+    )
+    # Only for external work. They stay when it becomes internal again, so that nothing is lost by accident.
+    supplier = models.CharField(max_length=120, blank=True, default="", db_default="")
+    order_number = models.CharField(max_length=40, blank=True, default="", db_default="")
+    sent_on = models.DateField(null=True, blank=True)
+    returns_on = models.DateField(null=True, blank=True)
     # Written by the database when a work item becomes blocked, see schmidbaur_remember_state()
     state_before_block = models.ForeignKey(
         "db.State", on_delete=models.SET_NULL, null=True, blank=True, related_name="+", db_constraint=False

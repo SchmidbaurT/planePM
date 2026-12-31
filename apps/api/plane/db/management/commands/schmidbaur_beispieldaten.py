@@ -32,10 +32,8 @@ from plane.db.models import (
     DEFAULT_STATES,
     Issue,
     IssueAssignee,
-    IssueLabel,
     IssueRelation,
     IssueResourceRequirement,
-    Label,
     Profile,
     Project,
     ProjectMember,
@@ -220,7 +218,16 @@ BELEGT = {
     "Bleche kanten": "Abkantpresse",
 }
 
-EXTERN = {"Schwertransport anmelden", "Verladen", "Dichtheitsprüfung", "Verpacken und versenden"}
+# Fremdarbeiten: der (erfundene) Dienstleister, und wie viele Arbeitstage später als geplant er zurückliefert.
+EXTERN = {
+    "Schwertransport anmelden": ("Beispiel Schwertransporte", 0),
+    "Verladen": ("Beispiel Schwertransporte", 0),
+    "Dichtheitsprüfung": ("Prüfdienst Muster", 0),
+    "Verpacken und versenden": ("Spedition Beispiel", 0),
+    "Schichtdicke messen": ("Prüfdienst Muster", 0),
+    "Dämmung einbauen": ("Dämmtechnik Muster", 2),
+    "Scheiben einsetzen": ("Glaserei Muster", 1),
+}
 
 # tag: Wie viele Arbeitstage das Projekt schon läuft (negativ: beginnt erst noch).
 # soll_frueher: Um so viele Arbeitstage war das Ende der Stufe ursprünglich früher vereinbart.
@@ -496,10 +503,6 @@ class Command(BaseCommand):
         State.objects.bulk_create([State(project=projekt, workspace=self.bereich, **werte) for werte in DEFAULT_STATES])
         blocking_states(projekt)
         status = {state.group: state for state in State.objects.filter(project=projekt, is_blocked=False)}
-        label = {
-            name: Label.objects.create(project=projekt, workspace=self.bereich, name=name, color=farbe)
-            for name, farbe in (("Intern", "#60646C"), ("Extern", "#B8790A"))
-        }
 
         aufgaben = {}
         reihenfolge = []
@@ -523,8 +526,7 @@ class Command(BaseCommand):
                 if len(reihenfolge) % 6 == 0:
                     person = self.konto_admin
                 IssueAssignee.objects.create(issue=kind, assignee=person, project=projekt, workspace=self.bereich)
-                art = label["Extern" if name in EXTERN else "Intern"]
-                IssueLabel.objects.create(issue=kind, label=art, project=projekt, workspace=self.bereich)
+                self.fremdarbeit(kind, name, start + dauer - 1 - daten["tag"])
                 self.belegen(kind, daten, name, start, dauer)
 
         self.stufenplan(projekt, daten, leitung)
@@ -581,6 +583,18 @@ class Command(BaseCommand):
         if gruppe == "completed":
             Issue.objects.filter(pk=eintrag.pk).update(completed_at=self.nachmittag(faellig))
         return eintrag
+
+    def fremdarbeit(self, eintrag, name, ende):
+        if name not in EXTERN:
+            return
+        dienstleister, tage = EXTERN[name]
+        IssueExtension.objects.filter(issue=eintrag).update(
+            execution="external",
+            supplier=dienstleister,
+            order_number=f"B-{eintrag.project.identifier}-{eintrag.sequence_id:03}",
+            sent_on=eintrag.start_date,
+            returns_on=arbeitstag(self.heute, ende + tage),
+        )
 
     def nachmittag(self, tag):
         return min(datetime.combine(tag, time(15), tzinfo=ZoneInfo(ZEITZONE)), timezone.now())

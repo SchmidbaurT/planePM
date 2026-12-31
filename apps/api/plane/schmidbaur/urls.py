@@ -9,6 +9,7 @@ from plane.schmidbaur.customers import (
     CustomerLogoEndpoint,
     CustomersEndpoint,
 )
+from plane.schmidbaur.external import ExternalWorkEndpoint, SuppliersEndpoint
 from plane.schmidbaur.project_profiles import (
     ProjectChangesEndpoint,
     ProjectProfileEndpoint,
@@ -66,6 +67,12 @@ urlpatterns = [
         "workspaces/<str:slug>/relations/<uuid:relation_id>/buffer/",
         RelationBufferEndpoint.as_view(),
         name="relation-buffer",
+    ),
+    path("workspaces/<str:slug>/suppliers/", SuppliersEndpoint.as_view(), name="suppliers"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/external/",
+        ExternalWorkEndpoint.as_view(),
+        name="external-work",
     ),
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),
     path("workspaces/<str:slug>/phases/order/", PhaseOrderEndpoint.as_view(), name="phase-order"),

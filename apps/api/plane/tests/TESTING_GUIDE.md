@@ -25,6 +25,7 @@ Unit tests should be placed in the appropriate directory under `plane/tests/unit
 import pytest
 from plane.api.serializers import MySerializer
 
+
 @pytest.mark.unit
 class TestMySerializer:
     def test_serializer_valid_data(self):
@@ -53,6 +54,7 @@ import pytest
 from django.urls import reverse
 from rest_framework import status
 
+
 @pytest.mark.contract
 class TestMyEndpoint:
     @pytest.mark.django_db
@@ -78,6 +80,7 @@ Smoke tests should be placed in `plane/tests/smoke/` directory and use the `plan
 import pytest
 import requests
 from django.urls import reverse
+
 
 @pytest.mark.smoke
 class TestCriticalFlow:

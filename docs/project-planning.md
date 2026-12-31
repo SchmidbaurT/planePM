@@ -81,6 +81,18 @@ There are two kinds, both in working days of the work calendar:
 
 With less than half of it left the buffer is shown in orange, used up in red. A used up buffer makes the traffic light of the project yellow, only a work item that ends after the delivery makes it red. Moving a work item says how much is left when it takes from the buffer.
 
+## External work
+
+- Every work item is either internal (the default, also for everything from before) or external, which means that a supplier does it. This is set on the page of the work item, in the form for new ones, in the table, or by moving it in a board grouped by execution. It can be filtered, grouped and sorted by.
+- For external work the supplier, the order number, the day it is sent and the day it is expected back can be entered. All of them are optional. Suppliers that have been used before are suggested.
+- In lists and boards external work shows the name of the supplier, in timelines its bar has thin stripes and a lorry.
+- External work does not need the own machines. When a work item with booked resources becomes external, a question comes up whether to release them. If they are kept, the page of the work item says so. Work that is taken back in-house has to be booked again, with the usual check of the capacity.
+- When it is expected back later than a dependent work item starts (including the buffer between the two), the page of the work item names the ones that have to wait.
+- The details stay when a work item becomes internal again and are back when it goes to a supplier once more.
+- The home page has a list of the external work from all projects: overdue is what is past its due date or should have been back.
+
+`GET` and `PATCH /api/workspaces/<slug>/projects/<id>/issues/<id>/external/` read and save the details, `GET /api/workspaces/<slug>/suppliers/` lists the suppliers. `execution` itself is a field of the work item, also in the public API.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

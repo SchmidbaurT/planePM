@@ -43,6 +43,8 @@ export enum EIssuesStoreType {
   TEAM_PROJECT_WORK_ITEMS = "TEAM_PROJECT_WORK_ITEMS",
 }
 
+export type TExecution = "internal" | "external";
+
 export type TBaseIssue = {
   blocker_issue_ids?: string[];
   expected_updated_at?: string;
@@ -63,6 +65,11 @@ export type TBaseIssue = {
   progress?: number;
   is_progress_calculated?: boolean;
   phase_id?: string | null;
+  /** Whether it is done in the own company or by a supplier */
+  execution?: TExecution;
+  supplier?: string;
+  /** When a supplier is expected to be done with it */
+  returns_on?: string | null;
   attachment_count: number;
   link_count: number;
 

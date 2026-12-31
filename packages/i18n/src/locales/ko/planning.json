@@ -41,6 +41,7 @@
     "columns": "열",
     "period": "산출된 기간",
     "progress": "진행률",
+    "execution": "수행 구분",
     "overdue": "기한 초과",
     "dependencies": "종속성",
     "people": "담당자 일정 중복 가능성",

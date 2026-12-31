@@ -122,6 +122,9 @@ def issue_on_results(
         "sub_issues_count",
         "progress",
         "phase_id",
+        "execution",
+        "supplier",
+        "returns_on",
         "is_progress_calculated",
         "created_at",
         "updated_at",
@@ -190,6 +193,9 @@ def issue_group_values(
     if field == "phase_id":
         queryset = Phase.objects.filter(workspace__slug=slug).values_list("id", flat=True)
         return list(queryset) + ["None"]
+
+    if field == "execution":
+        return ["internal", "external"]
 
     if field == "cycle_id":
         queryset = Cycle.objects.filter(workspace__slug=slug, project_id__in=project_ids).values_list("id", flat=True)
