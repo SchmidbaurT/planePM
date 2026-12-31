@@ -16,6 +16,7 @@ from plane.schmidbaur.views import (
     PhasePlanEndpoint,
     PhasesEndpoint,
     PlanningSettingsEndpoint,
+    WorkspaceMilestonesEndpoint,
 )
 
 urlpatterns = [
@@ -31,6 +32,7 @@ urlpatterns = [
         CalendarHolidayEndpoint.as_view(),
         name="calendar-holiday",
     ),
+    path("workspaces/<str:slug>/milestones/", WorkspaceMilestonesEndpoint.as_view(), name="workspace-milestones"),
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),
     path("workspaces/<str:slug>/phases/order/", PhaseOrderEndpoint.as_view(), name="phase-order"),
     path("workspaces/<str:slug>/phases/defaults/", DefaultPhasesEndpoint.as_view(), name="default-phases"),

@@ -32,6 +32,14 @@ Bars of work items can be moved like in the timeline, with the same question abo
 
 Agreed periods are part of project templates and are shifted like all other dates; the responsible persons are not copied.
 
+## Pages of the phases
+
+Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.
+
+The list can be narrowed to what is overdue, to what is worked on this or next week, and to one's own work items, and grouped by project, person, or due week. Everything chosen is part of the address and can be passed on as a link. The timeline shows the same groups; dates are changed there like in every other timeline.
+
+A work item leaves the page when it is done or gets another phase. Parents are left out as long as one of their subtasks is on the page.
+
 ## Work calendar
 
 **Settings → Work calendar** shows a year with the public holidays in Bavaria and the periods the workspace has entered itself. Administrators edit it, members can look. It applies to every project.

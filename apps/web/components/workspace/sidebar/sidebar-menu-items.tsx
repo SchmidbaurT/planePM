@@ -28,6 +28,7 @@ import {
 } from "@/hooks/use-navigation-preferences";
 import { NotificationAppSidebarOption } from "@/components/workspace-notifications/notification-app-sidebar-option";
 import { SidebarItemBase } from "./sidebar-item";
+import { SidebarPhases } from "./sidebar-phases";
 
 export const SidebarMenuItems = observer(function SidebarMenuItems() {
   // routers
@@ -139,6 +140,7 @@ export const SidebarMenuItems = observer(function SidebarMenuItems() {
           </ListItem>
         </div>
       </Collapsible>
+      <SidebarPhases />
     </>
   );
 });
