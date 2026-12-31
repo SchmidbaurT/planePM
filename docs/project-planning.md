@@ -118,6 +118,19 @@ The public API still changes only the dates it is sent.
 
 A milestone can be a delivery date, a commissioning, or a customer visit; the last two may take several days. Open ones are drawn as a thin line across the timeline, dashed at first and solid during the last 14 days. The project header counts down to the next delivery.
 
+## Home page
+
+The home page starts with what is planned: the own tasks, the projects that need attention with the reasons, all projects with their state, the deliveries, commissionings, and visits of the next 30 days, and the tasks of a phase the user chooses. The widgets of Plane come below. They use the same data as the pages they link to, so the numbers are the same there:
+
+| Widget                                | Same as               |
+| ------------------------------------- | --------------------- |
+| My tasks                              | Your work             |
+| Needs attention, Projects at a glance | Project overview      |
+| Next dates                            | Milestones            |
+| My phase                              | the page of the phase |
+
+Every user arranges and hides them with **Manage widgets**. For someone who has arranged the home page before, the new widgets come at the top and everything else stays as it was. Every widget loads for itself, so an error in one leaves the others alone.
+
 ## Your work
 
 The summary starts with today's/overdue tasks, later deadlines this week, blocked tasks with visible blocker links, and owned open milestones. Each section reports complete server-side counts and has pagination when needed. Task states can be changed with the existing state selector. Milestone links open their confirmation and history dialog.

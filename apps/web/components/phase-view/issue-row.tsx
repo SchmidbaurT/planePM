@@ -16,7 +16,7 @@ import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-redirection";
 import { usePlatformOS } from "@/hooks/use-platform-os";
-import type { TPhaseViewActions } from "./root";
+import type { TIssueActions } from "@/hooks/use-overview-issue-actions";
 
 const PROPERTIES: IIssueDisplayProperties = {
   state: true,
@@ -32,7 +32,7 @@ type Props = {
   issueId: string;
   /** Left out where the group already says it */
   isProjectShown: boolean;
-  actions: TPhaseViewActions;
+  actions: TIssueActions;
 };
 
 export const PhaseIssueRow = observer(function PhaseIssueRow(props: Props) {

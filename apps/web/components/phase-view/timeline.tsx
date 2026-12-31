@@ -20,7 +20,7 @@ import { IssueGanttBlock, IssueTimelineHierarchyContext } from "@/components/iss
 import type { TIssueGroup } from "@/helpers/phase-view";
 import { useTimeLineChart, useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 import type { IPlanTimeLineStore } from "@/store/timeline/plan-timeline.store";
-import type { TPhaseViewActions } from "./root";
+import type { TIssueActions } from "@/hooks/use-overview-issue-actions";
 
 type Props = {
   workspaceSlug: string;
@@ -28,7 +28,7 @@ type Props = {
   groups: TIssueGroup<TIssue>[];
   renderTitle: (key: string) => React.ReactNode;
   hasGroups: boolean;
-  actions: TPhaseViewActions;
+  actions: TIssueActions;
 };
 
 const getGroupRowId = (key: string) => `group:${key}`;

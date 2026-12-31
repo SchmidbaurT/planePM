@@ -35,6 +35,7 @@ export interface IHomeStore {
     edge: string | undefined
   ) => Promise<void>;
   toggleWidget: (workspaceSlug: string, widgetKey: string, is_enabled: boolean) => void;
+  configureWidget: (workspaceSlug: string, widgetKey: string, config: TWidgetEntityData["config"]) => Promise<void>;
 }
 
 export class HomeStore implements IHomeStore {
@@ -63,6 +64,7 @@ export class HomeStore implements IHomeStore {
       fetchWidgets: action,
       reorderWidget: action,
       toggleWidget: action,
+      configureWidget: action,
     });
     // services
     this.workspaceService = new WorkspaceService();
@@ -111,6 +113,19 @@ export class HomeStore implements IHomeStore {
       });
     } catch (error) {
       console.error("Failed to toggle widget");
+      throw error;
+    }
+  };
+
+  configureWidget = async (workspaceSlug: string, widgetKey: string, config: TWidgetEntityData["config"]) => {
+    const before = this.widgetsMap[widgetKey]?.config;
+    set(this.widgetsMap, [widgetKey, "config"], config);
+    try {
+      await this.workspaceService.updateWorkspaceWidget(workspaceSlug, widgetKey, { config });
+    } catch (error) {
+      runInAction(() => {
+        set(this.widgetsMap, [widgetKey, "config"], before);
+      });
       throw error;
     }
   };

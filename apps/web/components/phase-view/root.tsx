@@ -14,10 +14,7 @@ import { Tab, Tabs, TabsList } from "@makeplane/propel/components/tabs";
 import { Breadcrumbs } from "@plane/blocks/breadcrumb";
 import { Logo } from "@plane/blocks/emoji-icon-picker";
 import { Header } from "@plane/blocks/layout";
-import { setToast } from "@plane/blocks/toast";
-import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { localText, useTranslation } from "@plane/i18n";
-import type { IBlockUpdateDependencyData, TIssue } from "@plane/types";
 import { EIssuesStoreType } from "@plane/types";
 import { cn, renderFormattedDate } from "@plane/utils";
 import { BreadcrumbLink } from "@/components/common/breadcrumb-link";
@@ -32,25 +29,16 @@ import { planningInputClass } from "@/components/project/view-controls";
 import { getCountdown, getUrgency, toLocalISODate } from "@/helpers/deadline";
 import { GROUPINGS, groupIssues, isInPeriod, PERIODS, WITHOUT } from "@/helpers/phase-view";
 import type { TGrouping, TPeriod } from "@/helpers/phase-view";
-import { getResourceConflict } from "@/helpers/planning";
 import { addDays } from "@/helpers/work-calendar";
-import { useIssueDetail } from "@/hooks/store/use-issue-detail";
-import { useIssues } from "@/hooks/store/use-issues";
 import { useMember } from "@/hooks/store/use-member";
 import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
-import { useProjectState } from "@/hooks/store/use-project-state";
-import { useUser, useUserPermissions } from "@/hooks/store/user";
-import { usePhaseIssues } from "@/hooks/use-all-issues";
+import { useUser } from "@/hooks/store/user";
 import { IssuesStoreContext } from "@/hooks/use-issue-layout-store";
+import { useOpenPhaseIssues } from "@/hooks/use-open-phase-issues";
+import { useIssueActions } from "@/hooks/use-overview-issue-actions";
 import { PhaseIssueRow } from "./issue-row";
 import { PhaseViewTimeline } from "./timeline";
-
-export type TPhaseViewActions = {
-  isEditable: (issueId: string) => boolean;
-  update: (issueId: string, data: Partial<TIssue>) => Promise<void>;
-  updateDates: (updates: IBlockUpdateDependencyData[]) => Promise<void>;
-};
 
 type Props = { workspaceSlug: string; phaseId: string };
 
@@ -82,17 +70,11 @@ export const PhaseViewRoot = observer(function PhaseViewRoot({ workspaceSlug, ph
   const [closed, setClosed] = useState<Set<string>>(new Set());
   // store hooks
   const { getPhaseById, activePhases } = usePhase();
-  const { getStateById } = useProjectState();
   const { getProjectById } = useProject();
   const { getUserDetails } = useMember();
   const { data: user } = useUser();
-  const { allowPermissions } = useUserPermissions();
-  const { issues: projectIssues } = useIssues(EIssuesStoreType.PROJECT);
-  const {
-    issue: { getIssueById },
-  } = useIssueDetail();
   // data
-  const { data: issueIds, error } = usePhaseIssues(workspaceSlug, phaseId);
+  const { open, single, isLoaded, error } = useOpenPhaseIssues(workspaceSlug, phaseId);
   const { data: milestones } = useWorkspaceMilestones(workspaceSlug);
 
   const set = (key: string, value: string | null) =>
@@ -108,45 +90,11 @@ export const PhaseViewRoot = observer(function PhaseViewRoot({ workspaceSlug, ph
 
   const phase = getPhaseById(phaseId);
   const today = toLocalISODate(new Date());
-  // A work item leaves the page as soon as it is done or moved to another phase
-  const open = (issueIds ?? []).flatMap((id) => {
-    const issue = getIssueById(id);
-    const group = getStateById(issue?.state_id)?.group;
-    const isOpen = issue && !issue.archived_at && issue.phase_id === phaseId;
-    return isOpen && group !== "completed" && group !== "cancelled" ? [issue] : [];
-  });
-  // What only sums up others is left out until these are done
-  const parents = new Set(open.map(({ parent_id }) => parent_id));
-  const single = open.filter(({ id }) => !parents.has(id));
   const own = isMine ? single.filter(({ assignee_ids }) => !!user && assignee_ids.includes(user.id)) : single;
   const shown = own.filter((issue) => isInPeriod(issue, period, today));
   const groups = groupIssues(shown, grouping, (key) => getUserDetails(key)?.display_name ?? "");
 
-  const reportError = (failure: unknown) =>
-    setToast({
-      type: "error",
-      title: t("error"),
-      message: getResourceConflict(failure)
-        ? t("planning.conflict")
-        : localText("The change could not be saved. Please reload the page and try again."),
-    });
-  const actions: TPhaseViewActions = {
-    isEditable: (issueId) =>
-      allowPermissions(
-        [EUserPermissions.ADMIN, EUserPermissions.MEMBER],
-        EUserPermissionsLevel.PROJECT,
-        workspaceSlug,
-        getIssueById(issueId)?.project_id ?? undefined
-      ),
-    update: async (issueId, data) => {
-      const projectId = getIssueById(issueId)?.project_id;
-      if (projectId) await projectIssues.updateIssue(workspaceSlug, projectId, issueId, data).catch(reportError);
-    },
-    updateDates: async (updates) => {
-      const projectId = getIssueById(updates[0]?.id)?.project_id;
-      if (projectId) await projectIssues.updateIssueDates(workspaceSlug, updates, projectId).catch(reportError);
-    },
-  };
+  const actions = useIssueActions(workspaceSlug);
 
   const renderTitle = (key: string) => {
     if (grouping === "person")
@@ -281,7 +229,7 @@ export const PhaseViewRoot = observer(function PhaseViewRoot({ workspaceSlug, ph
             <p role="alert" className="p-5 text-13 text-danger-primary">
               {t("planning.error")}
             </p>
-          ) : !issueIds || !phase ? (
+          ) : !isLoaded || !phase ? (
             <p role="status" className="p-5 text-13 text-secondary">
               {t("loading")}
             </p>

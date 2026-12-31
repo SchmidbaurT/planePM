@@ -362,8 +362,16 @@ class WorkspaceRecentVisitSerializer(BaseSerializer):
 class WorkspaceHomePreferenceSerializer(BaseSerializer):
     class Meta:
         model = WorkspaceHomePreference
-        fields = ["key", "is_enabled", "sort_order"]
+        fields = ["key", "is_enabled", "sort_order", "config"]
         read_only_fields = ["workspace", "created_by", "updated_by"]
+
+    def validate_config(self, value):
+        """What a widget remembers, so far only the phase someone has chosen."""
+        if not isinstance(value, dict) or set(value) - {"phase_id"}:
+            raise serializers.ValidationError("Unknown setting.")
+        if value.get("phase_id") is not None:
+            serializers.UUIDField().run_validation(value["phase_id"])
+        return value
 
 
 class StickySerializer(BaseSerializer):
