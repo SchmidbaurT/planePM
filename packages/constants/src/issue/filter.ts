@@ -27,6 +27,7 @@ export enum EServerGroupByToFilterOptions {
   "assignees__id" = "assignees",
   "cycle_id" = "cycle",
   "phase_id" = "phase",
+  "execution" = "execution",
   "issue_module__module_id" = "module",
   "target_date" = "target_date",
   "project_id" = "project",
@@ -113,7 +114,16 @@ export type TIssueFiltersToDisplayByPageType = {
 
 export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
   profile_issues: {
-    filters: ["priority", "state_group", "progress_group", "phase_id", "label_id", "start_date", "target_date"],
+    filters: [
+      "priority",
+      "state_group",
+      "progress_group",
+      "phase_id",
+      "execution",
+      "label_id",
+      "start_date",
+      "target_date",
+    ],
     layoutOptions: {
       list: {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
@@ -147,6 +157,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       "state_group",
       "progress_group",
       "phase_id",
+      "execution",
       "state_id",
       "cycle_id",
       "module_id",
@@ -160,7 +171,18 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       list: {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
-          group_by: ["state", "phase", "cycle", "module", "priority", "labels", "assignees", "created_by", null],
+          group_by: [
+            "state",
+            "phase",
+            "execution",
+            "cycle",
+            "module",
+            "priority",
+            "labels",
+            "assignees",
+            "created_by",
+            null,
+          ],
           order_by: ["sort_order", "-created_at", "-updated_at", "start_date", "-priority", "progress", "phase_order"],
           type: ["active", "backlog"],
         },
@@ -177,6 +199,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       "state_group",
       "progress_group",
       "phase_id",
+      "execution",
       "label_id",
       "assignee_id",
       "created_by_id",
@@ -215,6 +238,7 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       "state_group",
       "progress_group",
       "phase_id",
+      "execution",
       "state_id",
       "cycle_id",
       "module_id",
@@ -229,7 +253,18 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       list: {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
-          group_by: ["state", "phase", "priority", "cycle", "module", "labels", "assignees", "created_by", null],
+          group_by: [
+            "state",
+            "phase",
+            "execution",
+            "priority",
+            "cycle",
+            "module",
+            "labels",
+            "assignees",
+            "created_by",
+            null,
+          ],
           order_by: [
             "sort_order",
             "-created_at",
@@ -250,8 +285,19 @@ export const ISSUE_DISPLAY_FILTERS_BY_PAGE: TIssueFiltersToDisplayByPageType = {
       kanban: {
         display_properties: ISSUE_DISPLAY_PROPERTIES_KEYS,
         display_filters: {
-          group_by: ["state", "phase", "priority", "cycle", "module", "labels", "assignees", "created_by"],
-          sub_group_by: ["state", "phase", "priority", "cycle", "module", "labels", "assignees", "created_by", null],
+          group_by: ["state", "phase", "execution", "priority", "cycle", "module", "labels", "assignees", "created_by"],
+          sub_group_by: [
+            "state",
+            "phase",
+            "execution",
+            "priority",
+            "cycle",
+            "module",
+            "labels",
+            "assignees",
+            "created_by",
+            null,
+          ],
           order_by: [
             "sort_order",
             "-created_at",

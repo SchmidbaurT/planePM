@@ -11,6 +11,7 @@ from zoneinfo import ZoneInfo
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import DatabaseError, transaction
 from django.db.models import Q
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -20,7 +21,7 @@ from plane.db.models import Issue, IssueRelation
 from plane.schmidbaur.models import MilestoneExtension, ProjectExtension
 from plane.utils.portfolio import visible_issues
 from plane.utils.resource_booking import lock_resource_workspace, resource_error_response, validate_resource_workspace
-from plane.utils.scheduling import PLANNING_RELATIONS, Link, Span, Task, plan_changes
+from plane.utils.scheduling import PLANNING_RELATIONS, Link, Span, Task, get_used_buffer, plan_changes, with_children
 from plane.utils.work_calendar import get_days_off
 
 CLOSED = ("completed", "cancelled")
@@ -75,9 +76,9 @@ def _load(project, today):
     relations = list(
         IssueRelation.objects.filter(relation_type__in=PLANNING_RELATIONS)
         .filter(Q(issue__project=project) | Q(related_issue__project=project))
-        .values_list("relation_type", "issue_id", "related_issue_id")
+        .values_list("relation_type", "issue_id", "related_issue_id", Coalesce("extension__buffer_days", 0))
     )
-    outside = {issue_id for _, *ends in relations for issue_id in ends} - issues.keys()
+    outside = {issue_id for _, *ends, _buffer in relations for issue_id in ends} - issues.keys()
     others = {
         issue.id: issue
         for issue in Issue.issue_objects.filter(id__in=outside)
@@ -109,7 +110,7 @@ def _row(issue, span):
     }
 
 
-def _describe(project, user, issues, others, updates, plan):
+def _describe(project, user, issues, others, updates, plan, days_off):
     """The change in the words of the person who sees it, without names of hidden work items."""
     visible = set(visible_issues(project.workspace, user).filter(id__in=others).values_list("id", flat=True))
     everything = issues | others
@@ -133,15 +134,24 @@ def _describe(project, user, issues, others, updates, plan):
                 "target_id": str(link.target_id) if name(link.target_id) else None,
                 "target_name": name(link.target_id),
                 "days": (last - first).days,
+                "buffer_days": link.buffer,
             }
         )
-    deliveries = []
+    deliveries, buffers = [], []
+    parents = {issue.id: issue.parent_id for issue in issues.values()}
+    ends = {
+        issue.id: issue.target_date
+        for issue in issues.values()
+        if issue.target_date and not (issue.state and issue.state.group in CLOSED)
+    }
+    new_ends = ends | {issue_id: span.end for issue_id, span in spans.items() if issue_id in ends and span.end}
     for extension in (
         MilestoneExtension.objects.filter(
             milestone__project=project, milestone__deleted_at__isnull=True, milestone__completed_at__isnull=True
         )
         .filter(kind=MilestoneExtension.Kind.DELIVERY)
         .select_related("milestone")
+        .prefetch_related("milestone__issues")
     ):
         due = extension.milestone.target_date
         late = [
@@ -151,6 +161,16 @@ def _describe(project, user, issues, others, updates, plan):
         ]
         if late:
             deliveries.append({"name": extension.milestone.name, "target_date": due, "days": (max(late) - due).days})
+        if extension.buffer_days:
+            linked = with_children([issue.id for issue in extension.milestone.issues.all()], parents)
+            before, after = (
+                get_used_buffer(
+                    due, extension.buffer_days, max((day[i] for i in linked if i in day), default=None), days_off
+                )
+                for day in (ends, new_ends)
+            )
+            if after > before:
+                buffers.append({"name": extension.milestone.name, "days": extension.buffer_days, "used": after})
     changes = [
         {**_row(issues[issue_id], change.span), "reason": change.reason, "because": name(change.because_id)}
         for issue_id, change in plan.changes.items()
@@ -166,6 +186,7 @@ def _describe(project, user, issues, others, updates, plan):
         "changes": changes,
         "conflicts": conflicts,
         "deliveries": deliveries,
+        "buffers": buffers,
         "is_circular": plan.is_circular,
     }
 
@@ -285,7 +306,7 @@ def change_dates(project, user, data, origin=None):
         if blocked or is_outdated or (choice == "ask" and mode == ProjectExtension.DateChange.ASK):
             preview = {
                 "saved": False,
-                **_describe(project, user, issues, others, updates, plan),
+                **_describe(project, user, issues, others, updates, plan, days_off),
                 "resource_conflict": blocked,
                 # Moving only this one can book a resource twice as well, with a work item that stays behind
                 "resource_conflict_alone": _try(project.workspace_id, issues, updates),
@@ -301,6 +322,6 @@ def change_dates(project, user, data, origin=None):
         plan = plan_changes(tasks_alone, links, updates, days_off)
         plan.changes = {}
 
-    description = _describe(project, user, issues, others, updates, plan)
+    description = _describe(project, user, issues, others, updates, plan, days_off)
     rows = _save(project, user, issues, updates, plan, origin)
     return {"saved": True, **description, "items": rows}

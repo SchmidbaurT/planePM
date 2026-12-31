@@ -66,7 +66,7 @@ export const useAllIssues = (workspaceSlug: string, projectId: string) =>
     issueService.getIssues(workspaceSlug, projectId, { ...params, sub_issue: true, order_by: "sort_order" })
   );
 
-type TFilter = { phase: string } | { assignees: string };
+type TFilter = { phase: string } | { execution: "external" } | { assignees: string };
 
 const useOpenIssues = (workspaceSlug: string, filter: TFilter) => {
   // The labels of all projects and the like, for when one of the work items is opened
@@ -84,6 +84,9 @@ const useOpenIssues = (workspaceSlug: string, filter: TFilter) => {
 /** What is still to do in a phase, from every project the user is a member of. */
 export const usePhaseIssues = (workspaceSlug: string, phaseId: string) =>
   useOpenIssues(workspaceSlug, { phase: phaseId });
+
+/** What suppliers still have to do, from every project the user is a member of. */
+export const useExternalIssues = (workspaceSlug: string) => useOpenIssues(workspaceSlug, { execution: "external" });
 
 /** What is still to do for a person, from every project the user is a member of. */
 export const useAssignedIssues = (workspaceSlug: string, userId: string) =>

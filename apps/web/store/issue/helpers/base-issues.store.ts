@@ -129,6 +129,7 @@ export const ISSUE_GROUP_BY_KEY: Record<TIssueDisplayFilterOptions, keyof TIssue
   cycle: "cycle_id",
   module: "module_ids",
   phase: "phase_id",
+  execution: "execution",
   team_project: "project_id",
 };
 
@@ -137,6 +138,7 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   cycle: "cycle_id",
   module: "module_ids",
   phase: "phase_id",
+  execution: "execution",
   state: "state_id",
   "state_detail.group": "state__group", // state_detail.group is only being used for state_group display,
   priority: "priority",
@@ -182,6 +184,8 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-progress": "progress",
   phase_order: "phase_id",
   "-phase_order": "phase_id",
+  execution: "execution",
+  "-execution": "execution",
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
@@ -355,9 +359,13 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     )
       return ids;
 
-    const visibleIds = Object.values(this.groupedIssueIds).flatMap((group) =>
-      Array.isArray(group) ? group : Object.values(group).flat()
-    );
+    // A supplier mostly does a part of something internal. That part has to be found in the group of the external work.
+    const visibleIds =
+      this.groupBy === "execution"
+        ? ids
+        : Object.values(this.groupedIssueIds).flatMap((group) =>
+            Array.isArray(group) ? group : Object.values(group).flat()
+          );
     const issueMap = Object.fromEntries(visibleIds.map((id) => [id, this.rootIssueStore.issues.getIssueById(id)]));
     const roots = new Set(getHierarchyRootIds(visibleIds, issueMap));
     return ids.filter((id) => roots.has(id));
@@ -2017,6 +2025,11 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         return getIssueIds(orderBy(array, "progress"));
       case "-progress":
         return getIssueIds(orderBy(array, "progress", ["desc"]));
+
+      case "execution":
+        return getIssueIds(orderBy(array, "execution"));
+      case "-execution":
+        return getIssueIds(orderBy(array, "execution", ["desc"]));
 
       case "phase_order":
       case "-phase_order": {

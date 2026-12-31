@@ -13,6 +13,7 @@ export type THomeWidgetKeys =
   | "attention"
   | "project_overview"
   | "upcoming_dates"
+  | "external_work"
   | "my_phase"
   | "quick_links"
   | "recents"

@@ -41,6 +41,7 @@
     "columns": "Kolommen",
     "period": "Afgeleide periode",
     "progress": "Voortgang",
+    "execution": "Uitvoering",
     "overdue": "Te laat",
     "dependencies": "Afhankelijkheden",
     "people": "Mogelijke overlap van personen",

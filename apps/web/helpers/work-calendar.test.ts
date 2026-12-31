@@ -7,7 +7,7 @@
 import { sortBy } from "lodash-es";
 import { describe, expect, it } from "vitest";
 import type { TWorkCalendar } from "@plane/types";
-import { getCalendarDays, getCalendarHints, getWorkdaysBetween } from "./work-calendar";
+import { addWorkdays, getCalendarDays, getCalendarHints, getWorkdaysBetween } from "./work-calendar";
 
 const calendar: TWorkCalendar = {
   holidays: [
@@ -52,5 +52,13 @@ describe("hints for the dates of a work item", () => {
     expect(getCalendarHints("2027-08-21", "2027-08-30", days)).toEqual([]);
     expect(getCalendarHints(null, null, days)).toEqual([]);
     expect(getCalendarHints(null, "2027-08-10", days)).toHaveLength(1);
+  });
+});
+
+describe("adding working days", () => {
+  it("skips weekends and holidays, also over the turn of the year", () => {
+    expect(addWorkdays("2027-03-05", 1)).toBe("2027-03-08");
+    expect(addWorkdays("2026-12-30", 3, new Set(["2027-01-01"]))).toBe("2027-01-05");
+    expect(addWorkdays("2027-03-06", 0)).toBe("2027-03-06");
   });
 });

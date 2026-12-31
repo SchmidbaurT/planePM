@@ -13,10 +13,10 @@ import { localText, useTranslation } from "@plane/i18n";
 import { cn, renderFormattedDate } from "@plane/utils";
 import { AppHeader } from "@/components/core/app-header";
 import { ContentWrapper } from "@/components/core/content-wrapper";
-import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
+import { BUFFER_COLORS, MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
 import { useWorkspaceMilestones } from "@/components/project/milestones";
 import { ProjectHead } from "@/components/project-head/project-head";
-import { getCountdown, getWeekLabel, toLocalISODate } from "@/helpers/deadline";
+import { describeDeliveryBuffer, getBufferLevel, getCountdown, getWeekLabel, toLocalISODate } from "@/helpers/deadline";
 import { getAxis, getPosition, placeLabels } from "@/helpers/milestone-axis";
 import { getDaysBetween } from "@/helpers/timeline-dependencies";
 import type { TWorkspaceMilestone } from "@/services/project/milestone.service";
@@ -172,6 +172,20 @@ function ProjectAxis({ milestones, onSelect }: { milestones: TWorkspaceMilestone
                         </span>
                       </>
                     )}
+                    {milestone.buffer && (
+                      <span
+                        className={cn(
+                          "absolute top-[14px] h-3 rounded-xs border border-current opacity-60",
+                          BUFFER_COLORS[getBufferLevel(milestone.buffer)]
+                        )}
+                        style={{
+                          left: getLeft(milestone.buffer.start_date),
+                          width: Math.max(0, left - getLeft(milestone.buffer.start_date)),
+                          backgroundImage: "repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 5px)",
+                        }}
+                        title={describeDeliveryBuffer(milestone.buffer)}
+                      />
+                    )}
                     {end_date && (
                       <span
                         className="absolute top-[18px] h-1 rounded-sm bg-accent-primary opacity-40"
@@ -272,6 +286,11 @@ function MilestoneRow({
               <li>{localText("and {count} more", { count: reason_count - reasons.length })}</li>
             )}
           </ul>
+        )}
+        {milestone.buffer && (
+          <p className={cn("mt-1 pl-[23px] text-12", BUFFER_COLORS[getBufferLevel(milestone.buffer)])}>
+            {describeDeliveryBuffer(milestone.buffer)}
+          </p>
         )}
         <p className="mt-1 truncate pl-[23px] text-12 text-tertiary">
           {issues.length === 0

@@ -13,7 +13,8 @@ from rest_framework.exceptions import PermissionDenied
 
 from plane.db.models import Issue, Project, ProjectMember, WorkspaceMember
 from plane.utils.progress import phase_progress, project_progress, total_percent
-from plane.utils.scheduling import Span, has_date_conflict
+from plane.utils.scheduling import Span, add_workdays, has_date_conflict, with_buffer
+from plane.utils.work_calendar import get_days_off
 
 
 def visible_projects(workspace, user):
@@ -57,13 +58,16 @@ def timeline_relations(workspace, user, issue_ids, offset=0, project_ids=()):
             | Q(issue__project_id__in=project_ids)
             | Q(related_issue__project_id__in=project_ids)
         )
-        .select_related("issue__state", "related_issue__state")
+        .select_related("issue__state", "related_issue__state", "extension")
         .order_by("id")
     )
     rows = list(query[offset : offset + 201])
+    days_off = get_days_off(workspace.id, timezone.localdate())
     result = []
     for relation in rows[:200]:
         source, target = relation.issue, relation.related_issue
+        extension = getattr(relation, "extension", None)
+        buffer = extension.buffer_days if extension else 0
         if relation.relation_type == "blocked_by":
             source, target = target, source
         if source.id == target.id:
@@ -91,11 +95,14 @@ def timeline_relations(workspace, user, issue_ids, offset=0, project_ids=()):
                 "target_name": target.name,
                 "target_project_id": str(target.project_id),
                 "source_date": source_date,
+                "buffer_days": buffer,
+                # Until when the successor has to wait. The same as source_date without a buffer
+                "source_date_with_buffer": source_date and add_workdays(source_date, buffer, days_off),
                 "target_date": target_date,
                 "date_conflict": active
                 and has_date_conflict(
                     relation.relation_type,
-                    Span(source.start_date, source.target_date),
+                    with_buffer(Span(source.start_date, source.target_date), buffer, days_off),
                     Span(target.start_date, target.target_date),
                 ),
                 "is_active": active,
@@ -157,6 +164,9 @@ def _project_health(row, tasks):
                     "reason": milestone["reasons"][0] if milestone["state"] == "at_risk" else None,
                 }
             )
+        elif milestone["buffer"] and milestone["buffer"]["used"] == milestone["buffer"]["days"]:
+            level = "yellow" if level == "green" else level
+            reasons.append({"kind": "buffer_used", "id": milestone["id"], "name": milestone["name"], "reason": None})
     for kind, issues in tasks.items():
         if issues:
             level = "yellow" if level == "green" else level
@@ -254,7 +264,7 @@ def build_portfolio(workspace, user, params):
     parents = {item["parent_id"] for item in issues.values() if item["state__group"] != "completed"}
     tasks = defaultdict(lambda: {"tasks_overdue": [], "tasks_conflict": [], "tasks_blocked": []})
     open_issues = {item["id"] for item in issues.values() if item["state__group"] != "completed"}
-    conflicts = broken_dependencies(open_issues, issues, open_issues)
+    conflicts = broken_dependencies(open_issues, issues, open_issues, get_days_off(workspace.id, timezone.localdate()))
     periods = defaultdict(lambda: {"dates": [], "open": 0})
     for item in issues.values():
         row = summaries[item["project_id"]]

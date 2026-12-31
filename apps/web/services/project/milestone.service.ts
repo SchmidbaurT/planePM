@@ -5,7 +5,7 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
-import type { TMilestoneIssue, TMilestoneKind, TMilestoneReason, TMilestoneState } from "@plane/types";
+import type { TDeliveryBuffer, TMilestoneIssue, TMilestoneKind, TMilestoneReason, TMilestoneState } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 export type { TMilestoneKind, TMilestoneReason, TMilestoneState } from "@plane/types";
@@ -19,6 +19,8 @@ export type TProjectMilestone = {
   target_date: string;
   /** Last day when it takes more than one */
   end_date: string | null;
+  buffer_days: number;
+  buffer: TDeliveryBuffer | null;
   original_target_date: string;
   owner_id: string;
   owner_name: string;
@@ -46,7 +48,10 @@ export type TWorkspaceMilestone = Omit<TProjectMilestone, "history" | "descripti
   reason_count: number;
 };
 export type TMilestoneInput = Partial<
-  Pick<TProjectMilestone, "name" | "description" | "kind" | "target_date" | "end_date" | "owner_id" | "issue_ids">
+  Pick<
+    TProjectMilestone,
+    "name" | "description" | "kind" | "target_date" | "end_date" | "buffer_days" | "owner_id" | "issue_ids"
+  >
 > & {
   reason?: string;
   reached?: boolean;

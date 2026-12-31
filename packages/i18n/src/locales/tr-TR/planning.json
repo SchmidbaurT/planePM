@@ -41,6 +41,7 @@
     "columns": "Sütunlar",
     "period": "Türetilen dönem",
     "progress": "İlerleme",
+    "execution": "Yürütme",
     "overdue": "Gecikmiş",
     "dependencies": "Bağımlılıklar",
     "people": "Olası kişi çakışmaları",
