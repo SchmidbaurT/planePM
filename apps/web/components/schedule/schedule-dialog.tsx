@@ -20,6 +20,7 @@ import {
 import { localText, useTranslation } from "@plane/i18n";
 import type { TScheduleChange, TScheduleResult } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
+import { describeUsedBuffer } from "@/helpers/deadline";
 import { describeConflict } from "@/helpers/timeline-dependencies";
 import { getEntriesWithin } from "@/helpers/work-calendar";
 import { useSchedule } from "@/hooks/store/use-schedule";
@@ -67,7 +68,7 @@ function Warnings({
   preview: TScheduleResult;
   isOwnChange: boolean;
 }) {
-  const { deliveries, conflicts } = preview;
+  const { deliveries, buffers, conflicts } = preview;
   const conflict = preview.resource_conflict ?? (isOwnChange ? preview.resource_conflict_alone : undefined);
   const isOnlyAlone = !preview.resource_conflict;
   const resource = useResourceName(workspaceSlug, conflict?.resource_id) ?? localText("A resource");
@@ -77,6 +78,8 @@ function Warnings({
         ? localText("The end is one day after “{name}”.", { name })
         : localText("The end is {count} days after “{name}”.", { count: days, name })
     ),
+    // Whoever is late anyway does not need to hear about the buffer as well
+    ...buffers.filter(({ name }) => !deliveries.some((delivery) => delivery.name === name)).map(describeUsedBuffer),
     ...conflicts
       .slice(0, 3)
       .map((item) => describeConflict(item, item.target_name ?? localText("a work item in another project"))),

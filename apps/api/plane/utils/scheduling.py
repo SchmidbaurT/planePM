@@ -52,10 +52,50 @@ def count_workdays(start: date, end: date, days_off=NO_DAYS_OFF) -> int:
     return max(1, weeks * 5 + extra - free)
 
 
+def with_children(ids, parents) -> set:
+    """The work items and everything below them. parents has the parent of each one that counts."""
+    children = defaultdict(list)
+    for issue_id, parent_id in parents.items():
+        children[parent_id].append(issue_id)
+    found, waiting = set(), list(ids)
+    while waiting:
+        current = waiting.pop()
+        if current in parents and current not in found:
+            found.add(current)
+            waiting.extend(children[current])
+    return found
+
+
+def subtract_workdays(day: date, count: int, days_off=NO_DAYS_OFF) -> date:
+    while count > 0:
+        day -= ONE_DAY
+        if is_workday(day, days_off):
+            count -= 1
+    return day
+
+
+def get_used_buffer(due: date, days: int, end: date | None, days_off=NO_DAYS_OFF) -> int:
+    """How many of the working days kept free before a date are taken by work that lasts until end."""
+    first = subtract_workdays(due, days, days_off)
+    if end is None or end < first:
+        return 0
+    if end >= due:
+        return days
+    return sum(is_workday(first + timedelta(days=offset), days_off) for offset in range((end - first).days + 1))
+
+
+def with_buffer(source, days: int, days_off=NO_DAYS_OFF):
+    """The predecessor as its successor sees it: over only when the buffer after it has passed as well."""
+    if not days:
+        return source
+    return Span(*(day and add_workdays(day, days, days_off) for day in (source.start, source.end)))
+
+
 def has_date_conflict(relation_type, source, target) -> bool:
     """Whether the dates contradict the relation. The one rule for lines, warnings and moving.
 
-    A successor starts on the day after its predecessor ends at the earliest.
+    A successor starts on the day after its predecessor ends at the earliest. Where there is a buffer between the two,
+    source has to come from with_buffer.
     """
     if relation_type in (FINISH_TO_START, "blocked_by"):
         return bool(source.end and target.start and target.start <= source.end)
@@ -88,6 +128,8 @@ class Link:
     relation_type: str
     source_id: UUID
     target_id: UUID
+    # Working days that have to pass in between
+    buffer: int = 0
 
 
 @dataclass(frozen=True)
@@ -187,8 +229,9 @@ def plan_changes(
                 target = tasks[link.target_id]
                 if target.is_closed or target.is_fixed or target.id in updates:
                     continue
-                if has_date_conflict(link.relation_type, span, spans[target.id]):
-                    move(target.id, _after(link.relation_type, span, spans[target.id], days_off), "relation", task_id)
+                source = with_buffer(span, link.buffer, days_off)
+                if has_date_conflict(link.relation_type, source, spans[target.id]):
+                    move(target.id, _after(link.relation_type, source, spans[target.id], days_off), "relation", task_id)
 
         old = task.span
         is_later = bool(old.start and old.end and span.start and span.end) and (
@@ -231,6 +274,8 @@ def plan_changes(
         if (link.source_id in touched or link.target_id in touched)
         and not tasks[link.source_id].is_closed
         and not tasks[link.target_id].is_closed
-        and has_date_conflict(link.relation_type, final[link.source_id], final[link.target_id])
+        and has_date_conflict(
+            link.relation_type, with_buffer(final[link.source_id], link.buffer, days_off), final[link.target_id]
+        )
     ]
     return plan

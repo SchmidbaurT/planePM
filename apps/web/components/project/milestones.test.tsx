@@ -41,6 +41,8 @@ const milestone: TProjectMilestone = {
   kind: "standard",
   target_date: "2026-10-15",
   end_date: null,
+  buffer_days: 0,
+  buffer: null,
   original_target_date: "2026-10-15",
   owner_id: "owner",
   owner_name: "Owner",

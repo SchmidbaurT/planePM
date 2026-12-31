@@ -8,8 +8,11 @@ import { sortBy } from "lodash-es";
 import { CalendarClock, Diamond, Truck, Users, Wrench } from "lucide-react";
 import { observer } from "mobx-react";
 import { cn, renderFormattedDate } from "@plane/utils";
-import { getUrgency, toLocalISODate } from "@/helpers/deadline";
-import type { TUrgency } from "@/helpers/deadline";
+import type { TDeliveryBuffer } from "@plane/types";
+import { describeDeliveryBuffer, getBufferLevel, getUrgency, toLocalISODate } from "@/helpers/deadline";
+import type { TBufferLevel, TUrgency } from "@/helpers/deadline";
+import { addDays, addWorkdays } from "@/helpers/work-calendar";
+import { useWorkCalendar } from "@/hooks/use-work-calendar";
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
 import type { TMilestoneKind, TProjectMilestone } from "@/services/project/milestone.service";
 import { HEADER_HEIGHT } from "./constants";
@@ -42,6 +45,34 @@ const LINES: Record<TUrgency, string> = {
 };
 
 const LABEL_HEIGHT = 24;
+
+export const BUFFER_COLORS: Record<TBufferLevel, string> = {
+  enough: "text-tertiary",
+  low: "text-warning-primary",
+  empty: "text-danger-primary",
+};
+const STRIPES = "repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 7px)";
+
+/** The days before a delivery that are kept free: striped, and shaded as far as the work already takes them */
+const DeliveryBuffer = observer(function DeliveryBuffer({ buffer, end }: { buffer: TDeliveryBuffer; end: number }) {
+  const { getPositionFromDateOnGantt, currentViewData } = useTimeLineChartStore();
+  const { days } = useWorkCalendar();
+  const dayWidth = currentViewData?.data.dayWidth ?? 0;
+  const left = getPositionFromDateOnGantt(`${buffer.start_date}T00:00:00`, 0);
+  if (left === undefined || left < 0 || left >= end) return null;
+  const lastUsed = buffer.used ? addWorkdays(addDays(buffer.start_date, -1), buffer.used, days.daysOff) : undefined;
+  const used = lastUsed ? (getPositionFromDateOnGantt(`${lastUsed}T00:00:00`, 0) ?? left) + dayWidth - left : 0;
+  return (
+    <div
+      className={cn("pointer-events-none absolute bottom-0", BUFFER_COLORS[getBufferLevel(buffer)])}
+      style={{ left, width: end - left, top: HEADER_HEIGHT }}
+      data-testid="timeline-buffer"
+    >
+      <div className="absolute inset-0 opacity-30" style={{ backgroundImage: STRIPES }} />
+      <div className="absolute inset-y-0 left-0 bg-current opacity-15" style={{ width: Math.min(used, end - left) }} />
+    </div>
+  );
+});
 
 /** Fixed dates as thin lines through the whole timeline, with their name at the top. */
 export const TimelineDeadlines = observer(function TimelineDeadlines({
@@ -81,6 +112,10 @@ export const TimelineDeadlines = observer(function TimelineDeadlines({
 
   return (
     <>
+      {deadlines.map(
+        ({ milestone, left }) =>
+          milestone.buffer && <DeliveryBuffer key={milestone.id} buffer={milestone.buffer} end={left - dayWidth / 2} />
+      )}
       {deadlines.map(({ milestone, left, width, color, urgency }) => (
         <div
           key={milestone.id}
@@ -112,7 +147,10 @@ export const TimelineDeadlines = observer(function TimelineDeadlines({
                 .map((date) => renderFormattedDate(date))
                 .join(" – "),
               milestone.owner_name,
-            ].join(" · ")}
+              milestone.buffer && describeDeliveryBuffer(milestone.buffer),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
             onClick={() => onOpen(milestone.id)}
           >
             <MilestoneKindIcon kind={milestone.kind} size={12} />

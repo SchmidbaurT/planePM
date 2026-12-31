@@ -34,6 +34,8 @@ export type TScheduleConflict = {
   target_id: string | null;
   target_name: string | null;
   days: number;
+  /** Working days that should pass in between */
+  buffer_days: number;
 };
 
 export type TScheduleResult = {
@@ -41,6 +43,8 @@ export type TScheduleResult = {
   changes: TScheduleChange[];
   conflicts: TScheduleConflict[];
   deliveries: { name: string; target_date: string; days: number }[];
+  /** Deliveries whose buffer the change uses up further */
+  buffers: { name: string; days: number; used: number }[];
   is_circular: boolean;
   /** Only while nothing has been saved */
   resource_conflict?: { code: string; date?: string; resource_id?: string } | null;

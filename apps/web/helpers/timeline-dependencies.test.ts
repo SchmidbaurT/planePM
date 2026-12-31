@@ -91,6 +91,8 @@ const relation: TTimelineRelation = {
   date_conflict: true,
   is_assessable: true,
   is_blocking: false,
+  buffer_days: 0,
+  source_date_with_buffer: null,
   is_active: true,
 };
 
@@ -108,6 +110,16 @@ describe("overview of the dependencies", () => {
     );
     expect(describeRelationConflict({ ...relation, target_date: "2027-03-31" })).toBe(
       "Starts on the day on which “Painting” ends."
+    );
+  });
+  it("speaks of the buffer only when the order itself is right", () => {
+    const buffered = { ...relation, buffer_days: 2, source_date: "2027-03-23" };
+    expect(describeRelationConflict(buffered)).toBe("There are fewer than the 2 planned buffer days after “Painting”.");
+    expect(describeRelationConflict({ ...buffered, buffer_days: 1 }, true)).toBe(
+      "Between “Painting” and “Assembly” there is less than the planned buffer of one day."
+    );
+    expect(describeRelationConflict({ ...buffered, target_date: "2027-03-22" })).toBe(
+      "Starts one day before the end of “Painting”."
     );
   });
 });

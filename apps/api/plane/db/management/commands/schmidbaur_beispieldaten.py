@@ -54,6 +54,7 @@ from plane.schmidbaur.models import (
     IssueExtension,
     MilestoneExtension,
     ProjectExtension,
+    RelationExtension,
     ProjectPhase,
 )
 from plane.utils.phases import create_default_phases
@@ -224,10 +225,12 @@ EXTERN = {"Schwertransport anmelden", "Verladen", "Dichtheitsprüfung", "Verpack
 # tag: Wie viele Arbeitstage das Projekt schon läuft (negativ: beginnt erst noch).
 # soll_frueher: Um so viele Arbeitstage war das Ende der Stufe ursprünglich früher vereinbart.
 # verzug: Um so viele Arbeitstage hinkt die Arbeit dem Plan hinterher.
+# puffer: Arbeitstage Puffer vor dem Liefertermin, und wie viele davon noch frei sind.
 PROJEKTE = [
     {
         "name": "Trafocontainer Nord",
         "kuerzel": "TCN",
+        "puffer": (5, 5),
         "kunde": "Musterkunde Energie",
         "plan": CONTAINER,
         "tag": 60,
@@ -236,6 +239,7 @@ PROJEKTE = [
     {
         "name": "Schaltanlagencontainer West",
         "kuerzel": "SCW",
+        "puffer": (10, 4),
         "kunde": "Beispiel Netze",
         "plan": CONTAINER,
         "tag": 80,
@@ -244,6 +248,7 @@ PROJEKTE = [
     {
         "name": "Batteriecontainer Süd",
         "kuerzel": "BCS",
+        "puffer": (5, 5),
         "kunde": "Speicher Mustertal",
         "plan": CONTAINER,
         "tag": 15,
@@ -254,14 +259,36 @@ PROJEKTE = [
     {
         "name": "Krankabine Hafen",
         "kuerzel": "KRH",
+        "puffer": (5, 0),
         "kunde": "Hafenbetrieb Probe",
         "plan": KRANKABINE,
         "tag": 43,
         "blockiert": ("Decklack auftragen", "Farbton mit Kunde klären"),
     },
-    {"name": "Krankabine Werft", "kuerzel": "KRW", "kunde": "Werft Beispiel", "plan": KRANKABINE, "tag": 62},
-    {"name": "Krankabine Stahlwerk", "kuerzel": "KRS", "kunde": "Stahlwerk Muster", "plan": KRANKABINE, "tag": -5},
-    {"name": "Schaltschrank Pumpwerk", "kuerzel": "SSP", "kunde": "Wasserwerk Probe", "plan": SCHALTSCHRANK, "tag": 30},
+    {
+        "name": "Krankabine Werft",
+        "kuerzel": "KRW",
+        "puffer": (3, 3),
+        "kunde": "Werft Beispiel",
+        "plan": KRANKABINE,
+        "tag": 62,
+    },
+    {
+        "name": "Krankabine Stahlwerk",
+        "kuerzel": "KRS",
+        "puffer": (5, 5),
+        "kunde": "Stahlwerk Muster",
+        "plan": KRANKABINE,
+        "tag": -5,
+    },
+    {
+        "name": "Schaltschrank Pumpwerk",
+        "kuerzel": "SSP",
+        "puffer": (4, 1),
+        "kunde": "Wasserwerk Probe",
+        "plan": SCHALTSCHRANK,
+        "tag": 30,
+    },
     {
         "name": "Steuerschrank Förderband",
         "kuerzel": "SSF",
@@ -614,26 +641,34 @@ class Command(BaseCommand):
             if not vorher:
                 continue
             vorgaenger = max(vorher, key=lambda schritt: (schritt[1] + schritt[2], schritt[1]))
-            IssueRelation.objects.create(
+            beziehung = IssueRelation.objects.create(
                 project=projekt,
                 workspace=self.bereich,
                 issue=aufgaben[vorgaenger[0]],
                 related_issue=aufgaben[name],
                 relation_type="finish_to_start",
             )
+            if vorgaenger[0] == "Schichtdicke messen":
+                # Der Lack muss erst durchhärten
+                RelationExtension.objects.create(relation=beziehung, buffer_days=1)
 
     def meilensteine(self, projekt, daten, aufgaben, leitung):
         verzug = daten.get("verzug", 0)
         erreicht = daten["tag"] - verzug
         plan = {name: start + dauer - 1 for _, gruppe in daten["plan"] for name, start, dauer in gruppe}
+        puffer, frei = daten.get("puffer", (0, 0))
+        # Der verschobene Liefertermin schafft schon so viel Luft
+        frei -= verzug
         abnahme = next(name for name in ("Abnahme mit Kunde", "Werksabnahme mit Kunde") if name in plan)
         punkte = [
             ("Kundenfreigabe", plan["Kundenfreigabe einholen"], "Kundenfreigabe einholen", "standard"),
             ("Abnahme", plan[abnahme], abnahme, "visit"),
-            ("Liefertermin", max(plan.values()) + 1, daten["plan"][-1][1][-1][0], "delivery"),
+            ("Liefertermin", max(plan.values()) + 1 + frei, daten["plan"][-1][1][-1][0], "delivery"),
         ]
         if "Funktionsprüfung" in plan:
-            punkte.append(("Inbetriebnahme beim Kunden", max(plan.values()) + 4 + verzug, "Verladen", "commissioning"))
+            punkte.append(
+                ("Inbetriebnahme beim Kunden", max(plan.values()) + 4 + frei + verzug, "Verladen", "commissioning")
+            )
         if daten["kuerzel"] == "KRH":
             # Einer, der überfällig ist
             punkte.append(("Farbton vom Kunden bestätigt", daten["tag"] - 3, "Kundenfreigabe einholen", "standard"))
@@ -675,6 +710,7 @@ class Command(BaseCommand):
                 milestone=punkt,
                 kind=art,
                 end_date=arbeitstag(self.heute, tag + 2 - daten["tag"]) if art == "commissioning" else None,
+                buffer_days=puffer if art == "delivery" else 0,
             )
 
     def eintrag(self, aktion, **weitere):

@@ -93,7 +93,12 @@ export type TProjectHealth = {
   /** null while there is nothing to judge */
   level: "red" | "yellow" | "green" | "done" | null;
   reasons: (
-    | { kind: "milestone_overdue" | "milestone_at_risk"; id: string; name: string; reason: TMilestoneReason | null }
+    | {
+        kind: "milestone_overdue" | "milestone_at_risk" | "buffer_used";
+        id: string;
+        name: string;
+        reason: TMilestoneReason | null;
+      }
     | {
         kind: "tasks_overdue" | "tasks_conflict" | "tasks_blocked";
         count: number;
@@ -101,6 +106,13 @@ export type TProjectHealth = {
         issues: { id: string; name: string }[];
       }
   )[];
+};
+/** Working days that are kept free before a delivery */
+export type TDeliveryBuffer = {
+  days: number;
+  start_date: string;
+  /** How many of them the open work takes, null when no work items are linked */
+  used: number | null;
 };
 export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";
 /** At risk: open and in time, but its work items do not fit any more */
@@ -127,6 +139,7 @@ export type TPortfolioMilestone = {
   target_date: string;
   /** Last day when it takes more than one */
   end_date: string | null;
+  buffer: TDeliveryBuffer | null;
   original_target_date: string;
   completed_at: string | null;
   owner_name: string;
@@ -148,6 +161,10 @@ export type TTimelineRelation = {
   target_project_id: string;
   source_date: string | null;
   target_date: string | null;
+  /** Working days that have to pass in between */
+  buffer_days: number;
+  /** Until when the second one has to wait, the same as source_date without a buffer */
+  source_date_with_buffer: string | null;
   date_conflict: boolean;
   is_assessable: boolean;
   is_blocking: boolean;
