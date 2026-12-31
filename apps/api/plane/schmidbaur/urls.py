@@ -17,6 +17,7 @@ from plane.schmidbaur.project_profiles import (
     ProjectProfilesEndpoint,
 )
 from plane.schmidbaur.relations import RelationBufferEndpoint
+from plane.schmidbaur.templates import TemplatePreviewEndpoint
 from plane.schmidbaur.views import (
     CalendarEndpoint,
     CalendarEntriesEndpoint,
@@ -73,6 +74,11 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/outline-numbers/",
         OutlineNumbersEndpoint.as_view(),
         name="outline-numbers",
+    ),
+    path(
+        "workspaces/<str:slug>/project-templates/<uuid:template_id>/preview/",
+        TemplatePreviewEndpoint.as_view(),
+        name="template-preview",
     ),
     path("workspaces/<str:slug>/suppliers/", SuppliersEndpoint.as_view(), name="suppliers"),
     path(

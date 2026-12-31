@@ -28,6 +28,23 @@ export type TProjectTemplate = {
   project_defaults: Partial<IProject>;
 };
 
+/** Either the first day or the delivery */
+export type TTemplateDates = { template_start_date: string } | { template_delivery_date: string };
+
+export type TTemplatePreview =
+  | { start_date: null }
+  | {
+      start_date: string;
+      end_date: string;
+      is_in_past: boolean;
+      phases: { id: string; start_date: string; end_date: string }[];
+      milestones: { name: string; kind: TMilestoneKind; date: string }[];
+      broken_dependencies: number;
+      /** The first few of them */
+      resource_conflicts: { resource: string; start_date: string; end_date: string }[];
+      resource_conflict_count: number;
+    };
+
 export type TProjectTemplateInput = {
   name: string;
   description: string;

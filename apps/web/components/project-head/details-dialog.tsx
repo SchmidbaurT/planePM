@@ -23,6 +23,8 @@ import type { TProjectProfileInput } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 import { planningInputClass } from "@/components/project/view-controls";
 import { describeValue, getDetailLabel, getDetailsError, isRalNumber } from "@/helpers/project-details";
+import { getKindLogo, isKindLogo } from "@/helpers/project-symbol";
+import { useProject } from "@/hooks/store/use-project";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { customerService } from "@/services/customer.service";
 import { ProjectDetailFields } from "./detail-fields";
@@ -34,6 +36,7 @@ export const ProjectDetailsDialog = observer(function ProjectDetailsDialog(props
   const { workspaceSlug, projectId, isEditable, onClose } = props;
   const { t } = useTranslation();
   const { getProfile, updateProfile } = useProjectProfile();
+  const { projectMap, updateProject } = useProject();
   const profile = getProfile(projectId);
   const [values, setValues] = useState<TProjectProfileInput>(() => {
     const { project_id: _project, approved_at, approved_by_name: _name, ...rest } = profile;
@@ -49,6 +52,10 @@ export const ProjectDetailsDialog = observer(function ProjectDetailsDialog(props
     setMessage(undefined);
     try {
       await updateProfile(workspaceSlug, projectId, values);
+      const logo = getKindLogo(values.kind);
+      if (logo && values.kind !== profile.kind && isKindLogo(projectMap[projectId]?.logo_props))
+        // Only a picture, and not everyone who may change the details may change it
+        await updateProject(workspaceSlug, projectId, { logo_props: logo }).catch(() => undefined);
       onClose();
     } catch (failure) {
       setMessage(getDetailsError(failure));

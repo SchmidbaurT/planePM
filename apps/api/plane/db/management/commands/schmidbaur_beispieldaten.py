@@ -470,6 +470,8 @@ class Command(BaseCommand):
 
     def projekt(self, nummer, daten):
         leitung = self.team[nummer % len(self.team)]
+        art = {"Kran": "crane_cabin", "Scha": "cabinet", "Steu": "cabinet"}.get(daten["name"][:4], "container")
+        art = "container" if "container" in daten["name"].lower() else art
         projekt = Project.objects.create(
             workspace=self.bereich,
             name=daten["name"],
@@ -478,15 +480,15 @@ class Command(BaseCommand):
             project_lead=leitung,
             network=2,
             page_view=False,
-            logo_props={"in_use": "icon", "icon": {"name": "package_2", "color": "#60646C"}},
+            logo_props={"in_use": "icon", "icon": {"name": f"schmidbaur_{art}", "color": "#6d7b8a"}},
         )
-        art = {"Kran": "crane_cabin", "Scha": "cabinet", "Steu": "cabinet"}.get(daten["name"][:4], "container")
-        art = "container" if "container" in daten["name"].lower() else art
         # Bei jedem zweiten Projekt hat der Kunde schon freigegeben
         freigabe = timezone.now() - timedelta(days=9 + nummer) if nummer % 2 == 0 else None
         ProjectExtension.objects.create(
             project=projekt,
             customer=self.kunden[daten["kunde"]],
+            # Bei dreien ist statt des Kundenlogos das Symbol der Projektart zu sehen
+            uses_customer_logo=nummer % 3 != 2,
             kind=art,
             number_switchgear=f"P01-00{4100 + nummer * 7}",
             number_systems=f"P02-00{8200 + nummer * 11}" if art != "cabinet" else "",

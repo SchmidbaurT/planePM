@@ -91,6 +91,18 @@ With less than half of it left the buffer is shown in orange, used up in red. A 
 
 The numbers are not saved but worked out from the parents, phases and order (`plane/utils/outline_numbers.py`), so nothing can get out of step. `GET /api/workspaces/<slug>/projects/<id>/outline-numbers/` returns those of a project.
 
+## Templates and symbols
+
+- A project can be saved as a template with its plan: phases, work items with their parts, dependencies and buffers, milestones with their kind, resources, which work is external, and the kind of project. Progress, customer, approval, project numbers, suppliers and order numbers are left out, and so is what is blocked at the moment.
+- A new project is planned from its start date or backwards from the delivery date. Every work item keeps its duration and its distance to the others in working days of the calendar, so nothing falls on a weekend or a holiday. The delivery stays on the day that was entered.
+- Before anything is created the dialog shows the phases and milestones with their new dates, whether the project would have had to start already, and which resources are booked at that time. The resources of the template can be left out.
+- The target dates of the phases are those of the new plan, not of the old project.
+- Changing or deleting a template changes no project. Templates that were saved before all this can still be used.
+- Cycles are switched off in new projects, as before. They can be switched on for each project, and nothing changes where they are in use.
+- There are symbols for containers, crane cabins and control cabinets in the list of icons, found by these words. A new project gets the one of its kind until someone chooses another symbol. Where the logo of the customer is shown, the kind is a small symbol next to the name.
+
+`GET /api/workspaces/<slug>/project-templates/<id>/preview/?template_start_date=…` or `?template_delivery_date=…` returns the preview.
+
 ## External work
 
 - Every work item is either internal (the default, also for everything from before) or external, which means that a supplier does it. This is set on the page of the work item, in the form for new ones, in the table, or by moving it in a board grouped by execution. It can be filtered, grouped and sorted by.

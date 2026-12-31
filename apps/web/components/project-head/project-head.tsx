@@ -13,6 +13,7 @@ import { localText } from "@plane/i18n";
 import { cn, renderFormattedDate } from "@plane/utils";
 import { CustomerLogo } from "@/components/customers/customer-logo";
 import { getDetailLabel, getProjectKindLabel, getRalColor } from "@/helpers/project-details";
+import { getKindIcon } from "@/helpers/project-symbol";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { useUserPermissions } from "@/hooks/store/user";
 import { ProjectDetailsDialog } from "./details-dialog";
@@ -35,6 +36,7 @@ export const ProjectHead = observer(function ProjectHead() {
     id
   );
   const color = getRalColor(profile.color_ral);
+  const KindIcon = getKindIcon(profile.kind);
   const facts = [
     { field: "number_switchgear", label: localText("Switchgear"), value: profile.number_switchgear },
     { field: "number_systems", label: localText("Systems engineering"), value: profile.number_systems },
@@ -72,6 +74,7 @@ export const ProjectHead = observer(function ProjectHead() {
                   title={[getDetailLabel(field), value, note].filter(Boolean).join(" · ")}
                 >
                   {label && <span className="hidden text-tertiary xl:inline">{label}</span>}
+                  {field === "kind" && KindIcon && <KindIcon className="size-4 text-tertiary" aria-hidden="true" />}
                   {field === "color_ral" && color && (
                     <span className="size-3 rounded-xs border border-strong" style={{ backgroundColor: color }} />
                   )}

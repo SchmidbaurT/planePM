@@ -5,7 +5,7 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
-import type { TProjectTemplate, TProjectTemplateInput } from "@plane/types";
+import type { TProjectTemplate, TProjectTemplateInput, TTemplateDates, TTemplatePreview } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 class ProjectTemplateService extends APIService {
@@ -19,6 +19,10 @@ class ProjectTemplateService extends APIService {
 
   async list(workspace: string): Promise<TProjectTemplate[]> {
     return (await this.get(this.root(workspace))).data;
+  }
+
+  async preview(workspace: string, id: string, dates: TTemplateDates): Promise<TTemplatePreview> {
+    return (await this.get(`${this.root(workspace)}${id}/preview/`, { params: dates })).data;
   }
 
   async create(workspace: string, data: TProjectTemplateInput): Promise<TProjectTemplate> {

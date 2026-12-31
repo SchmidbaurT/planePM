@@ -34,6 +34,8 @@ from rest_framework.exceptions import PermissionDenied
 class ProjectSerializer(BaseSerializer):
     template_id = serializers.UUIDField(required=False, allow_null=True, write_only=True)
     template_start_date = serializers.DateField(required=False, allow_null=True, write_only=True)
+    template_delivery_date = serializers.DateField(required=False, allow_null=True, write_only=True)
+    template_copy_resources = serializers.BooleanField(required=False, default=True, write_only=True)
     template_copy_assignees = serializers.BooleanField(required=False, default=False, write_only=True)
     template_milestone_owner_id = serializers.UUIDField(required=False, allow_null=True, write_only=True)
     workspace_detail = WorkspaceLiteSerializer(source="workspace", read_only=True)
@@ -100,6 +102,8 @@ class ProjectSerializer(BaseSerializer):
         if self.instance and {
             "template_id",
             "template_start_date",
+            "template_delivery_date",
+            "template_copy_resources",
             "template_copy_assignees",
             "template_milestone_owner_id",
         }.intersection(data):
@@ -134,6 +138,8 @@ class ProjectSerializer(BaseSerializer):
         workspace_id = self.context["workspace_id"]
         template_id = validated_data.pop("template_id", None)
         start = validated_data.pop("template_start_date", None)
+        delivery = validated_data.pop("template_delivery_date", None)
+        copy_resources = validated_data.pop("template_copy_resources", True)
         copy_assignees = validated_data.pop("template_copy_assignees", False)
         milestone_owner_id = validated_data.pop("template_milestone_owner_id", None)
         if template_id:
@@ -146,7 +152,14 @@ class ProjectSerializer(BaseSerializer):
             workspace = Workspace.objects.get(pk=workspace_id)
             template = get_object_or_404(available_templates(workspace, request.user), pk=template_id)
             return instantiate_project_template(
-                template, request.user, validated_data, start, copy_assignees, milestone_owner_id
+                template,
+                request.user,
+                validated_data,
+                None if delivery else start,
+                copy_assignees,
+                milestone_owner_id,
+                delivery_date=delivery,
+                copy_resources=copy_resources,
             )
 
         project = Project.objects.create(**validated_data, workspace_id=workspace_id)

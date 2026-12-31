@@ -14,6 +14,8 @@ import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
 import { describeReason } from "@/components/milestones/axis";
 import { PhaseBadge } from "@/components/phases/phase-badge";
 import { getCountdown, getShortCountdown, getUrgency, toLocalISODate } from "@/helpers/deadline";
+import { getProjectKindLabel } from "@/helpers/project-details";
+import { getKindIcon, isKindLogo } from "@/helpers/project-symbol";
 import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
@@ -83,7 +85,8 @@ export const ProjectSummary = observer(function ProjectSummary({
   const today = toLocalISODate(new Date());
   // The logo of the customer comes with the project from the store
   const logo = getProjectById(project.id)?.logo_props;
-  const { number_switchgear, number_systems, approved_at } = getProfile(project.id);
+  const { number_switchgear, number_systems, approved_at, kind } = getProfile(project.id);
+  const KindIcon = getKindIcon(kind);
   const phase = getPhaseById(project.current_phase_id);
   const delivery = project.next_delivery;
   const numbers = [number_switchgear, number_systems].filter(Boolean);
@@ -94,6 +97,7 @@ export const ProjectSummary = observer(function ProjectSummary({
       aria-label={project.name}
       title={[
         project.name,
+        kind && getProjectKindLabel(kind),
         getCustomerOf(project.id)?.name,
         ...numbers,
         phase && localText("Current phase: {name}", { name: phase.name }),
@@ -110,6 +114,9 @@ export const ProjectSummary = observer(function ProjectSummary({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate font-medium">{project.name}</span>
+          {KindIcon && !isKindLogo(logo) && (
+            <KindIcon className="size-3.5 shrink-0 text-tertiary" aria-label={getProjectKindLabel(kind)} />
+          )}
           {approved_at && <CheckCircle2 size={12} className="shrink-0 text-success-primary" />}
         </span>
         <span className="flex items-center gap-1.5 text-11 text-tertiary">
