@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import type { TMilestoneKind } from "../planning";
 import type { IProject } from "./projects";
 
 export type TProjectTemplate = {
