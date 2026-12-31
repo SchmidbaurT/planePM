@@ -296,7 +296,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
             )}
           >
             {/* Identifier section - conditionally rendered */}
-            {displayProperties?.key && (
+            {(displayProperties?.key || displayProperties?.outline_number) && (
               <div className="flex h-full min-w-24 flex-shrink-0 items-center">
                 <div className="relative flex cursor-pointer items-center text-caption-sm-regular hover:text-primary">
                   {issueDetail.project_id && (

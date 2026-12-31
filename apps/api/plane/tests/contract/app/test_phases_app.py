@@ -294,6 +294,7 @@ def test_template_keeps_phases_that_are_still_in_use(session_client, workspace, 
     assert Project.objects.filter(identifier="NEXT").exists()
     plan = ProjectPhase.objects.filter(project__identifier="NEXT").order_by("phase__sort_order")
     assert list(plan.values_list("phase__name", "start_date", "end_date", "owner", "is_needed")) == [
-        ("Konstruktion", date(2027, 5, 3), date(2027, 5, 6), None, True),
+        # The five working days of the task, with Ascension Day in between, not the old target of four
+        ("Konstruktion", date(2027, 5, 3), date(2027, 5, 10), None, True),
         ("Versand", None, None, None, False),
     ]

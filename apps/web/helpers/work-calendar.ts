@@ -37,6 +37,16 @@ export const getCalendarDays = ({ holidays, entries }: TWorkCalendar): TCalendar
   return { holidays: names, entries, daysOff };
 };
 
+/** The day after which so many working days have passed */
+export const addWorkdays = (date: string, count: number, daysOff: Set<string> = EMPTY_CALENDAR.daysOff): string => {
+  let day = date;
+  for (let left = count; left > 0; ) {
+    day = addDays(day, 1);
+    if (!isWeekend(day) && !daysOff.has(day)) left -= 1;
+  }
+  return day;
+};
+
 /** Working days from one date to another. Negative when the second one is earlier. */
 export const getWorkdaysBetween = (from: string, to: string, daysOff: Set<string> = EMPTY_CALENDAR.daysOff): number => {
   const days = Math.round((toTime(to) - toTime(from)) / DAY);

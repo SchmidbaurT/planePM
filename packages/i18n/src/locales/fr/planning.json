@@ -41,6 +41,8 @@
     "columns": "Colonnes",
     "period": "Période déduite",
     "progress": "Progression",
+    "outline_number": "Numéro",
+    "execution": "Exécution",
     "overdue": "En retard",
     "dependencies": "Dépendances",
     "people": "Chevauchements possibles des personnes",

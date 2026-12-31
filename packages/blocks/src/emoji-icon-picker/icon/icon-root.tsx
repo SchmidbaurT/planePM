@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable jsx-a11y/no-autofocus -- unchanged from Plane */
+
 import React, { useId, useState } from "react";
 
 import { SearchOutline, InfoOutline } from "@makeplane/propel/icons";
@@ -12,6 +14,7 @@ import { cn } from "@plane/utils";
 import { adjustColorForContrast, DEFAULT_COLORS } from "../helper";
 import { LucideIconsList } from "./lucide-root";
 import { MaterialIconList } from "./material-root";
+import { OwnIconsList } from "../own-icons";
 
 type IconRootProps = {
   onChange: (value: { name: string; color: string }) => void;
@@ -150,6 +153,7 @@ export function IconRoot(props: IconRootProps) {
         </div>
       </div>
       <div className="mt-2 grid grid-cols-8 justify-items-center gap-1 px-2.5">
+        <OwnIconsList query={query} onChange={onChange} activeColor={activeColor} />
         {iconType === "material" ? (
           <MaterialIconList query={query} onChange={onChange} activeColor={activeColor} />
         ) : (

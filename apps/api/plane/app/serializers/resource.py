@@ -13,6 +13,7 @@ from plane.db.models import (
     WorkspaceMember,
     WorkspaceResource,
 )
+from plane.utils.execution import save_execution
 from plane.utils.phases import inherit_phase, save_phase
 from plane.utils.progress import read_progress, save_progress
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
@@ -106,6 +107,7 @@ class ResourceIssueSerializerMixin:
         progress = self.validated_data.pop("progress", None)
         is_phase_given = "phase_id" in self.validated_data
         phase_id = self.validated_data.pop("phase_id", None)
+        execution = self.validated_data.pop("execution", None)
         workspace_id = self.context.get("workspace_id") or getattr(self.instance, "workspace_id", None)
         with transaction.atomic():
             if workspace_id:
@@ -158,6 +160,8 @@ class ResourceIssueSerializerMixin:
                 save_phase(instance, phase_id, actor)
             elif is_created or "parent" in self.validated_data:
                 inherit_phase(instance, actor)
+            if execution is not None:
+                save_execution(instance, execution)
             if progress is not None:
                 self.started_state = save_progress(instance, progress, shown_before)
             if (

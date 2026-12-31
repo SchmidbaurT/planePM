@@ -19,6 +19,7 @@ import ProjectCreateButtons from "@/components/project/create/project-create-but
 // hooks
 import { getCoverImageType, uploadCoverImage } from "@/helpers/cover-image.helper";
 import { getDetailsError } from "@/helpers/project-details";
+import { getKindLogo, isKindLogo } from "@/helpers/project-symbol";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { usePlatformOS } from "@/hooks/use-platform-os";
@@ -46,6 +47,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
   // states
   const [shouldAutoSyncIdentifier, setShouldAutoSyncIdentifier] = useState(true);
   const [templateError, setTemplateError] = useState<unknown>();
+  const [details, setDetails] = useState<TProjectProfileInput>({});
   // form info
   const methods = useForm<TProject>({
     defaultValues: {
@@ -57,6 +59,13 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
     reValidateMode: "onChange",
   });
   const { handleSubmit, reset, setValue } = methods;
+  // The symbol follows the kind of project until someone picks another one
+  const { logo_props: isSymbolChosen } = methods.formState.dirtyFields;
+  const changeDetails = (values: TProjectProfileInput) => {
+    const logo = values.kind === details.kind ? undefined : getKindLogo(values.kind);
+    if (logo && !isSymbolChosen) setValue("logo_props", logo);
+    setDetails(values);
+  };
   const { isMobile } = usePlatformOS();
   // ties the pinned action row (outside the form) to the form
   const formId = useId();
@@ -72,13 +81,14 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
     });
   };
 
-  const [details, setDetails] = useState<TProjectProfileInput>({});
   const { updateProfile } = useProjectProfile();
 
   const onSubmit = async (formData: Partial<TProject>) => {
     setTemplateError(undefined);
     // Upper case identifier
     formData.identifier = formData.identifier?.toUpperCase();
+    // A template brings the symbol of its own kind of project along
+    if (isKindLogo(formData.logo_props)) formData.logo_props = getKindLogo(details.kind) ?? formData.logo_props;
     const coverImage = formData.cover_image_url;
     let uploadedAssetUrl: string | null = null;
 
@@ -220,7 +230,7 @@ export const CreateProjectForm = observer(function CreateProjectForm(props: TCre
               <ProjectDetailFields
                 workspaceSlug={workspaceSlug.toString()}
                 values={details}
-                onChange={setDetails}
+                onChange={changeDetails}
                 isShort
               />
               <TemplateError error={templateError} />

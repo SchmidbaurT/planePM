@@ -41,6 +41,8 @@
     "columns": "Colonne",
     "period": "Periodo derivato",
     "progress": "Avanzamento",
+    "outline_number": "Numero",
+    "execution": "Esecuzione",
     "overdue": "Scaduto",
     "dependencies": "Dipendenze",
     "people": "Possibili sovrapposizioni delle persone",

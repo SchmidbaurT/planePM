@@ -11,8 +11,13 @@ import { localText, useTranslation } from "@plane/i18n";
 import type { THomeWidgetProps, TPortfolioProject } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
 import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
-import { describeReason, getSummary, StateDiamond } from "@/components/milestones/axis";
-import { describeTaskReason, HealthIcon, ProjectSummary } from "@/components/portfolio/project-summary";
+import { getSummary, StateDiamond } from "@/components/milestones/axis";
+import {
+  describeMilestoneReason,
+  describeTaskReason,
+  HealthIcon,
+  ProjectSummary,
+} from "@/components/portfolio/project-summary";
 import { useWorkspaceMilestones } from "@/components/project/milestones";
 import { getCountdown, toLocalISODate } from "@/helpers/deadline";
 import { formatProgressOrDash } from "@/helpers/issue-progress";
@@ -96,11 +101,8 @@ export const AttentionWidget = observer(function AttentionWidget({ workspaceSlug
                           to={`/${workspaceSlug}/projects/${project.id}/milestones/?milestone=${reason.id}`}
                           className="text-primary hover:text-accent-primary"
                         >
-                          {reason.kind === "milestone_overdue"
-                            ? localText("“{name}” is overdue", { name: reason.name })
-                            : localText("“{name}” is at risk", { name: reason.name })}
+                          {describeMilestoneReason(reason)}
                         </Link>
-                        {reason.reason && <>: {describeReason(reason.reason)}</>}
                       </li>
                     )
                   )}

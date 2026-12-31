@@ -15,8 +15,10 @@ from plane.utils.scheduling import (
     Task,
     add_workdays,
     count_workdays,
+    get_used_buffer,
     has_date_conflict,
     plan_changes,
+    subtract_workdays,
 )
 
 pytestmark = pytest.mark.unit
@@ -208,3 +210,48 @@ def test_moving_a_parent_does_not_pull_down_what_is_done():
     below = {"parent_id": "painting"}
     tasks = make(painting=(1, 5), blasting=(1, 2, {**below, "is_closed": True}), coating=(3, 5, below))
     assert moved(plan_changes(tasks, [], {"painting": span(2, 8)})) == {"coating": dates(4, 8)}
+
+
+class TestBuffers:
+    @pytest.mark.parametrize(
+        ("relation_type", "target", "expected"),
+        [
+            # Ends on Tuesday the 2nd, two working days pass, so Friday is the first day
+            (FINISH_TO_START, span(4, 5), dates(5, 8)),
+            (FINISH_TO_START, span(5, 5), None),
+            (START_TO_START, span(2, 3), dates(3, 4)),
+            (START_TO_START, span(3, 3), None),
+            (FINISH_TO_FINISH, span(2, 3), dates(3, 4)),
+            (FINISH_TO_FINISH, span(2, 4), None),
+        ],
+    )
+    def test_successor_keeps_the_distance(self, relation_type, target, expected):
+        tasks = make(a=(1, 1), b=(1, 1))
+        tasks["b"] = Task("b", target)
+        link = Link(relation_type, "a", "b", 2)
+        plan = plan_changes(tasks, [link], {"a": span(1, 2)})
+        assert moved(plan) == ({"b": expected} if expected else {})
+
+    def test_the_buffer_is_counted_in_working_days(self):
+        tasks = make(a=(3, 4), b=(8, 9))
+        # Friday is a holiday, so the two days are Monday and Tuesday
+        plan = plan_changes(tasks, [Link(FINISH_TO_START, "a", "b", 2)], {"a": span(3, 4)}, frozenset({day(5)}))
+        assert moved(plan) == {"b": dates(10, 11)}
+
+    def test_what_cannot_move_is_a_conflict(self):
+        tasks = make(a=(1, 1), b=(3, 4, {"is_fixed": True}))
+        link = Link(FINISH_TO_START, "a", "b", 2)
+        assert plan_changes(tasks, [link], {"a": span(1, 1)}).conflicts == [link]
+        assert plan_changes(tasks, [Link(FINISH_TO_START, "a", "b", 1)], {"a": span(1, 1)}).conflicts == []
+
+    @pytest.mark.parametrize(
+        ("end", "used"), [(None, 0), (day(4), 0), (day(5), 1), (day(7), 1), (day(8), 2), (day(11), 5), (day(20), 5)]
+    )
+    def test_use_of_the_days_before_a_delivery(self, end, used):
+        # Delivery on Friday the 12th with five days: from the 5th to the 11th
+        assert get_used_buffer(day(12), 5, end) == used
+
+    def test_the_turn_of_the_year(self):
+        off = frozenset({date(2026, 12, 25), date(2027, 1, 1), date(2027, 1, 6)})
+        assert subtract_workdays(date(2027, 1, 8), 5, off) == date(2026, 12, 30)
+        assert get_used_buffer(date(2027, 1, 8), 5, date(2027, 1, 4), off) == 3

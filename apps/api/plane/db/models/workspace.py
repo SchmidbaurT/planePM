@@ -381,6 +381,7 @@ class WorkspaceHomePreference(BaseModel):
         ATTENTION = "attention", "Attention"
         PROJECT_OVERVIEW = "project_overview", "Project Overview"
         UPCOMING_DATES = "upcoming_dates", "Upcoming Dates"
+        EXTERNAL_WORK = "external_work", "External Work"
         MY_PHASE = "my_phase", "My Phase"
         QUICK_LINKS = "quick_links", "Quick Links"
         RECENTS = "recents", "Recents"

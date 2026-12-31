@@ -228,6 +228,7 @@ export function ExistingIssuesListModal(props: Props) {
                       projectId={issue.project_id}
                       issueTypeId={issue.type_id}
                       projectIdentifier={issue.project__identifier}
+                      numberOf={issue.id}
                       issueSequenceId={issue.sequence_id}
                       size="xs"
                       variant="secondary"
@@ -297,6 +298,7 @@ export function ExistingIssuesListModal(props: Props) {
                               projectId={issue.project_id}
                               issueTypeId={issue.type_id}
                               projectIdentifier={issue.project__identifier}
+                              numberOf={issue.id}
                               issueSequenceId={issue.sequence_id}
                               size="xs"
                               variant="secondary"

@@ -12,7 +12,10 @@ import type { TProject } from "@plane/types";
 import { ProjectTemplatePicker, SaveProjectTemplateModal } from "./templates";
 import { projectTemplateService } from "@/services/project/project-template.service";
 
-vi.mock("@plane/i18n", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("@plane/i18n", () => ({
+  useTranslation: () => ({ t: (key: string) => key }),
+  localText: (text: string) => text,
+}));
 vi.mock("@/hooks/store/user", () => ({
   useUser: () => ({ data: { id: "user" } }),
   useUserPermissions: () => ({ allowPermissions: () => true }),
@@ -23,8 +26,10 @@ vi.mock("@/services/project/project-template.service", () => ({
     create: vi.fn(),
     update: vi.fn(),
     remove: vi.fn(),
+    preview: vi.fn(async () => ({ start_date: null })),
   },
 }));
+vi.mock("@/hooks/store/use-phase", () => ({ usePhase: () => ({ getPhaseById: () => undefined }) }));
 vi.mock("@/hooks/store/use-member", () => ({
   useMember: () => ({
     workspace: {

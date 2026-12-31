@@ -17,6 +17,8 @@ import { localText, useTranslation } from "@plane/i18n";
 import type { TTimelineRelation } from "@plane/types";
 import { cn, renderFormattedDate } from "@plane/utils";
 import { getResourceConflict } from "@/helpers/planning";
+import { RelationBuffer } from "@/components/schedule/relation-buffer";
+import { describeBuffer } from "@/helpers/deadline";
 import { describeRelationConflict, getRelationGroup } from "@/helpers/timeline-dependencies";
 import type { TRelationGroup } from "@/helpers/timeline-dependencies";
 import { useSchedule } from "@/hooks/store/use-schedule";
@@ -143,10 +145,17 @@ export const DependencyPanel = observer(function DependencyPanel(props: Props) {
                 <ArrowRight size={14} className="shrink-0 text-tertiary" />
                 {relation.target_name}
               </span>
-              <span className="block text-11 text-tertiary">{describeRelation(relation)}</span>
+              <span className="block text-11 text-tertiary">
+                {[describeRelation(relation), describeBuffer(relation.buffer_days)].filter(Boolean).join(" · ")}
+              </span>
             </>
           )}
         </button>
+        {isSelected && group !== "blocked" && (
+          <div className="mt-1.5">
+            <RelationBuffer workspaceSlug={workspace} relation={relation} />
+          </div>
+        )}
         {isSelected && (
           <p className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 text-12">
             {(["source", "target"] as const).map((end) => (

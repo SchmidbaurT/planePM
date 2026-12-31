@@ -27,7 +27,7 @@ const VARIANT_MAP: Record<TIdentifierTextVariant, string> = {
 };
 
 export function IdentifierText(props: TIdentifierTextProps) {
-  const { identifier, enableClickToCopyIdentifier = false, size = "lg", variant = "default" } = props;
+  const { identifier, enableClickToCopyIdentifier = false, size = "lg", variant = "default", isSmall } = props;
   // handlers
   const handleCopyIssueIdentifier = () => {
     if (enableClickToCopyIdentifier) {
@@ -46,8 +46,8 @@ export function IdentifierText(props: TIdentifierTextProps) {
     }
   };
 
-  const textSizeClassName = SIZE_MAP[size];
-  const variantClassName = VARIANT_MAP[variant];
+  const textSizeClassName = isSmall ? "text-caption-sm-regular" : SIZE_MAP[size];
+  const variantClassName = isSmall ? "text-tertiary" : VARIANT_MAP[variant];
 
   if (!enableClickToCopyIdentifier) {
     return (

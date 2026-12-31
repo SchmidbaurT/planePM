@@ -10,3 +10,4 @@ export * from "./logo";
 export * from "./lucide-icons";
 export { getRandomIconName } from "./random-icon";
 export * from "./material-icons";
+export { getOwnIcon, OWN_ICONS_LIST } from "./own-icons";

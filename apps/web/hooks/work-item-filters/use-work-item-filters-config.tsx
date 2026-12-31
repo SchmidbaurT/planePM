@@ -5,6 +5,7 @@
  */
 
 import { useCallback, useMemo } from "react";
+import { Truck } from "lucide-react";
 import {
   AtOutline,
   CalendarOutline,
@@ -46,6 +47,7 @@ import {
   getLabelFilterConfig,
   getMentionFilterConfig,
   getModuleFilterConfig,
+  getExecutionFilterConfig,
   getPhaseFilterConfig,
   getPriorityFilterConfig,
   getProgressFilterConfig,
@@ -152,6 +154,9 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
     state_group: t("common.state_group"),
     state_id: t("common.state"),
     phase_id: t("planning.phase"),
+    execution: t("planning.execution"),
+    internal: localText("Internal"),
+    external: localText("External"),
     progress_group: t("planning.progress"),
     progress_between: localText("1 to 99 %"),
     label_id: t("common.label"),
@@ -216,6 +221,22 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
         ...operatorConfigs,
       }),
     [isFilterEnabled, operatorConfigs, phases, filterLabels.phase_id]
+  );
+
+  // internal or external filter config
+  const executionFilterConfig = useMemo(
+    () =>
+      getExecutionFilterConfig<TWorkItemFilterProperty>("execution")({
+        label: filterLabels.execution,
+        isEnabled: isFilterEnabled("execution"),
+        filterIcon: Truck,
+        options: [
+          { key: "internal", label: filterLabels.internal },
+          { key: "external", label: filterLabels.external },
+        ],
+        ...operatorConfigs,
+      }),
+    [isFilterEnabled, operatorConfigs, filterLabels.execution, filterLabels.internal, filterLabels.external]
   );
 
   // progress filter config
@@ -444,6 +465,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       stateFilterConfig,
       stateGroupFilterConfig,
       phaseFilterConfig,
+      executionFilterConfig,
       progressFilterConfig,
       assigneeFilterConfig,
       priorityFilterConfig,
@@ -464,6 +486,7 @@ export const useWorkItemFiltersConfig = (props: TUseWorkItemFiltersConfigProps):
       state_group: stateGroupFilterConfig,
       state_id: stateFilterConfig,
       phase_id: phaseFilterConfig,
+      execution: executionFilterConfig,
       progress_group: progressFilterConfig,
       label_id: labelFilterConfig,
       cycle_id: cycleFilterConfig,

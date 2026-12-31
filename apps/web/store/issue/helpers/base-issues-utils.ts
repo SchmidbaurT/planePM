@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow, unicorn/no-array-sort -- unchanged from Plane */
+
 import { uniq, orderBy, isEmpty, indexOf, groupBy, cloneDeep, set } from "lodash-es";
 import { ALL_ISSUES, EIssueFilterType, FILTER_TO_ISSUE_MAP, ISSUE_PRIORITIES } from "@plane/constants";
 import type {
@@ -279,6 +281,9 @@ export const getFilteredWorkItems = (workItems: TIssue[], filters: IIssueFilterO
  */
 export const getOrderedWorkItems = (workItems: TIssue[], orderByKey: TIssueOrderByOptions): string[] => {
   switch (orderByKey) {
+    // They have the same parent, so their own order is that of the numbers
+    case "outline_number":
+      return getIssueIds(orderBy(workItems, ["sort_order", "sequence_id"]));
     case "-updated_at":
       return getIssueIds(orderBy(workItems, (item) => convertToISODateString(item["updated_at"]), ["desc"]));
 
@@ -308,7 +313,7 @@ export const getOrderedWorkItems = (workItems: TIssue[], orderByKey: TIssueOrder
 export const getGroupedWorkItemIds = (
   workItems: TIssue[],
   groupByKey?: TIssueGroupByOptions,
-  orderByKey: TIssueOrderByOptions = "-created_at"
+  orderByKey: TIssueOrderByOptions = "outline_number"
 ): Record<string, string[]> => {
   // If group by is not set set default as ALL ISSUES
   if (!groupByKey) {
