@@ -39,7 +39,9 @@ def _client(user):
 
 @pytest.fixture
 def project(db, workspace, create_user):
-    project = Project.objects.create(name="Pref Project", identifier="PR", workspace=workspace, created_by=create_user)
+    project = Project.objects.create(
+        name="Pref Project", identifier="PR", workspace=workspace, created_by=create_user
+    )
     ProjectMember.objects.create(project=project, member=create_user, workspace=workspace, role=20, is_active=True)
     return project
 
@@ -80,7 +82,9 @@ class TestMemberPreferenceScope:
         member_record.preferences = {"pinned": ["existing"]}
         member_record.save(update_fields=["preferences"])
 
-        response = _client(member).get(PREF_URL.format(slug=workspace.slug, project_id=project.id, member_id=member.id))
+        response = _client(member).get(
+            PREF_URL.format(slug=workspace.slug, project_id=project.id, member_id=member.id)
+        )
         assert response.status_code == status.HTTP_200_OK, (
             f"Got {response.status_code}: {getattr(response, 'data', None)!r}"
         )
