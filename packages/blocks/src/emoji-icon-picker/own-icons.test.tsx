@@ -19,8 +19,8 @@ const labels = (query: string) => {
 describe("own icons", () => {
   it("are found by what they show", () => {
     expect(labels("Container")).toEqual(["Container"]);
-    expect(labels("Kran")).toEqual(["Krankabine"]);
-    expect(labels("schalt")).toEqual(["Schaltschrank"]);
+    expect(labels("Kran")).toEqual(["Crane cabin"]);
+    expect(labels("schalt")).toEqual(["Control cabinet"]);
     expect(labels("")).toHaveLength(OWN_ICONS_LIST.length);
     expect(labels("rocket")).toEqual([]);
   });

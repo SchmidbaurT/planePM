@@ -5,6 +5,7 @@
  */
 
 import type { SVGProps } from "react";
+import { localText } from "@plane/i18n";
 
 /** Our own line icons in the style of the others: a grid of 24, one colour, still clear at 16 px. */
 
@@ -46,12 +47,22 @@ export function ControlCabinetIcon(props: SVGProps<SVGSVGElement>) {
 }
 
 export const OWN_ICONS_LIST = [
-  { name: "schmidbaur_container", element: ContainerIcon, label: "Container", keywords: "container box" },
-  { name: "schmidbaur_crane_cabin", element: CraneCabinIcon, label: "Krankabine", keywords: "krankabine crane cabin" },
+  {
+    name: "schmidbaur_container",
+    element: ContainerIcon,
+    getLabel: () => localText("Container"),
+    keywords: "container box",
+  },
+  {
+    name: "schmidbaur_crane_cabin",
+    element: CraneCabinIcon,
+    getLabel: () => localText("Crane cabin"),
+    keywords: "krankabine crane cabin",
+  },
   {
     name: "schmidbaur_cabinet",
     element: ControlCabinetIcon,
-    label: "Schaltschrank",
+    getLabel: () => localText("Control cabinet"),
     keywords: "schaltschrank control cabinet switchgear",
   },
 ];
@@ -70,12 +81,12 @@ export function OwnIconsList({
 }) {
   const words = query.trim().toLowerCase();
   return OWN_ICONS_LIST.filter(({ keywords }) => keywords.includes(words)).map(
-    ({ name, label, element: IconElement }) => (
+    ({ name, getLabel, element: IconElement }) => (
       <button
         key={name}
         type="button"
-        title={label}
-        aria-label={label}
+        title={getLabel()}
+        aria-label={getLabel()}
         className="grid h-9 w-9 place-items-center rounded-sm hover:bg-layer-1"
         onClick={() => onChange({ name, color: activeColor })}
       >
