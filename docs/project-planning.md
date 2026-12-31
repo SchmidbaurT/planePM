@@ -72,6 +72,15 @@ Numbers are texts, so leading zeros stay. Each of the two number fields is uniqu
 
 An approval gets its time and person from the server, never from the browser. Taking it back removes both. Every change to the details is kept with its time and person in the history of the dialog, where it cannot be edited.
 
+## Buffers
+
+There are two kinds, both in working days of the work calendar:
+
+- **Between two work items.** A planned order (finish to start, start to start, finish to finish) can have a buffer, for paint to dry for example. It is set at the relation, on the page of a work item or in the overview of the dependencies. The successor may only begin when the buffer has passed. When it is raised, the same question about the work items after it comes up as for any other change of dates. "Blocked by" has no buffer, as it says what is in the way right now.
+- **Before a delivery.** A milestone of the kind _delivery_ can keep days free before its date. The timelines show them striped, and shaded as far as the work already takes them. The last day of the open work items that are linked to the delivery, or are below one that is, decides how much is used. Without linked work items nobody can know, and the page says so.
+
+With less than half of it left the buffer is shown in orange, used up in red. A used up buffer makes the traffic light of the project yellow, only a work item that ends after the delivery makes it red. Moving a work item says how much is left when it takes from the buffer.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

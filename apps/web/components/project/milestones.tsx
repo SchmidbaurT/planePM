@@ -21,9 +21,9 @@ import {
 } from "@makeplane/propel/components/dialog";
 import { localText, useTranslation } from "@plane/i18n";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { getKindLabel, hasLastDay, MILESTONE_KINDS } from "@/helpers/deadline";
+import { getKindLabel, hasLastDay, MILESTONE_KINDS, describeDeliveryBuffer, getBufferLevel } from "@/helpers/deadline";
 import { localStateName } from "@/helpers/state-name";
-import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
+import { BUFFER_COLORS, MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
@@ -278,6 +278,7 @@ const MilestoneEditor = observer(function MilestoneEditor({
   const [kind, setKind] = useState<TMilestoneKind>(milestone?.kind ?? "standard");
   const [date, setDate] = useState(milestone?.target_date ?? "");
   const [lastDay, setLastDay] = useState(milestone?.end_date ?? "");
+  const [buffer, setBuffer] = useState(String(milestone?.buffer_days || ""));
   const [owner, setOwner] = useState(milestone?.owner_id ?? user?.id ?? "");
   const [reason, setReason] = useState("");
   const [issueIds, setIssueIds] = useState<string[]>(milestone?.issue_ids ?? []);
@@ -294,6 +295,7 @@ const MilestoneEditor = observer(function MilestoneEditor({
         kind,
         target_date: date,
         end_date: hasLastDay(kind) && lastDay > date ? lastDay : null,
+        buffer_days: kind === "delivery" ? Number(buffer) : 0,
         owner_id: owner,
         reason,
         issue_ids: issueIds,
@@ -393,6 +395,21 @@ const MilestoneEditor = observer(function MilestoneEditor({
                       min={date}
                       value={lastDay}
                       onChange={(event) => setLastDay(event.target.value)}
+                    />
+                  </label>
+                )}
+                {kind === "delivery" && (
+                  <label className="flex flex-col gap-1 text-13">
+                    {localText("Buffer before it (working days)")}
+                    <input
+                      type="number"
+                      className={planningInputClass}
+                      min={0}
+                      max={250}
+                      step={1}
+                      placeholder="0"
+                      value={buffer}
+                      onChange={(event) => setBuffer(event.target.value)}
                     />
                   </label>
                 )}
@@ -579,6 +596,11 @@ export const MilestoneManager = observer(function MilestoneManager({
                               </time>
                               <span>{milestone.owner_name}</span>
                               <MilestoneStatus milestone={milestone} />
+                              {milestone.buffer && (
+                                <span className={BUFFER_COLORS[getBufferLevel(milestone.buffer)]}>
+                                  {describeDeliveryBuffer(milestone.buffer)}
+                                </span>
+                              )}
                             </div>
                           </div>
                           <div className="flex shrink-0 gap-1">
@@ -685,19 +707,21 @@ export const MilestoneManager = observer(function MilestoneManager({
                                             ? localText("Kind")
                                             : key === "end_date"
                                               ? localText("Last day")
-                                              : t(
-                                                  key === "target_date"
-                                                    ? "planning.milestone_due"
-                                                    : key === "owner_id"
-                                                      ? "planning.milestone_owner"
-                                                      : key === "issue_ids"
-                                                        ? "work_items"
-                                                        : key === "status"
-                                                          ? "state"
-                                                          : key === "name"
-                                                            ? "name"
-                                                            : "description"
-                                                )}
+                                              : key === "buffer_days"
+                                                ? localText("Buffer")
+                                                : t(
+                                                    key === "target_date"
+                                                      ? "planning.milestone_due"
+                                                      : key === "owner_id"
+                                                        ? "planning.milestone_owner"
+                                                        : key === "issue_ids"
+                                                          ? "work_items"
+                                                          : key === "status"
+                                                            ? "state"
+                                                            : key === "name"
+                                                              ? "name"
+                                                              : "description"
+                                                  )}
                                           :{" "}
                                         </dt>
                                         <dd className="inline">

@@ -14,6 +14,7 @@ from plane.schmidbaur.project_profiles import (
     ProjectProfileEndpoint,
     ProjectProfilesEndpoint,
 )
+from plane.schmidbaur.relations import RelationBufferEndpoint
 from plane.schmidbaur.views import (
     CalendarEndpoint,
     CalendarEntriesEndpoint,
@@ -61,6 +62,11 @@ urlpatterns = [
         name="project-changes",
     ),
     path("workspaces/<str:slug>/milestones/", WorkspaceMilestonesEndpoint.as_view(), name="workspace-milestones"),
+    path(
+        "workspaces/<str:slug>/relations/<uuid:relation_id>/buffer/",
+        RelationBufferEndpoint.as_view(),
+        name="relation-buffer",
+    ),
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),
     path("workspaces/<str:slug>/phases/order/", PhaseOrderEndpoint.as_view(), name="phase-order"),
     path("workspaces/<str:slug>/phases/defaults/", DefaultPhasesEndpoint.as_view(), name="default-phases"),

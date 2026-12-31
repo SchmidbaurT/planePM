@@ -7,6 +7,7 @@
 import { getISOWeek, parseISO } from "date-fns";
 import { sortBy } from "lodash-es";
 import { localText } from "@plane/i18n";
+import type { TDeliveryBuffer } from "@plane/types";
 import type { TMilestoneKind, TProjectMilestone } from "@/services/project/milestone.service";
 import { getDaysBetween } from "./timeline-dependencies";
 
@@ -68,3 +69,32 @@ export const getNextDeadlines = <T extends TDeadline>(milestones: T[]): T[] =>
       (milestone) => milestone.target_date
     ).slice(0, 1)
   );
+
+/** The buffer between two work items, e.g. "2 days of buffer". Nothing without one. */
+export const describeBuffer = (days: number) => {
+  if (!days) return "";
+  return days === 1 ? localText("1 day of buffer") : localText("{count} days of buffer", { count: days });
+};
+
+export type TBufferLevel = "enough" | "low" | "empty";
+
+export const getBufferLevel = ({ days, used }: Pick<TDeliveryBuffer, "days" | "used">): TBufferLevel => {
+  if (used === null || (days - used) * 2 >= days) return "enough";
+  return used >= days ? "empty" : "low";
+};
+
+/** The buffer before a delivery, e.g. "Buffer of 10 days, 6 of them used" */
+export const describeDeliveryBuffer = ({ days, used }: Pick<TDeliveryBuffer, "days" | "used">): string => {
+  const params = { days, used: used ?? 0 };
+  if (used === null) return localText("Buffer: {days} days, no linked tasks", params);
+  if (used >= days) return localText("Buffer: {days} days, used up", params);
+  return used === 0
+    ? localText("Buffer: {days} days, all free", params)
+    : localText("Buffer: {days} days, {used} used", params);
+};
+
+/** Says after a change of dates how much is left. */
+export const describeUsedBuffer = ({ name, days, used }: { name: string; days: number; used: number }) =>
+  used >= days
+    ? localText("The buffer before “{name}” is used up.", { name })
+    : localText("The buffer before “{name}” still has {free} of {days} days.", { name, days, free: days - used });

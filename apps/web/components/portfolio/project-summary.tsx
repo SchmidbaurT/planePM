@@ -30,15 +30,20 @@ export const describeTaskReason = ({ kind, count }: TTaskReason): string => {
   return count === 1 ? localText("1 task is blocked") : localText("{count} tasks are blocked", { count });
 };
 
+type TMilestoneProblem = Extract<TProjectHealth["reasons"][number], { name: string }>;
+
+export const describeMilestoneReason = ({ kind, name, reason }: TMilestoneProblem): string => {
+  if (kind === "milestone_overdue") return localText("“{name}” is overdue", { name });
+  if (kind === "buffer_used") return localText("The buffer before “{name}” is used up.", { name });
+  return [localText("“{name}” is at risk", { name }), reason && describeReason(reason)].filter(Boolean).join(": ");
+};
+
 const describeHealth = ({ level, reasons }: TProjectHealth): string => {
   if (level === "done") return localText("Everything is done");
   if (level === "green") return localText("Everything is on schedule");
   return reasons
     .map((item) => {
-      if ("name" in item)
-        return item.kind === "milestone_overdue"
-          ? localText("“{name}” is overdue", { name: item.name })
-          : `${localText("“{name}” is at risk", { name: item.name })}: ${item.reason ? describeReason(item.reason) : ""}`;
+      if ("name" in item) return describeMilestoneReason(item);
       return describeTaskReason(item);
     })
     .join("\n");

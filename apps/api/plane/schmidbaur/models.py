@@ -196,10 +196,25 @@ class MilestoneExtension(models.Model):
     kind = models.CharField(max_length=20, choices=Kind.choices, default=Kind.STANDARD)
     # Last day when it takes more than one, target_date is the first one
     end_date = models.DateField(null=True, blank=True)
+    # Working days that are kept free before a delivery
+    buffer_days = models.PositiveSmallIntegerField(default=0, db_default=0)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
         db_table = "schmidbaur_milestone_extensions"
+
+
+class RelationExtension(models.Model):
+    """How many working days have to pass between two work items, for paint to dry for example. No row means none."""
+
+    relation = models.OneToOneField(
+        "db.IssueRelation", on_delete=models.CASCADE, primary_key=True, related_name="extension", db_constraint=False
+    )
+    buffer_days = models.PositiveSmallIntegerField(default=0)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_relation_extensions"
 
 
 class ProjectPhase(models.Model):

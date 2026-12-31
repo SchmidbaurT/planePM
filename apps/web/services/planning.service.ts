@@ -98,6 +98,9 @@ class PlanningService extends APIService {
     }
     return [...result.values()];
   }
+  async saveBuffer(workspace: string, relationId: string, buffer_days: number): Promise<void> {
+    await this.patch(`${this.root(workspace)}/relations/${relationId}/buffer/`, { buffer_days });
+  }
   async settings(workspace: string, projectId: string): Promise<{ date_change: TDateChangeMode }> {
     return (await this.get(`${this.root(workspace)}/projects/${projectId}/planning-settings/`)).data;
   }
