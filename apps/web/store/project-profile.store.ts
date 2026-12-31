@@ -7,7 +7,7 @@
 import { keyBy, omit, sortBy } from "lodash-es";
 import { action, computed, makeObservable, observable, runInAction } from "mobx";
 import { computedFn } from "mobx-utils";
-import type { TCustomer, TLogoProps, TProjectProfile } from "@plane/types";
+import type { TCustomer, TLogoProps, TProjectProfile, TProjectProfileInput } from "@plane/types";
 import { getFileURL } from "@plane/utils";
 import { customerService } from "@/services/customer.service";
 
@@ -38,6 +38,16 @@ export class ProjectProfileStore {
         project_id: projectId ?? "",
         customer_id: null,
         uses_customer_logo: true,
+        number_switchgear: "",
+        number_systems: "",
+        kind: "",
+        corrosion: "",
+        corrosion_note: "",
+        color_ral: "",
+        color_note: "",
+        approved_at: null,
+        approved_by_name: null,
+        approval_note: "",
       }
   );
 
@@ -52,6 +62,12 @@ export class ProjectProfileStore {
     const url = customer?.logo_url && getFileURL(customer.logo_url);
     if (!url || !this.getProfile(projectId).uses_customer_logo) return undefined;
     return { in_use: "image", image: { url, name: customer.name } };
+  });
+
+  /** What a project can be found by apart from its name */
+  getSearchTexts = computedFn((projectId: string): string[] => {
+    const { number_switchgear, number_systems } = this.getProfile(projectId);
+    return [number_switchgear, number_systems, this.getCustomerOf(projectId)?.name ?? ""].filter(Boolean);
   });
 
   fetchProjectProfiles = async (workspaceSlug: string) => {
@@ -97,13 +113,15 @@ export class ProjectProfileStore {
     });
   };
 
-  updateProfile = async (workspaceSlug: string, projectId: string, data: Partial<TProjectProfile>) => {
+  updateProfile = async (workspaceSlug: string, projectId: string, data: TProjectProfileInput) => {
     const before = this.getProfile(projectId);
     const set = (profile: TProjectProfile) =>
       runInAction(() => {
         this.profileMap[projectId] = profile;
       });
-    set({ ...before, ...data });
+    // The time and the person of an approval are filled in by the server
+    const { is_approved: _isApproved, ...shown } = data;
+    set({ ...before, ...shown });
     try {
       set(await customerService.saveProfile(workspaceSlug, projectId, data));
     } catch (error) {

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # See the LICENSE file for details.
 
-"""Customers, and which one a project belongs to."""
+"""Customers of the workspace."""
 
 from hashlib import sha256
 
@@ -16,8 +16,8 @@ from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.db.models import Project, Workspace, WorkspaceMember
-from plane.schmidbaur.models import Customer, ProjectExtension
+from plane.db.models import Workspace, WorkspaceMember
+from plane.schmidbaur.models import Customer
 from plane.utils.portfolio import visible_projects
 
 # Pictures begin with these bytes. SVG is left out because it can contain scripts.
@@ -163,40 +163,3 @@ class CustomerLogoEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER], level="WORKSPACE")
     def delete(self, request, slug, customer_id):
         return self._save(slug, customer_id, None, "")
-
-
-class ProjectProfileSerializer(serializers.ModelSerializer):
-    project_id = serializers.UUIDField(read_only=True)
-    customer_id = serializers.UUIDField(allow_null=True, required=False)
-
-    class Meta:
-        model = ProjectExtension
-        fields = ["project_id", "customer_id", "uses_customer_logo"]
-
-    def validate_customer_id(self, value):
-        if value and not Customer.objects.filter(workspace=self.context["workspace"], pk=value).exists():
-            raise serializers.ValidationError("Unknown customer.")
-        return value
-
-
-class ProjectProfilesEndpoint(BaseAPIView):
-    """Our own details of all projects at once, as they are shown wherever a project is."""
-
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
-    def get(self, request, slug):
-        workspace = get_object_or_404(Workspace, slug=slug)
-        profiles = ProjectExtension.objects.filter(project__in=visible_projects(workspace, request.user))
-        return Response(ProjectProfileSerializer(profiles, many=True).data)
-
-
-class ProjectProfileEndpoint(BaseAPIView):
-    @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
-    def patch(self, request, slug, project_id):
-        project = get_object_or_404(Project.objects.select_related("workspace"), workspace__slug=slug, pk=project_id)
-        extension = ProjectExtension.objects.filter(project=project).first() or ProjectExtension(project=project)
-        serializer = ProjectProfileSerializer(
-            extension, data=request.data, partial=True, context={"workspace": project.workspace}
-        )
-        serializer.is_valid(raise_exception=True)
-        serializer.save()
-        return Response(serializer.data)

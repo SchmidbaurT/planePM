@@ -40,6 +40,14 @@ A project is assigned to a customer in its settings. From then on the logo of th
 
 The browser draws every logo anew as a PNG of 512 pixels at the most before it is sent, so an SVG can be chosen but never reaches the server. The server only accepts PNG, JPEG, and WebP up to 500 KB, going by their content. Logos are kept in the database and are part of its backup.
 
+## Project details
+
+A line below the header of **Work items** and **Project plan** shows the customer, the project number of each company, the kind of project, the corrosion protection (categories of ISO 12944), the RAL colour, and whether the customer has approved. All fields are optional. Members edit them in the dialog behind the pencil; the customer, the numbers, and the kind can be entered when a project is created. Everything is kept in the table of this app, not in the one of Plane.
+
+Numbers are texts, so leading zeros stay. Each of the two number fields is unique within the workspace, whatever the case. When a number is taken, the message names the other project only to those who can see it. The search for projects finds numbers and customers as well.
+
+An approval gets its time and person from the server, never from the browser. Taking it back removes both. Every change to the details is kept with its time and person in the history of the dialog, where it cannot be edited.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

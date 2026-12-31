@@ -9,7 +9,7 @@ import { observer } from "mobx-react";
 import { Switch } from "@makeplane/propel/components/switch";
 import { setToast } from "@plane/blocks/toast";
 import { localText, useTranslation } from "@plane/i18n";
-import type { TProjectProfile } from "@plane/types";
+import type { TProjectProfileInput } from "@plane/types";
 import { SettingsBoxedControlItem } from "@/components/settings/boxed-control-item";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { CustomerDialog } from "./customer-dialog";
@@ -25,7 +25,7 @@ export const ProjectCustomerSetting = observer(function ProjectCustomerSetting({
   const [isAdding, setIsAdding] = useState(false);
   const profile = getProfile(projectId);
   const customer = getCustomerOf(projectId);
-  const save = async (data: Partial<TProjectProfile>) => {
+  const save = async (data: TProjectProfileInput) => {
     try {
       await updateProfile(workspaceSlug, projectId, data);
     } catch {

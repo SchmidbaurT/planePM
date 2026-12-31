@@ -5,7 +5,7 @@
  */
 
 import { API_BASE_URL } from "@plane/constants";
-import type { TCustomer, TProjectProfile } from "@plane/types";
+import type { TCustomer, TProjectChange, TProjectProfile, TProjectProfileInput } from "@plane/types";
 import { APIService } from "@/services/api.service";
 
 class CustomerService extends APIService {
@@ -39,12 +39,11 @@ class CustomerService extends APIService {
   async profiles(workspaceSlug: string): Promise<TProjectProfile[]> {
     return (await this.get(`/api/workspaces/${workspaceSlug}/project-profiles/`)).data;
   }
-  async saveProfile(
-    workspaceSlug: string,
-    projectId: string,
-    data: Partial<TProjectProfile>
-  ): Promise<TProjectProfile> {
+  async saveProfile(workspaceSlug: string, projectId: string, data: TProjectProfileInput): Promise<TProjectProfile> {
     return (await this.patch(`/api/workspaces/${workspaceSlug}/projects/${projectId}/profile/`, data)).data;
+  }
+  async changes(workspaceSlug: string, projectId: string): Promise<TProjectChange[]> {
+    return (await this.get(`/api/workspaces/${workspaceSlug}/projects/${projectId}/profile/changes/`)).data;
   }
 }
 

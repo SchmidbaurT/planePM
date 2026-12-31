@@ -446,7 +446,21 @@ class Command(BaseCommand):
             page_view=False,
             logo_props={"in_use": "icon", "icon": {"name": "package_2", "color": "#60646C"}},
         )
-        ProjectExtension.objects.create(project=projekt, customer=self.kunden[daten["kunde"]])
+        art = {"Kran": "crane_cabin", "Scha": "cabinet", "Steu": "cabinet"}.get(daten["name"][:4], "container")
+        art = "container" if "container" in daten["name"].lower() else art
+        # Bei jedem zweiten Projekt hat der Kunde schon freigegeben
+        freigabe = timezone.now() - timedelta(days=9 + nummer) if nummer % 2 == 0 else None
+        ProjectExtension.objects.create(
+            project=projekt,
+            customer=self.kunden[daten["kunde"]],
+            kind=art,
+            number_switchgear=f"P01-00{4100 + nummer * 7}",
+            number_systems=f"P02-00{8200 + nummer * 11}" if art != "cabinet" else "",
+            corrosion=["C3", "C4", "C5"][nummer % 3],
+            color_ral=["7035", "5010", "9016", "2004"][nummer % 4],
+            approved_at=freigabe,
+            approved_by=leitung if freigabe else None,
+        )
         ProjectMember.objects.create(project=projekt, member=self.konto_admin, role=20)
         for person in self.team:
             ProjectMember.objects.create(project=projekt, member=person, role=20 if person == leitung else 15)

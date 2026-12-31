@@ -8,6 +8,9 @@ from plane.schmidbaur.customers import (
     CustomerEndpoint,
     CustomerLogoEndpoint,
     CustomersEndpoint,
+)
+from plane.schmidbaur.project_profiles import (
+    ProjectChangesEndpoint,
     ProjectProfileEndpoint,
     ProjectProfilesEndpoint,
 )
@@ -51,6 +54,11 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/profile/",
         ProjectProfileEndpoint.as_view(),
         name="project-profile",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/profile/changes/",
+        ProjectChangesEndpoint.as_view(),
+        name="project-changes",
     ),
     path("workspaces/<str:slug>/milestones/", WorkspaceMilestonesEndpoint.as_view(), name="workspace-milestones"),
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),

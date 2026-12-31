@@ -89,7 +89,9 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
   const { getUserDetails } = useMember();
   const { addProjectToFavorites, removeProjectFromFavorites } = useProject();
   const { allowPermissions } = useUserPermissions();
-  const customer = useProjectProfile().getCustomerOf(project.id);
+  const { getCustomerOf, getProfile } = useProjectProfile();
+  const customer = getCustomerOf(project.id);
+  const { number_switchgear, number_systems } = getProfile(project.id);
   // hooks
   const { isMobile } = usePlatformOS();
   // derived values
@@ -341,7 +343,7 @@ export const ProjectCard = observer(function ProjectCard(props: Props) {
               <div className="flex items-center gap-1.5">
                 <p className="truncate text-caption-md-regular text-secondary">
                   {project.identifier}
-                  {customer && ` · ${customer.name}`}
+                  {[customer?.name, number_switchgear, number_systems].map((text) => text && ` · ${text}`)}
                 </p>
                 {project.network === 0 && <LockOutline className="size-3 shrink-0 text-icon-secondary" />}
               </div>

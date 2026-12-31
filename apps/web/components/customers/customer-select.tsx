@@ -15,17 +15,18 @@ type Props = {
   labelledBy?: string;
   value: string | null;
   isDisabled?: boolean;
+  className?: string;
   onChange: (customerId: string | null) => void;
   onAdd: () => void;
 };
 
 export const CustomerSelect = observer(function CustomerSelect(props: Props) {
-  const { id, labelledBy, value, isDisabled, onChange, onAdd } = props;
+  const { id, labelledBy, value, isDisabled, onChange, onAdd, className } = props;
   const { customers } = useProjectProfile();
   return (
     <select
       id={id}
-      className="max-w-60 rounded-md border border-subtle bg-surface-1 px-2 py-1.5 text-13"
+      className={className ?? "max-w-60 rounded-md border border-subtle bg-surface-1 px-2 py-1.5 text-13"}
       aria-labelledby={labelledBy}
       value={value ?? ""}
       disabled={isDisabled}

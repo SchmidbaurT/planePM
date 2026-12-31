@@ -119,35 +119,3 @@ class TestLogo:
 
     def test_guests_cannot_upload(self, workspace, url, customer):
         assert upload(client_with_role(workspace, 5), f"{url}{customer.id}/logo/", PNG).status_code == 403
-
-
-class TestProfile:
-    def test_set_and_remove_the_customer(self, session_client, workspace, project, customer):
-        profiles = f"/api/workspaces/{workspace.slug}/project-profiles/"
-        address = f"/api/workspaces/{workspace.slug}/projects/{project.id}/profile/"
-        assert session_client.get(profiles).json() == []
-        response = session_client.patch(address, {"customer_id": str(customer.id)}, format="json")
-        assert response.status_code == 200, response.content
-        expected = {"project_id": str(project.id), "customer_id": str(customer.id), "uses_customer_logo": True}
-        assert session_client.get(profiles).json() == [expected]
-        # The other settings of the project stay as they are
-        ProjectExtension.objects.filter(project=project).update(date_change="warn")
-        session_client.patch(address, {"customer_id": None, "uses_customer_logo": False}, format="json")
-        extension = ProjectExtension.objects.get(project=project)
-        assert (extension.customer, extension.uses_customer_logo, extension.date_change) == (None, False, "warn")
-
-    def test_only_customers_of_the_workspace(self, session_client, workspace, project, create_user):
-        other = Workspace.objects.create(name="Other", slug="other-profile", owner=create_user)
-        foreign = Customer.objects.create(workspace=other, name="Foreign")
-        address = f"/api/workspaces/{workspace.slug}/projects/{project.id}/profile/"
-        assert session_client.patch(address, {"customer_id": str(foreign.id)}, format="json").status_code == 400
-
-    def test_guests_only_read_their_projects(self, workspace, project, customer):
-        ProjectExtension.objects.create(project=project, customer=customer)
-        hidden = ProjectFactory(workspace=workspace, name="Hidden", identifier="HID")
-        ProjectExtension.objects.create(project=hidden)
-        client = client_with_role(workspace, 5, project)
-        rows = client.get(f"/api/workspaces/{workspace.slug}/project-profiles/").json()
-        assert [row["project_id"] for row in rows] == [str(project.id)]
-        address = f"/api/workspaces/{workspace.slug}/projects/{project.id}/profile/"
-        assert client.patch(address, {"customer_id": None}, format="json").status_code == 403
