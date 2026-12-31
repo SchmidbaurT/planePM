@@ -7,29 +7,25 @@
 from collections import defaultdict
 
 from django.db.models import Q
+from django.db.models.functions import Coalesce
+from django.utils import timezone
 
 from plane.app.views.project.milestone import milestone_data, milestone_queryset
-from plane.db.models import IssueRelation, ProjectMilestone
+from plane.db.models import Issue, IssueRelation, ProjectMilestone
 from plane.utils.portfolio import visible_issues
-from plane.utils.scheduling import Span, has_date_conflict
+from plane.utils.scheduling import (
+    Span,
+    get_used_buffer,
+    has_date_conflict,
+    subtract_workdays,
+    with_buffer,
+    with_children,
+)
+from plane.utils.work_calendar import get_days_off
 
 CLOSED = ("completed", "cancelled")
 # A page only shows the first reasons, the number of all is added
 MAX_REASONS = 3
-
-
-def _with_children(ids, issues):
-    """The work items of a milestone and everything below them."""
-    children = defaultdict(list)
-    for issue in issues.values():
-        children[issue["parent_id"]].append(issue["id"])
-    found, waiting = set(), list(ids)
-    while waiting:
-        current = waiting.pop()
-        if current not in found and current in issues:
-            found.add(current)
-            waiting.extend(children[current])
-    return found
 
 
 def _describe(issue):
@@ -71,9 +67,11 @@ def milestone_rows(workspace, user, project_ids=None):
         .filter(project_id__in=projects)
         .values(*fields, "project__identifier", "state__group")
     }
-    belongs = {item.id: _with_children(linked[item.id] or [], issues) for item in milestones}
+    parent_of = {issue_id: issue["parent_id"] for issue_id, issue in issues.items()}
+    belongs = {item.id: with_children(linked[item.id] or [], parent_of) for item in milestones}
+    days_off = get_days_off(workspace.id, timezone.localdate())
     is_open = {issue_id for issue_id, issue in issues.items() if issue["state__group"] not in CLOSED}
-    waits_for = broken_dependencies(set().union(*belongs.values()) & is_open, issues, is_open)
+    waits_for = broken_dependencies(set().union(*belongs.values()) & is_open, issues, is_open, days_off)
 
     rows = []
     for milestone in milestones:
@@ -85,6 +83,9 @@ def milestone_rows(workspace, user, project_ids=None):
         ]
         row["issue_ids"] = [item["id"] for item in row["issues"]]
         last_day = row["end_date"] or row["target_date"]
+        row["buffer"] = describe_buffer(
+            milestone, [issues[i]["target_date"] for i in belongs[milestone.id] & is_open], days_off
+        )
         reasons = []
         if row["status"] != "reached":
             still_open = sorted(belongs[milestone.id] & is_open, key=lambda value: issues[value]["sequence_id"])
@@ -111,14 +112,55 @@ def milestone_rows(workspace, user, project_ids=None):
     return rows
 
 
-def broken_dependencies(targets, issues, is_open):
+def describe_buffer(milestone, ends, days_off):
+    """The days kept free before a delivery, and how many of them the open work items that belong to it take."""
+    extension = getattr(milestone, "extension", None)
+    if not extension or not extension.buffer_days or milestone.completed_at:
+        return None
+    due, days = milestone.target_date, extension.buffer_days
+    last = max((day for day in ends if day), default=None)
+    return {
+        "days": days,
+        "start_date": subtract_workdays(due, days, days_off),
+        # Without linked work items nobody can know
+        "used": None if last is None and not milestone.issues.all() else get_used_buffer(due, days, last, days_off),
+    }
+
+
+def buffers_of_project(project, milestones):
+    """The buffer of each milestone of one project, for pages that do not need their state."""
+    if not any(getattr(item, "extension", None) and item.extension.buffer_days for item in milestones):
+        return {}
+    issues = {
+        issue["id"]: issue
+        for issue in Issue.issue_objects.filter(project=project).values(
+            "id", "parent_id", "target_date", "state__group"
+        )
+    }
+    parents = {issue_id: issue["parent_id"] for issue_id, issue in issues.items()}
+    days_off = get_days_off(project.workspace_id, timezone.localdate())
+    return {
+        str(item.id): describe_buffer(
+            item,
+            [
+                issues[issue_id]["target_date"]
+                for issue_id in with_children([issue.id for issue in item.issues.all()], parents)
+                if issues[issue_id]["state__group"] not in CLOSED
+            ],
+            days_off,
+        )
+        for item in milestones
+    }
+
+
+def broken_dependencies(targets, issues, is_open, days_off):
     """What each of the work items waits for although the dates do not allow it."""
     found = defaultdict(list)
     relations = IssueRelation.objects.filter(
         Q(issue_id__in=targets) | Q(related_issue_id__in=targets),
         relation_type__in=("blocked_by", "finish_to_start", "start_before", "finish_before"),
-    ).values_list("relation_type", "issue_id", "related_issue_id")
-    for relation_type, source_id, target_id in relations:
+    ).values_list("relation_type", "issue_id", "related_issue_id", Coalesce("extension__buffer_days", 0))
+    for relation_type, source_id, target_id, buffer in relations:
         if relation_type == "blocked_by":
             source_id, target_id = target_id, source_id
         # What the user cannot see, for example in another project, is not mentioned
@@ -127,7 +169,7 @@ def broken_dependencies(targets, issues, is_open):
         source, target = issues[source_id], issues[target_id]
         if has_date_conflict(
             relation_type,
-            Span(source["start_date"], source["target_date"]),
+            with_buffer(Span(source["start_date"], source["target_date"]), buffer, days_off),
             Span(target["start_date"], target["target_date"]),
         ):
             found[target_id].append(source)

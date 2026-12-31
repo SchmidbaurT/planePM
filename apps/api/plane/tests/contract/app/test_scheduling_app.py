@@ -158,6 +158,7 @@ class TestFollowers:
                 "target_id": str(chain[1].id),
                 "target_name": "B",
                 "days": 1,
+                "buffer_days": 0,
             }
         ]
 

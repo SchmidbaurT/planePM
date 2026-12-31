@@ -16,6 +16,8 @@ export type TIssueIdentifierBaseProps = {
   variant?: TIdentifierTextVariant;
   displayProperties?: IIssueDisplayProperties | undefined;
   enableClickToCopyIdentifier?: boolean;
+  /** Where there is little room only the number is shown, and the ID as its tooltip */
+  isCompact?: boolean;
 };
 
 export type TIssueIdentifierFromStore = TIssueIdentifierBaseProps & {
@@ -23,6 +25,8 @@ export type TIssueIdentifierFromStore = TIssueIdentifierBaseProps & {
 };
 
 export type TIssueIdentifierWithDetails = TIssueIdentifierBaseProps & {
+  /** For the number, which is left out without it */
+  numberOf?: string;
   issueTypeId?: string | null;
   projectIdentifier: string;
   issueSequenceId: string | number;
@@ -37,6 +41,8 @@ export type TIssueTypeIdentifier = {
 
 export type TIdentifierTextProps = {
   identifier: string;
+  /** Behind the number */
+  isSmall?: boolean;
   enableClickToCopyIdentifier?: boolean;
   size?: TIssueIdentifierSize;
   variant?: TIdentifierTextVariant;

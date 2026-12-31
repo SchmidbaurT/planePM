@@ -47,6 +47,8 @@ def milestone_data(milestone):
         "kind": extension.kind if extension else MilestoneExtension.Kind.STANDARD,
         "target_date": milestone.target_date,
         "end_date": extension.end_date if extension else None,
+        "buffer_days": extension.buffer_days if extension else 0,
+        "buffer": None,
         "original_target_date": milestone.original_target_date,
         "owner_id": str(milestone.owner_id),
         "owner_name": milestone.owner.display_name,
@@ -66,17 +68,20 @@ def save_kind(milestone, data):
     extension = MilestoneExtension.objects.filter(milestone=milestone).first() or MilestoneExtension(
         milestone=milestone
     )
-    before = {"kind": str(extension.kind), "end_date": extension.end_date}
+    before = {"kind": str(extension.kind), "end_date": extension.end_date, "buffer_days": extension.buffer_days}
     extension.kind = str(data.pop("kind", extension.kind))
     extension.end_date = data.pop("end_date", extension.end_date)
     if extension.kind not in (MilestoneExtension.Kind.COMMISSIONING, MilestoneExtension.Kind.VISIT):
         extension.end_date = None
+    extension.buffer_days = data.pop("buffer_days", extension.buffer_days)
+    if extension.kind != MilestoneExtension.Kind.DELIVERY:
+        extension.buffer_days = 0
     first_day = data.get("target_date", milestone.target_date)
     if extension.end_date and extension.end_date < first_day:
         raise ValidationError({"end_date": "The last day cannot be before the first one."})
     if extension.end_date == first_day:
         extension.end_date = None
-    after = {"kind": extension.kind, "end_date": extension.end_date}
+    after = {"kind": extension.kind, "end_date": extension.end_date, "buffer_days": extension.buffer_days}
     if after != before:
         extension.save()
         milestone.extension = extension
@@ -91,6 +96,7 @@ class MilestoneInput(serializers.Serializer):
     kind = serializers.ChoiceField(choices=MilestoneExtension.Kind.choices, required=False)
     target_date = serializers.DateField()
     end_date = serializers.DateField(required=False, allow_null=True)
+    buffer_days = serializers.IntegerField(required=False, min_value=0, max_value=250)
     owner_id = serializers.UUIDField()
     issue_ids = serializers.ListField(child=serializers.UUIDField(), required=False, max_length=1000)
     reason = serializers.CharField(required=False, allow_blank=True, max_length=2000)
@@ -146,7 +152,11 @@ class ProjectMilestonesEndpoint(BaseAPIView):
         )
         if milestone_id:
             return Response(milestone_data(get_object_or_404(milestones, pk=milestone_id)))
-        return Response([milestone_data(item) for item in milestones])
+        from plane.schmidbaur.milestones import buffers_of_project
+
+        milestones = list(milestones)
+        buffers = buffers_of_project(project, milestones)
+        return Response([{**milestone_data(item), "buffer": buffers.get(str(item.id))} for item in milestones])
 
     def validate_input(self, request, project, partial=False):
         allowed = set(MilestoneInput().fields)
@@ -182,7 +192,7 @@ class ProjectMilestonesEndpoint(BaseAPIView):
         data.pop("reason", None)
         data.pop("reached", None)
         data.pop("expected_updated_at", None)
-        own = {key: data.pop(key) for key in ("kind", "end_date") if key in data}
+        own = {key: data.pop(key) for key in ("kind", "end_date", "buffer_days") if key in data}
         milestone = ProjectMilestone.objects.create(
             workspace=workspace,
             project=project,

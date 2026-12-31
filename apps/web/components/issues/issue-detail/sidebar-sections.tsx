@@ -5,6 +5,7 @@
  */
 
 import { observer } from "mobx-react";
+import { Truck } from "lucide-react";
 // plane imports
 import {
   CompletedAtOutline,
@@ -26,6 +27,8 @@ import { SidebarPropertyListItem } from "@/components/common/layout/sidebar/prop
 import { EstimateSelect } from "@/components/dropdowns/estimate/estimate-select";
 import { IssueParentSelectRoot } from "@/components/issues/parent-select-root";
 import { ProgressEditor } from "@/components/issues/progress/progress-editor";
+import { ExecutionSelect } from "@/components/external-work/execution-select";
+import { ExternalWorkDetails } from "@/components/external-work/external-work-details";
 import { PhaseSelect } from "@/components/phases/phase-select";
 import { IssueResources } from "@/components/resources/issue-resources";
 // hooks
@@ -134,6 +137,26 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
             </SidebarPropertyListItem>
           )}
 
+          <SidebarPropertyListItem icon={Truck} label={t("planning.execution")}>
+            <ExecutionSelect
+              issue={issue}
+              onChange={(data) => issueOperations.update(workspaceSlug, projectId, issueId, data)}
+              disabled={disabled}
+              variant="select-ghost-lg"
+              tooltip={false}
+              isSupplierShown={false}
+            />
+          </SidebarPropertyListItem>
+          {issue.execution === "external" && (
+            <ExternalWorkDetails
+              key={issueId}
+              workspaceSlug={workspaceSlug}
+              projectId={projectId}
+              issueId={issueId}
+              disabled={disabled}
+            />
+          )}
+
           <SidebarPropertyListItem icon={TrendUpOutline} label={t("planning.progress")}>
             <ProgressEditor
               issue={issue}
@@ -217,6 +240,7 @@ export const IssueDetailSidebarSections = observer(function IssueDetailSidebarSe
           startDate={issue.start_date}
           endDate={issue.target_date}
           stateGroup={getStateById(issue.state_id)?.group}
+          isExternal={issue.execution === "external"}
           disabled={disabled}
         />
       </div>

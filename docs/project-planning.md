@@ -72,6 +72,37 @@ Numbers are texts, so leading zeros stay. Each of the two number fields is uniqu
 
 An approval gets its time and person from the server, never from the browser. Taking it back removes both. Every change to the details is kept with its time and person in the history of the dialog, where it cannot be edited.
 
+## Buffers
+
+There are two kinds, both in working days of the work calendar:
+
+- **Between two work items.** A planned order (finish to start, start to start, finish to finish) can have a buffer, for paint to dry for example. It is set at the relation, on the page of a work item or in the overview of the dependencies. The successor may only begin when the buffer has passed. When it is raised, the same question about the work items after it comes up as for any other change of dates. "Blocked by" has no buffer, as it says what is in the way right now.
+- **Before a delivery.** A milestone of the kind _delivery_ can keep days free before its date. The timelines show them striped, and shaded as far as the work already takes them. The last day of the open work items that are linked to the delivery, or are below one that is, decides how much is used. Without linked work items nobody can know, and the page says so.
+
+With less than half of it left the buffer is shown in orange, used up in red. A used up buffer makes the traffic light of the project yellow, only a work item that ends after the delivery makes it red. Moving a work item says how much is left when it takes from the buffer.
+
+## Numbers
+
+- Every work item has a number that says where it stands in the project: 1, 2, 3 for the main tasks in the order of their phases, 1.1 and 1.2 for the parts of the first one, 1.2.1 below that.
+- The number is shown in front of the ID. Both can be hidden with the displayed properties of a list. Where there is little room, as in the timeline, only the number is shown and the ID is in its tooltip.
+- Numbers change when work items are moved, added, deleted or archived, there are never gaps. For something that has to stay the same, like a link or a reference in a letter, the ID is there. It never changes.
+- The search finds both: `1.2` finds the work items with this number, `12` those with this number or ID.
+- Lists can be sorted by number, 1.10 comes after 1.9.
+
+The numbers are not saved but worked out from the parents, phases and order (`plane/utils/outline_numbers.py`), so nothing can get out of step. `GET /api/workspaces/<slug>/projects/<id>/outline-numbers/` returns those of a project.
+
+## External work
+
+- Every work item is either internal (the default, also for everything from before) or external, which means that a supplier does it. This is set on the page of the work item, in the form for new ones, in the table, or by moving it in a board grouped by execution. It can be filtered, grouped and sorted by.
+- For external work the supplier, the order number, the day it is sent and the day it is expected back can be entered. All of them are optional. Suppliers that have been used before are suggested.
+- In lists and boards external work shows the name of the supplier, in timelines its bar has thin stripes and a lorry.
+- External work does not need the own machines. When a work item with booked resources becomes external, a question comes up whether to release them. If they are kept, the page of the work item says so. Work that is taken back in-house has to be booked again, with the usual check of the capacity.
+- When it is expected back later than a dependent work item starts (including the buffer between the two), the page of the work item names the ones that have to wait.
+- The details stay when a work item becomes internal again and are back when it goes to a supplier once more.
+- The home page has a list of the external work from all projects: overdue is what is past its due date or should have been back.
+
+`GET` and `PATCH /api/workspaces/<slug>/projects/<id>/issues/<id>/external/` read and save the details, `GET /api/workspaces/<slug>/suppliers/` lists the suppliers. `execution` itself is a field of the work item, also in the public API.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

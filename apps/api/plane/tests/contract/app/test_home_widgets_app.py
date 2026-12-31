@@ -10,7 +10,7 @@ from plane.db.models import WorkspaceHomePreference
 
 pytestmark = [pytest.mark.contract, pytest.mark.django_db]
 
-OWN = ["my_work", "attention", "project_overview", "upcoming_dates", "my_phase"]
+OWN = ["my_work", "attention", "project_overview", "upcoming_dates", "external_work", "my_phase"]
 PLANE = ["quick_links", "recents", "my_stickies"]
 
 

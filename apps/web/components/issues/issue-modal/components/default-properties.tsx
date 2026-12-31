@@ -28,6 +28,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { ExecutionSelect } from "@/components/external-work/execution-select";
 import { PhaseSelect } from "@/components/phases/phase-select";
 import { ParentIssuesListModal } from "@/components/issues/parent-issues-list-modal";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
@@ -183,6 +184,26 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
 
   return (
     <div className="flex flex-wrap items-center gap-2">
+      {!isDraft && (
+        <Controller
+          control={control}
+          name="execution"
+          render={({ field: { value, onChange } }) => (
+            <ExecutionSelect
+              issue={{ id: id ?? "", project_id: projectId, execution: value }}
+              onChange={({ execution, resource_requirements }) => {
+                onChange(execution);
+                if (resource_requirements)
+                  setValue("resource_requirements", resource_requirements, { shouldDirty: true });
+                handleFormChange();
+              }}
+              isNew={!id}
+              variant="pill-md"
+              tabIndex={getIndex("execution")}
+            />
+          )}
+        />
+      )}
       <Controller
         control={control}
         name="state_id"
@@ -316,6 +337,7 @@ export const IssueDefaultProperties = observer(function IssueDefaultProperties(p
                     projectId={selectedParentIssue.project_id}
                     issueTypeId={selectedParentIssue.type_id}
                     projectIdentifier={selectedParentIssue?.project__identifier}
+                    numberOf={selectedParentIssue.id}
                     issueSequenceId={selectedParentIssue.sequence_id}
                     size="xs"
                   />

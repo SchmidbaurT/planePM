@@ -8,6 +8,8 @@ from datetime import timedelta
 
 from django.utils import timezone
 
+from plane.db.models import Issue
+
 # The date from pattern
 pattern = re.compile(r"\d+_(weeks|months)$")
 
@@ -332,6 +334,19 @@ def filter_cycle(params, issue_filter, method, prefix=""):
     return issue_filter
 
 
+def filter_execution(params, issue_filter, method, prefix=""):
+    """Used by lists grouped by who does the work, when more of one group is loaded."""
+    values = set((params.get("execution") or "").split(",")) & {"internal", "external"}
+    if len(values) == 1:
+        # A work item without a row of our own is internal
+        external = Issue.objects.filter(extension__execution="external").values("pk")
+        if values == {"external"}:
+            issue_filter[f"{prefix}pk__in"] = external
+        else:
+            issue_filter[f"{prefix}pk__in"] = Issue.objects.exclude(pk__in=external).values("pk")
+    return issue_filter
+
+
 def filter_phase(params, issue_filter, method, prefix=""):
     """Used by lists grouped by phase, when more of one group is loaded."""
     phases = (params.get("phase") or "").split(",")
@@ -460,6 +475,7 @@ def issue_filters(query_params, method, prefix=""):
         "project": filter_project,
         "cycle": filter_cycle,
         "phase": filter_phase,
+        "execution": filter_execution,
         "module": filter_module,
         "intake_status": filter_intake_status,
         "inbox_status": filter_inbox_status,

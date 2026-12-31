@@ -357,6 +357,9 @@ class ProjectOverviewPreferencesEndpoint(BaseAPIView):
                 "customer_id",
                 "kind",
                 "phase_id",
+                "execution",
+                "supplier",
+                "returns_on",
             }
             or any(not isinstance(value, str) for value in filters.values())
             or len(str(filters)) > 24576
