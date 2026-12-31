@@ -4,6 +4,13 @@
 
 from django.urls import path
 
+from plane.schmidbaur.customers import (
+    CustomerEndpoint,
+    CustomerLogoEndpoint,
+    CustomersEndpoint,
+    ProjectProfileEndpoint,
+    ProjectProfilesEndpoint,
+)
 from plane.schmidbaur.views import (
     CalendarEndpoint,
     CalendarEntriesEndpoint,
@@ -31,6 +38,19 @@ urlpatterns = [
         "workspaces/<str:slug>/calendar/holidays/<slug:key>/",
         CalendarHolidayEndpoint.as_view(),
         name="calendar-holiday",
+    ),
+    path("workspaces/<str:slug>/customers/", CustomersEndpoint.as_view(), name="customers"),
+    path("workspaces/<str:slug>/customers/<uuid:customer_id>/", CustomerEndpoint.as_view(), name="customer"),
+    path(
+        "workspaces/<str:slug>/customers/<uuid:customer_id>/logo/",
+        CustomerLogoEndpoint.as_view(),
+        name="customer-logo",
+    ),
+    path("workspaces/<str:slug>/project-profiles/", ProjectProfilesEndpoint.as_view(), name="project-profiles"),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/profile/",
+        ProjectProfileEndpoint.as_view(),
+        name="project-profile",
     ),
     path("workspaces/<str:slug>/milestones/", WorkspaceMilestonesEndpoint.as_view(), name="workspace-milestones"),
     path("workspaces/<str:slug>/phases/", PhasesEndpoint.as_view(), name="phases"),

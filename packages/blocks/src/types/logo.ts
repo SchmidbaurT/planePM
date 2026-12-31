@@ -5,7 +5,7 @@
  */
 
 export type Logo = {
-  in_use: "emoji" | "icon";
+  in_use: "emoji" | "icon" | "image";
   emoji?: {
     value?: string;
     url?: string;
@@ -14,6 +14,11 @@ export type Logo = {
     name?: string;
     color?: string;
     background_color?: string;
+  };
+  /** Set by the app for projects that show the logo of their customer, never saved */
+  image?: {
+    url: string;
+    name: string;
   };
 };
 

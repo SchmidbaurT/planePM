@@ -65,6 +65,37 @@ class IssueExtension(models.Model):
         verbose_name_plural = "Issue Extensions"
 
 
+class Customer(models.Model):
+    """A customer of the workspace. Its logo is shown for every project that belongs to it."""
+
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    # Created in the migration with ON DELETE CASCADE, see IssueExtension
+    workspace = models.ForeignKey(
+        "db.Workspace", on_delete=models.CASCADE, related_name="customers", db_constraint=False
+    )
+    name = models.CharField(max_length=120)
+    # The number in SAP, kept as text because of leading zeros
+    number = models.CharField(max_length=30, blank=True)
+    contact_name = models.CharField(max_length=120, blank=True)
+    contact_email = models.EmailField(blank=True)
+    contact_phone = models.CharField(max_length=60, blank=True)
+    note = models.TextField(max_length=2000, blank=True)
+    is_active = models.BooleanField(default=True)
+    # The browser makes the picture small before it is sent, so it fits in here and is part of every backup
+    logo = models.BinaryField(null=True, blank=True)
+    logo_type = models.CharField(max_length=20, blank=True)
+    # Changes with the picture, so that browsers may keep the old one for good
+    logo_version = models.CharField(max_length=12, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_customers"
+        ordering = ("name",)
+        constraints = [
+            models.UniqueConstraint(models.F("workspace"), Lower("name"), name="schmidbaur_customer_name_unique")
+        ]
+
+
 class ProjectExtension(models.Model):
     """Our own settings of a project. A project without a row has the default values."""
 
@@ -78,6 +109,12 @@ class ProjectExtension(models.Model):
     )
     # What happens to the work items that depend on one whose dates change
     date_change = models.CharField(max_length=10, choices=DateChange.choices, default=DateChange.ASK)
+    # The foreign key is created in the migration with ON DELETE SET NULL
+    customer = models.ForeignKey(
+        Customer, on_delete=models.SET_NULL, null=True, blank=True, related_name="projects", db_constraint=False
+    )
+    # Whether the logo of the customer is shown instead of the symbol of the project
+    uses_customer_logo = models.BooleanField(default=True, db_default=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

@@ -19,6 +19,7 @@ export default defineConfig({
       "helpers/deadline.test.ts",
       "helpers/german-texts.test.ts",
       "helpers/issue-progress.test.ts",
+      "helpers/logo-image.test.ts",
       "helpers/phase-plan.test.ts",
       "helpers/phase-view.test.ts",
       "helpers/work-calendar.test.ts",

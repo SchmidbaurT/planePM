@@ -17,7 +17,7 @@ export type TPaginationInfo = {
 };
 
 export type TLogoProps = {
-  in_use: "emoji" | "icon";
+  in_use: "emoji" | "icon" | "image";
   emoji?: {
     value?: string;
     url?: string;
@@ -26,6 +26,11 @@ export type TLogoProps = {
     name?: string;
     color?: string;
     background_color?: string;
+  };
+  /** The logo of the customer, set by the app and never saved */
+  image?: {
+    url: string;
+    name: string;
   };
 };
 

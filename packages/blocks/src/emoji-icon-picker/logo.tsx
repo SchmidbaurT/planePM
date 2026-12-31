@@ -36,7 +36,22 @@ export function Logo({ logo, size = 16, type = "material" }: LogoProps) {
   // Early returns for loading/empty states
   if (!logo || !logo.in_use) return loadingSkeleton;
 
-  const { in_use, emoji, icon } = logo;
+  const { in_use, emoji, icon, image } = logo;
+
+  // Logos come in every shape and most are made for white paper, so they are fitted onto a light ground
+  if (in_use === "image")
+    return image ? (
+      <img
+        src={image.url}
+        alt=""
+        title={image.name}
+        className="shrink-0 rounded-xs bg-white object-contain p-px"
+        style={{ height: size, width: size }}
+      />
+    ) : (
+      loadingSkeleton
+    );
+
   const value = in_use === "emoji" ? emoji?.value : icon?.name;
 
   if (!value) return loadingSkeleton;
