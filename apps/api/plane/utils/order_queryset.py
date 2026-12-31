@@ -4,6 +4,7 @@
 
 from django.db.models import Case, CharField, Min, Value, When
 
+from plane.utils.outline_numbers import with_outline_position
 from plane.utils.progress import with_own_fields
 
 # Custom ordering for priority and state
@@ -34,6 +35,7 @@ ISSUE_ORDER_BY_ALLOWLIST = frozenset({
     "issue_module__module__name",
     "progress",
     "phase_order",
+    "outline_number",
     "execution",
 })
 
@@ -204,6 +206,9 @@ def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
             "-created_at",
         )
         order_by_param = "-min_values" if order_by_param.startswith("-") else "min_values"
+    elif order_by_param.lstrip("-") == "outline_number":
+        order_by_param = order_by_param.replace("outline_number", "outline_position")
+        issue_queryset = with_outline_position(issue_queryset).order_by(order_by_param, "-created_at")
     else:
         if order_by_param.lstrip("-") in ("progress", "phase_order", "execution"):
             issue_queryset = with_own_fields(issue_queryset)
