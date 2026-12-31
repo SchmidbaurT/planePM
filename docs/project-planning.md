@@ -14,6 +14,16 @@ The responsible person or project lead/admin may change the required date only w
 
 Project templates include milestone names, descriptions, relative deadlines, and remapped task links. Fulfillment and source history are reset. The template form offers a responsible person for new milestones, defaulting to the project creator. Copying assignees preserves eligible existing owners; other milestones use the selected responsible person.
 
+### Pages of the milestones
+
+**Milestones** below a project shows its milestones on a time axis with calendar weeks and as a list below it. **Milestones** in the sidebar shows those of all projects the user is a member of, one line for each project, the next delivery at the top. Both only read; dates are changed in the dialog, with its reason and history.
+
+The state of a milestone is worked out by the server whenever the pages are loaded, nothing of it is saved:
+
+- **Reached** and **Overdue** come before anything else. A date that takes several days is overdue after its last one.
+- **At risk** means that an open work item linked to the milestone, or one below it, ends later than the milestone, or starts before the work item it waits for is done. The reason is always named. Of a parent and its child only the child is, as the parent just ends with it.
+- Everything else is **On schedule**. A milestone without linked work items can never be at risk, the list says so.
+
 ## Hierarchy
 
 Lists and spreadsheets show a child only below its visible parent, using the existing expand control. When a parent is excluded by the current filter or has not been loaded, the child remains reachable as a top-level result. Cyclic legacy relationships cannot cause infinite expansion.

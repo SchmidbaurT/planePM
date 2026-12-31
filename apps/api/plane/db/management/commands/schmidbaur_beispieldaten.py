@@ -634,9 +634,12 @@ class Command(BaseCommand):
         ]
         if "Funktionsprüfung" in plan:
             punkte.append(("Inbetriebnahme beim Kunden", max(plan.values()) + 4 + verzug, "Verladen", "commissioning"))
+        if daten["kuerzel"] == "KRH":
+            # Einer, der überfällig ist
+            punkte.append(("Farbton vom Kunden bestätigt", daten["tag"] - 3, "Kundenfreigabe einholen", "standard"))
         for name, tag, aufgabe, art in punkte:
             termin = arbeitstag(self.heute, tag - daten["tag"])
-            fertig = tag < erreicht
+            fertig = tag < erreicht and not name.startswith("Farbton")
             verlauf = [self.eintrag("created")]
             urspruenglich = termin
             # Beim verspäteten Projekt wurde der Liefertermin schon einmal verschoben.
@@ -660,7 +663,14 @@ class Command(BaseCommand):
                 completed_by=leitung if fertig else None,
                 history=verlauf,
             )
-            punkt.issues.set([aufgaben[aufgabe]])
+            verknuepft = [aufgaben[aufgabe]]
+            if art == "delivery":
+                # Bis zur Lieferung muss alles fertig sein
+                verknuepft = [einzelne for einzelne in aufgaben.values() if not einzelne.parent_id]
+            elif art == "visit" and daten["kuerzel"] == "KRS":
+                # Einer, der gefährdet ist: Das Verladen endet erst nach der Abnahme
+                verknuepft.append(aufgaben["Verladen"])
+            punkt.issues.set(verknuepft)
             MilestoneExtension.objects.create(
                 milestone=punkt,
                 kind=art,

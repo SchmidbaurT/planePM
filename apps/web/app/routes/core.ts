@@ -135,6 +135,7 @@ export const coreRoutes: RouteConfigEntry[] = [
         ]),
 
         // Project Detail
+        route(":workspaceSlug/milestones", "./(all)/[workspaceSlug]/(projects)/milestones/page.tsx"),
         route(":workspaceSlug/customers", "./(all)/[workspaceSlug]/(projects)/customers/page.tsx"),
         route(":workspaceSlug/phases/:phaseId", "./(all)/[workspaceSlug]/(projects)/phases/[phaseId]/page.tsx"),
         layout("./(all)/[workspaceSlug]/(projects)/resources/layout.tsx", [
@@ -155,6 +156,11 @@ export const coreRoutes: RouteConfigEntry[] = [
           route(
             ":workspaceSlug/projects/:projectId/plan",
             "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/plan/page.tsx"
+          ),
+          // Milestones
+          route(
+            ":workspaceSlug/projects/:projectId/milestones",
+            "./(all)/[workspaceSlug]/(projects)/projects/(detail)/[projectId]/milestones/page.tsx"
           ),
           // Issue Detail
           route(

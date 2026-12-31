@@ -4,6 +4,7 @@
  * See the LICENSE file for details.
  */
 
+import { Diamond } from "lucide-react";
 import { useMemo, useCallback } from "react";
 // plane imports
 import { TimelineOutline } from "@makeplane/propel/icons";
@@ -60,6 +61,16 @@ export const useNavigationItems = ({
         access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
         shouldRender: true,
         sortOrder: 1.5,
+      },
+      {
+        i18n_key: "planning.milestones",
+        key: "milestones",
+        name: "Milestones",
+        href: `/${workspaceSlug}/projects/${projectId}/milestones`,
+        icon: Diamond,
+        access: [EUserPermissions.ADMIN, EUserPermissions.MEMBER, EUserPermissions.GUEST],
+        shouldRender: true,
+        sortOrder: 1.6,
       },
       {
         i18n_key: "sidebar.cycles",

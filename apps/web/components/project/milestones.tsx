@@ -467,11 +467,13 @@ export const MilestoneManager = observer(function MilestoneManager({
   project,
   selectedId,
   onCloseSelection,
+  label,
 }: {
   workspace: string;
   project: string;
   selectedId?: string;
   onCloseSelection?: () => void;
+  label?: string;
 }) {
   const { t } = useTranslation();
   const { data: user } = useUser();
@@ -529,7 +531,7 @@ export const MilestoneManager = observer(function MilestoneManager({
         variant="secondary"
         size="sm"
         stretch="auto"
-        label={t("planning.milestones")}
+        label={label ?? t("planning.milestones")}
         onClick={() => setOpen(true)}
       />
       {(open || selectedId) && (

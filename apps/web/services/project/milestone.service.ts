@@ -37,7 +37,29 @@ export type TProjectMilestone = {
     changes?: Record<string, { from: string | string[]; to: string | string[] }>;
   }[];
 };
-export type TWorkspaceMilestone = Omit<TProjectMilestone, "history" | "description">;
+/** At risk: open and in time, but its work items do not fit any more */
+export type TMilestoneState = TProjectMilestone["status"] | "at_risk";
+export type TMilestoneIssue = {
+  id: string;
+  name: string;
+  identifier: string;
+  project_id: string;
+  target_date: string | null;
+};
+export type TMilestoneReason = {
+  /** late: ends after the milestone. dependency: starts before what it waits for is done */
+  kind: "late" | "dependency";
+  issue: TMilestoneIssue;
+  days?: number;
+  waits_for?: TMilestoneIssue;
+};
+export type TWorkspaceMilestone = Omit<TProjectMilestone, "history" | "description" | "issues"> & {
+  state: TMilestoneState;
+  issues: (TMilestoneIssue & { is_done: boolean })[];
+  /** Only the first few, reason_count is the number of all */
+  reasons: TMilestoneReason[];
+  reason_count: number;
+};
 export type TMilestoneInput = Partial<
   Pick<TProjectMilestone, "name" | "description" | "kind" | "target_date" | "end_date" | "owner_id" | "issue_ids">
 > & {

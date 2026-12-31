@@ -11,8 +11,8 @@ from rest_framework.response import Response
 
 from plane.app.permissions import ROLE, allow_permission
 from plane.app.views.base import BaseAPIView
-from plane.app.views.project.milestone import milestone_data, milestone_queryset
 from plane.db.models import Issue, IssueRelation, Project, ProjectMember, Workspace
+from plane.schmidbaur.milestones import milestone_rows
 from plane.schmidbaur.models import (
     CalendarEntry,
     IssueExtension,
@@ -269,12 +269,7 @@ class WorkspaceMilestonesEndpoint(BaseAPIView):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER, ROLE.GUEST], level="WORKSPACE")
     def get(self, request, slug):
         workspace = get_object_or_404(Workspace, slug=slug)
-        milestones = (
-            milestone_queryset(workspace, request.user)
-            .select_related("project", "owner", "extension")
-            .prefetch_related("issues")
-        )
-        rows = [milestone_data(milestone) for milestone in milestones]
+        rows = milestone_rows(workspace, request.user)
         for row in rows:
             del row["history"], row["description"]
         return Response(rows)
