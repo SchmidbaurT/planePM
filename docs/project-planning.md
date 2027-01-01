@@ -117,7 +117,7 @@ The numbers are not saved but worked out from the parents, phases and order (`pl
 
 ## Schedule for the customer
 
-**Customer PDF** on the project plan creates a schedule that can be given to the customer. Members and admins of the project can do that, guests can not.
+**Customer PDF** in the line with the project details creates a schedule that can be given to the customer. Members and admins of the project can do that, guests can not.
 
 It has a first page with the delivery date, the state of the project and its technical data, the plan as bars with calendar weeks, a list of all dates, and the changes from one revision to the next. The size is A4 or A3, the language German or English. In English only the names of the standard phases and of common milestones are translated, whatever someone has typed in stays as it is.
 
