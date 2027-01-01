@@ -32,10 +32,8 @@ from plane.db.models import (
     DEFAULT_STATES,
     Issue,
     IssueAssignee,
-    IssueLabel,
     IssueRelation,
     IssueResourceRequirement,
-    Label,
     Profile,
     Project,
     ProjectMember,
@@ -51,9 +49,11 @@ from plane.license.models import InstanceAdmin
 from plane.schmidbaur.models import (
     CalendarEntry,
     Customer,
+    DocumentSettings,
     IssueExtension,
     MilestoneExtension,
     ProjectExtension,
+    RelationExtension,
     ProjectPhase,
 )
 from plane.utils.phases import create_default_phases
@@ -219,15 +219,26 @@ BELEGT = {
     "Bleche kanten": "Abkantpresse",
 }
 
-EXTERN = {"Schwertransport anmelden", "Verladen", "Dichtheitsprüfung", "Verpacken und versenden"}
+# Fremdarbeiten: der (erfundene) Dienstleister, und wie viele Arbeitstage später als geplant er zurückliefert.
+EXTERN = {
+    "Schwertransport anmelden": ("Beispiel Schwertransporte", 0),
+    "Verladen": ("Beispiel Schwertransporte", 0),
+    "Dichtheitsprüfung": ("Prüfdienst Muster", 0),
+    "Verpacken und versenden": ("Spedition Beispiel", 0),
+    "Schichtdicke messen": ("Prüfdienst Muster", 0),
+    "Dämmung einbauen": ("Dämmtechnik Muster", 2),
+    "Scheiben einsetzen": ("Glaserei Muster", 1),
+}
 
 # tag: Wie viele Arbeitstage das Projekt schon läuft (negativ: beginnt erst noch).
 # soll_frueher: Um so viele Arbeitstage war das Ende der Stufe ursprünglich früher vereinbart.
 # verzug: Um so viele Arbeitstage hinkt die Arbeit dem Plan hinterher.
+# puffer: Arbeitstage Puffer vor dem Liefertermin, und wie viele davon noch frei sind.
 PROJEKTE = [
     {
         "name": "Trafocontainer Nord",
         "kuerzel": "TCN",
+        "puffer": (5, 5),
         "kunde": "Musterkunde Energie",
         "plan": CONTAINER,
         "tag": 60,
@@ -236,6 +247,7 @@ PROJEKTE = [
     {
         "name": "Schaltanlagencontainer West",
         "kuerzel": "SCW",
+        "puffer": (10, 4),
         "kunde": "Beispiel Netze",
         "plan": CONTAINER,
         "tag": 80,
@@ -244,6 +256,7 @@ PROJEKTE = [
     {
         "name": "Batteriecontainer Süd",
         "kuerzel": "BCS",
+        "puffer": (5, 5),
         "kunde": "Speicher Mustertal",
         "plan": CONTAINER,
         "tag": 15,
@@ -254,14 +267,36 @@ PROJEKTE = [
     {
         "name": "Krankabine Hafen",
         "kuerzel": "KRH",
+        "puffer": (5, 0),
         "kunde": "Hafenbetrieb Probe",
         "plan": KRANKABINE,
         "tag": 43,
         "blockiert": ("Decklack auftragen", "Farbton mit Kunde klären"),
     },
-    {"name": "Krankabine Werft", "kuerzel": "KRW", "kunde": "Werft Beispiel", "plan": KRANKABINE, "tag": 62},
-    {"name": "Krankabine Stahlwerk", "kuerzel": "KRS", "kunde": "Stahlwerk Muster", "plan": KRANKABINE, "tag": -5},
-    {"name": "Schaltschrank Pumpwerk", "kuerzel": "SSP", "kunde": "Wasserwerk Probe", "plan": SCHALTSCHRANK, "tag": 30},
+    {
+        "name": "Krankabine Werft",
+        "kuerzel": "KRW",
+        "puffer": (3, 3),
+        "kunde": "Werft Beispiel",
+        "plan": KRANKABINE,
+        "tag": 62,
+    },
+    {
+        "name": "Krankabine Stahlwerk",
+        "kuerzel": "KRS",
+        "puffer": (5, 5),
+        "kunde": "Stahlwerk Muster",
+        "plan": KRANKABINE,
+        "tag": -5,
+    },
+    {
+        "name": "Schaltschrank Pumpwerk",
+        "kuerzel": "SSP",
+        "puffer": (4, 1),
+        "kunde": "Wasserwerk Probe",
+        "plan": SCHALTSCHRANK,
+        "tag": 30,
+    },
     {
         "name": "Steuerschrank Förderband",
         "kuerzel": "SSF",
@@ -403,6 +438,10 @@ class Command(BaseCommand):
             name: WorkspaceResource.objects.create(workspace=self.bereich, name=name, category=kategorie, location=ort)
             for name, (kategorie, ort) in RESSOURCEN.items()
         }
+        DocumentSettings.objects.create(
+            workspace=self.bereich,
+            company_line="Musterfirma GmbH, Musterstraße 1, 12345 Musterstadt, Telefon 01234 5678, www.example.com",
+        )
         self.belegung = defaultdict(set)
         self.stufen = {stufe.name: stufe for stufe in create_default_phases(self.bereich)}
 
@@ -436,6 +475,8 @@ class Command(BaseCommand):
 
     def projekt(self, nummer, daten):
         leitung = self.team[nummer % len(self.team)]
+        art = {"Kran": "crane_cabin", "Scha": "cabinet", "Steu": "cabinet"}.get(daten["name"][:4], "container")
+        art = "container" if "container" in daten["name"].lower() else art
         projekt = Project.objects.create(
             workspace=self.bereich,
             name=daten["name"],
@@ -444,15 +485,15 @@ class Command(BaseCommand):
             project_lead=leitung,
             network=2,
             page_view=False,
-            logo_props={"in_use": "icon", "icon": {"name": "package_2", "color": "#60646C"}},
+            logo_props={"in_use": "icon", "icon": {"name": f"schmidbaur_{art}", "color": "#6d7b8a"}},
         )
-        art = {"Kran": "crane_cabin", "Scha": "cabinet", "Steu": "cabinet"}.get(daten["name"][:4], "container")
-        art = "container" if "container" in daten["name"].lower() else art
         # Bei jedem zweiten Projekt hat der Kunde schon freigegeben
         freigabe = timezone.now() - timedelta(days=9 + nummer) if nummer % 2 == 0 else None
         ProjectExtension.objects.create(
             project=projekt,
             customer=self.kunden[daten["kunde"]],
+            # Bei dreien ist statt des Kundenlogos das Symbol der Projektart zu sehen
+            uses_customer_logo=nummer % 3 != 2,
             kind=art,
             number_switchgear=f"P01-00{4100 + nummer * 7}",
             number_systems=f"P02-00{8200 + nummer * 11}" if art != "cabinet" else "",
@@ -469,10 +510,6 @@ class Command(BaseCommand):
         State.objects.bulk_create([State(project=projekt, workspace=self.bereich, **werte) for werte in DEFAULT_STATES])
         blocking_states(projekt)
         status = {state.group: state for state in State.objects.filter(project=projekt, is_blocked=False)}
-        label = {
-            name: Label.objects.create(project=projekt, workspace=self.bereich, name=name, color=farbe)
-            for name, farbe in (("Intern", "#60646C"), ("Extern", "#B8790A"))
-        }
 
         aufgaben = {}
         reihenfolge = []
@@ -496,8 +533,7 @@ class Command(BaseCommand):
                 if len(reihenfolge) % 6 == 0:
                     person = self.konto_admin
                 IssueAssignee.objects.create(issue=kind, assignee=person, project=projekt, workspace=self.bereich)
-                art = label["Extern" if name in EXTERN else "Intern"]
-                IssueLabel.objects.create(issue=kind, label=art, project=projekt, workspace=self.bereich)
+                self.fremdarbeit(kind, name, start + dauer - 1 - daten["tag"])
                 self.belegen(kind, daten, name, start, dauer)
 
         self.stufenplan(projekt, daten, leitung)
@@ -554,6 +590,18 @@ class Command(BaseCommand):
         if gruppe == "completed":
             Issue.objects.filter(pk=eintrag.pk).update(completed_at=self.nachmittag(faellig))
         return eintrag
+
+    def fremdarbeit(self, eintrag, name, ende):
+        if name not in EXTERN:
+            return
+        dienstleister, tage = EXTERN[name]
+        IssueExtension.objects.filter(issue=eintrag).update(
+            execution="external",
+            supplier=dienstleister,
+            order_number=f"B-{eintrag.project.identifier}-{eintrag.sequence_id:03}",
+            sent_on=eintrag.start_date,
+            returns_on=arbeitstag(self.heute, ende + tage),
+        )
 
     def nachmittag(self, tag):
         return min(datetime.combine(tag, time(15), tzinfo=ZoneInfo(ZEITZONE)), timezone.now())
@@ -614,26 +662,34 @@ class Command(BaseCommand):
             if not vorher:
                 continue
             vorgaenger = max(vorher, key=lambda schritt: (schritt[1] + schritt[2], schritt[1]))
-            IssueRelation.objects.create(
+            beziehung = IssueRelation.objects.create(
                 project=projekt,
                 workspace=self.bereich,
                 issue=aufgaben[vorgaenger[0]],
                 related_issue=aufgaben[name],
                 relation_type="finish_to_start",
             )
+            if vorgaenger[0] == "Schichtdicke messen":
+                # Der Lack muss erst durchhärten
+                RelationExtension.objects.create(relation=beziehung, buffer_days=1)
 
     def meilensteine(self, projekt, daten, aufgaben, leitung):
         verzug = daten.get("verzug", 0)
         erreicht = daten["tag"] - verzug
         plan = {name: start + dauer - 1 for _, gruppe in daten["plan"] for name, start, dauer in gruppe}
+        puffer, frei = daten.get("puffer", (0, 0))
+        # Der verschobene Liefertermin schafft schon so viel Luft
+        frei -= verzug
         abnahme = next(name for name in ("Abnahme mit Kunde", "Werksabnahme mit Kunde") if name in plan)
         punkte = [
             ("Kundenfreigabe", plan["Kundenfreigabe einholen"], "Kundenfreigabe einholen", "standard"),
             ("Abnahme", plan[abnahme], abnahme, "visit"),
-            ("Liefertermin", max(plan.values()) + 1, daten["plan"][-1][1][-1][0], "delivery"),
+            ("Liefertermin", max(plan.values()) + 1 + frei, daten["plan"][-1][1][-1][0], "delivery"),
         ]
         if "Funktionsprüfung" in plan:
-            punkte.append(("Inbetriebnahme beim Kunden", max(plan.values()) + 4 + verzug, "Verladen", "commissioning"))
+            punkte.append(
+                ("Inbetriebnahme beim Kunden", max(plan.values()) + 4 + frei + verzug, "Verladen", "commissioning")
+            )
         if daten["kuerzel"] == "KRH":
             # Einer, der überfällig ist
             punkte.append(("Farbton vom Kunden bestätigt", daten["tag"] - 3, "Kundenfreigabe einholen", "standard"))
@@ -675,6 +731,7 @@ class Command(BaseCommand):
                 milestone=punkt,
                 kind=art,
                 end_date=arbeitstag(self.heute, tag + 2 - daten["tag"]) if art == "commissioning" else None,
+                buffer_days=puffer if art == "delivery" else 0,
             )
 
     def eintrag(self, aktion, **weitere):

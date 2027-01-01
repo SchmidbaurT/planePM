@@ -6,10 +6,12 @@
 
 import { observer } from "mobx-react";
 import { ControlLink } from "@plane/blocks/layout";
+import { localText } from "@plane/i18n";
 import type { IIssueDisplayProperties } from "@plane/types";
-import { generateWorkItemLink } from "@plane/utils";
+import { cn, generateWorkItemLink, renderFormattedDate } from "@plane/utils";
 import { IssueProperties } from "@/components/issues/issue-layouts/properties";
 import { PhaseBadge } from "@/components/phases/phase-badge";
+import { isOverdue } from "@/helpers/external-work";
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
@@ -25,11 +27,13 @@ export const HomeIssueRow = observer(function HomeIssueRow({
   issueId,
   actions,
   isPhaseShown = true,
+  isSupplierShown = false,
 }: {
   workspaceSlug: string;
   issueId: string;
   actions: TIssueActions;
   isPhaseShown?: boolean;
+  isSupplierShown?: boolean;
 }) {
   const {
     issue: { getIssueById },
@@ -60,7 +64,18 @@ export const HomeIssueRow = observer(function HomeIssueRow({
           <span className="block truncate font-medium" title={issue.name}>
             {issue.name}
           </span>
-          <span className="block truncate text-11 text-tertiary">{getProjectById(issue.project_id)?.name}</span>
+          <span className="block truncate text-11 text-tertiary">
+            {[getProjectById(issue.project_id)?.name, isSupplierShown && issue.supplier].filter(Boolean).join(", ")}
+          </span>
+          {isSupplierShown && issue.returns_on && (
+            <span
+              className={cn("block truncate text-11 text-tertiary", {
+                "text-danger-primary": isOverdue(issue.returns_on),
+              })}
+            >
+              {localText("Expected back on {date}", { date: renderFormattedDate(issue.returns_on) ?? "" })}
+            </span>
+          )}
         </span>
       </span>
       <IssueProperties

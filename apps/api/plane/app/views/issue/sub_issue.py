@@ -168,7 +168,8 @@ class SubIssuesEndpoint(BaseAPIView):
             sub_issues = sub_issues.filter(created_by=request.user)
 
         # Ordering
-        order_by_param = request.GET.get("order_by", "-created_at")
+        # In the order of their numbers
+        order_by_param = request.GET.get("order_by", "sort_order")
         group_by = request.GET.get("group_by", False)
 
         if order_by_param:
@@ -195,6 +196,9 @@ class SubIssuesEndpoint(BaseAPIView):
                 "sub_issues_count",
                 "progress",
                 "phase_id",
+                "execution",
+                "supplier",
+                "returns_on",
                 "is_progress_calculated",
                 "created_at",
                 "updated_at",

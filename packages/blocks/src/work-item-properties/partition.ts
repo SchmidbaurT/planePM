@@ -11,6 +11,7 @@
 export const WORK_ITEM_PROPERTY_HIDE_ORDER = [
   "state",
   "phase",
+  "execution",
   "progress",
   "priority",
   "assignee",

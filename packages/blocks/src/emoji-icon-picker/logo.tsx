@@ -13,6 +13,7 @@ import type { Logo as LogoType } from "../types/logo";
 // local imports
 import { getEmojiSize, stringToEmoji } from "./helper";
 import { LUCIDE_ICONS_LIST } from "./lucide-icons";
+import { getOwnIcon } from "./own-icons";
 
 export type LogoProps = {
   logo?: LogoType;
@@ -76,6 +77,9 @@ export function Logo({ logo, size = 16, type = "material" }: LogoProps) {
   // Icon rendering
   if (in_use === "icon") {
     const color = icon?.color;
+
+    const ownIcon = getOwnIcon(value);
+    if (ownIcon) return <ownIcon.element className="shrink-0" style={{ color, height: size, width: size }} />;
 
     // Lucide icon
     if (type === "lucide") {

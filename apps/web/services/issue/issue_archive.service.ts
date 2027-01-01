@@ -7,6 +7,7 @@
 import { API_BASE_URL } from "@plane/constants";
 import type { TIssue, TIssueServiceType } from "@plane/types";
 import { EIssueServiceType } from "@plane/types";
+import { trackIssueWrite } from "@/helpers/issue-writes";
 import { APIService } from "@/services/api.service";
 // types
 // constants
@@ -40,7 +41,9 @@ export class IssueArchiveService extends APIService {
   ): Promise<{
     archived_at: string;
   }> {
-    return this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/archive/`)
+    return trackIssueWrite(() =>
+      this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/archive/`)
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;
@@ -48,7 +51,9 @@ export class IssueArchiveService extends APIService {
   }
 
   async restoreIssue(workspaceSlug: string, projectId: string, issueId: string): Promise<any> {
-    return this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/archive/`)
+    return trackIssueWrite(() =>
+      this.delete(`/api/workspaces/${workspaceSlug}/projects/${projectId}/${this.serviceType}/${issueId}/archive/`)
+    )
       .then((response) => response?.data)
       .catch((error) => {
         throw error?.response?.data;

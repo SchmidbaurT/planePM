@@ -27,9 +27,15 @@ catalogs:
     '@fontsource-variable/inter':
       specifier: 5.2.8
       version: 5.2.8
+    '@fontsource/archivo':
+      specifier: 5.2.8
+      version: 5.2.8
     '@fontsource/ibm-plex-mono':
       specifier: 5.2.7
       version: 5.2.7
+    '@fontsource/ibm-plex-sans':
+      specifier: 5.2.8
+      version: 5.2.8
     '@fontsource/inter':
       specifier: 5.2.8
       version: 5.2.8
@@ -656,6 +662,12 @@ importers:
 
   apps/live:
     dependencies:
+      '@fontsource/archivo':
+        specifier: 'catalog:'
+        version: 5.2.8
+      '@fontsource/ibm-plex-sans':
+        specifier: 'catalog:'
+        version: 5.2.8
       '@fontsource/inter':
         specifier: 'catalog:'
         version: 5.2.8
@@ -2282,8 +2294,14 @@ packages:
   '@fontsource-variable/inter@5.2.8':
     resolution: {integrity: sha512-kOfP2D+ykbcX/P3IFnokOhVRNoTozo5/JxhAIVYLpea/UBmCQ/YWPBfWIDuBImXX/15KH+eKh4xpEUyS2sQQGQ==}
 
+  '@fontsource/archivo@5.2.8':
+    resolution: {integrity: sha512-Fc4yuMt85MmcYooUVpYHAJRJTymPv2+J9HsMP2f5mxR/0pIWgE2V5XfgNTavPpklX2rJFprdT36iE6Rr8ds9MA==}
+
   '@fontsource/ibm-plex-mono@5.2.7':
     resolution: {integrity: sha512-MKAb8qV+CaiMQn2B0dIi1OV3565NYzp3WN5b4oT6LTkk+F0jR6j0ZN+5BKJiIhffDC3rtBULsYZE65+0018z9w==}
+
+  '@fontsource/ibm-plex-sans@5.2.8':
+    resolution: {integrity: sha512-eztSXjDhPhcpxNIiGTgMebdLP9qS4rWkysuE1V7c+DjOR0qiezaiDaTwQE7bTnG5HxAY/8M43XKDvs3cYq6ZYQ==}
 
   '@fontsource/inter@5.2.8':
     resolution: {integrity: sha512-P6r5WnJoKiNVV+zvW2xM13gNdFhAEpQ9dQJHt3naLvfg+LkF2ldgSLiF4T41lf1SQCM9QmkqPTn4TH568IRagg==}
@@ -8459,7 +8477,11 @@ snapshots:
 
   '@fontsource-variable/inter@5.2.8': {}
 
+  '@fontsource/archivo@5.2.8': {}
+
   '@fontsource/ibm-plex-mono@5.2.7': {}
+
+  '@fontsource/ibm-plex-sans@5.2.8': {}
 
   '@fontsource/inter@5.2.8': {}
 

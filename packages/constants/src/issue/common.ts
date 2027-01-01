@@ -34,6 +34,7 @@ export enum EIssueGroupByToServerOptions {
   "cycle" = "cycle_id",
   "module" = "issue_module__module_id",
   "phase" = "phase_id",
+  "execution" = "execution",
   "target_date" = "target_date",
   "project" = "project_id",
   "created_by" = "created_by",
@@ -50,6 +51,7 @@ export enum EIssueGroupBYServerToProperty {
   "cycle_id" = "cycle_id",
   "issue_module__module_id" = "module_ids",
   "phase_id" = "phase_id",
+  "execution" = "execution",
   "target_date" = "target_date",
   "project_id" = "project_id",
   "created_by" = "created_by",
@@ -101,6 +103,7 @@ export const DRAG_ALLOWED_GROUPS: TIssueGroupByOptions[] = [
   "module",
   "cycle",
   "phase",
+  "execution",
 ];
 
 export type TCreateModalStoreTypes =
@@ -121,6 +124,7 @@ export const ISSUE_GROUP_BY_OPTIONS: {
   { key: "state", titleTranslationKey: "common.states" },
   { key: "state_detail.group", titleTranslationKey: "common.state_groups" },
   { key: "phase", titleTranslationKey: "planning.phase" },
+  { key: "execution", titleTranslationKey: "planning.execution" },
   { key: "priority", titleTranslationKey: "common.priority" },
   { key: "team_project", titleTranslationKey: "common.team_project" }, // required this on team issues
   { key: "project", titleTranslationKey: "common.project" }, // required this on my issues
@@ -137,6 +141,7 @@ export const ISSUE_ORDER_BY_OPTIONS: {
   titleTranslationKey: string;
 }[] = [
   { key: "sort_order", titleTranslationKey: "common.order_by.manual" },
+  { key: "outline_number", titleTranslationKey: "planning.outline_number" },
   { key: "-created_at", titleTranslationKey: "common.order_by.last_created" },
   { key: "-updated_at", titleTranslationKey: "common.order_by.last_updated" },
   { key: "start_date", titleTranslationKey: "common.order_by.start_date" },
@@ -151,10 +156,12 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
   "start_date",
   "due_date",
   "labels",
+  "outline_number",
   "key",
   "priority",
   "state",
   "phase",
+  "execution",
   "progress",
   "sub_issue_count",
   "link",
@@ -168,6 +175,7 @@ export const ISSUE_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = 
 ];
 
 export const SUB_ISSUES_DISPLAY_PROPERTIES_KEYS: (keyof IIssueDisplayProperties)[] = [
+  "outline_number",
   "key",
   "assignee",
   "start_date",
@@ -181,6 +189,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
   key: keyof IIssueDisplayProperties;
   titleTranslationKey: string;
 }[] = [
+  { key: "outline_number", titleTranslationKey: "planning.outline_number" },
   {
     key: "key",
     titleTranslationKey: "issue.display.properties.id",
@@ -204,6 +213,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
   },
   { key: "state", titleTranslationKey: "common.state" },
   { key: "phase", titleTranslationKey: "planning.phase" },
+  { key: "execution", titleTranslationKey: "planning.execution" },
   { key: "progress", titleTranslationKey: "planning.progress" },
   {
     key: "sub_issue_count",
@@ -224,6 +234,7 @@ export const ISSUE_DISPLAY_PROPERTIES: {
 
 export const SPREADSHEET_PROPERTY_LIST: (keyof IIssueDisplayProperties)[] = [
   "phase",
+  "execution",
   "state",
   "progress",
   "priority",
@@ -330,6 +341,14 @@ export const SPREADSHEET_PROPERTY_DETAILS: {
     descendingOrderKey: "-state__name",
     descendingOrderTitle: "Z",
     icon: "StatePropertyIcon",
+  },
+  execution: {
+    i18n_title: "planning.execution",
+    ascendingOrderKey: "-execution",
+    ascendingOrderTitle: "Intern",
+    descendingOrderKey: "execution",
+    descendingOrderTitle: "Extern",
+    icon: "ExecutionIcon",
   },
   phase: {
     i18n_title: "planning.phase",

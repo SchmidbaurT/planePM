@@ -27,6 +27,15 @@ export type TWorkspaceResource = {
   location: string;
   archived_at: string | null;
 };
+/** What is known about work that a supplier does */
+export type TExternalWork = {
+  supplier: string;
+  order_number: string;
+  sent_on: string | null;
+  returns_on: string | null;
+  /** Work items that are planned to start before it is back */
+  too_late_for: { id: string; project_id: string; name: string; start_date: string | null }[];
+};
 export type TResourceRequirement = { resource_id: string; allocation_percent: number };
 export type TResourceOverview = {
   from: string;
@@ -93,7 +102,12 @@ export type TProjectHealth = {
   /** null while there is nothing to judge */
   level: "red" | "yellow" | "green" | "done" | null;
   reasons: (
-    | { kind: "milestone_overdue" | "milestone_at_risk"; id: string; name: string; reason: TMilestoneReason | null }
+    | {
+        kind: "milestone_overdue" | "milestone_at_risk" | "buffer_used";
+        id: string;
+        name: string;
+        reason: TMilestoneReason | null;
+      }
     | {
         kind: "tasks_overdue" | "tasks_conflict" | "tasks_blocked";
         count: number;
@@ -101,6 +115,13 @@ export type TProjectHealth = {
         issues: { id: string; name: string }[];
       }
   )[];
+};
+/** Working days that are kept free before a delivery */
+export type TDeliveryBuffer = {
+  days: number;
+  start_date: string;
+  /** How many of them the open work takes, null when no work items are linked */
+  used: number | null;
 };
 export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";
 /** At risk: open and in time, but its work items do not fit any more */
@@ -127,6 +148,7 @@ export type TPortfolioMilestone = {
   target_date: string;
   /** Last day when it takes more than one */
   end_date: string | null;
+  buffer: TDeliveryBuffer | null;
   original_target_date: string;
   completed_at: string | null;
   owner_name: string;
@@ -148,6 +170,10 @@ export type TTimelineRelation = {
   target_project_id: string;
   source_date: string | null;
   target_date: string | null;
+  /** Working days that have to pass in between */
+  buffer_days: number;
+  /** Until when the second one has to wait, the same as source_date without a buffer */
+  source_date_with_buffer: string | null;
   date_conflict: boolean;
   is_assessable: boolean;
   is_blocking: boolean;
@@ -212,4 +238,47 @@ export type TPortfolioDetail = {
     phase_id?: string | null;
   }[];
   next_cursor: string | null;
+};
+
+export type TCustomerPlanOptions = {
+  language: "de" | "en";
+  page_size: "A3" | "A4";
+  detail: "phases" | "tasks" | "subtasks";
+  shows_progress: boolean;
+  hidden_phases: string[];
+  hidden_milestones: string[];
+};
+
+export type TCustomerPlanChange = {
+  name: string;
+  kind: "date" | "start" | "end" | "added" | "removed";
+  before: string | null;
+  after: string | null;
+};
+
+/** A schedule as it was given to the customer */
+export type TCustomerPlan = {
+  id: string;
+  revision: string;
+  document_id: string;
+  reason: string;
+  changes: TCustomerPlanChange[];
+  language: TCustomerPlanOptions["language"];
+  created_at: string;
+  created_by_name: string;
+  file_name: string;
+  size: number;
+};
+
+export type TCustomerPlanOverview = {
+  plans: TCustomerPlan[];
+  next_revision: string;
+  document_id: string;
+  company_line: string;
+  /** Those of the last one, or the usual ones */
+  options: TCustomerPlanOptions;
+  phases: { id: string; name: string; color: string }[];
+  milestones: { id: string; name: string; date: string }[];
+  /** Since the last one */
+  changes: TCustomerPlanChange[];
 };

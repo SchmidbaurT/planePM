@@ -54,6 +54,7 @@ export const IssueParentSiblingItem = observer(function IssueParentSiblingItem(p
               projectId={issueDetail.project_id}
               issueTypeId={issueDetail.type_id}
               projectIdentifier={projectDetails?.identifier}
+              numberOf={issueDetail.id}
               issueSequenceId={issueDetail.sequence_id}
               size="xs"
             />

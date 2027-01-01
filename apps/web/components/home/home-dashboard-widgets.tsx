@@ -16,6 +16,7 @@ import { useHome } from "@/hooks/store/use-home";
 import { useProject } from "@/hooks/store/use-project";
 // local imports
 import { StickiesWidget } from "../stickies/widget";
+import { ExternalWorkWidget } from "./planning/external-work";
 import { MyPhaseWidget } from "./planning/my-phase";
 import { MyWorkWidget } from "./planning/my-work";
 import { AttentionWidget, ProjectOverviewWidget, UpcomingDatesWidget } from "./planning/projects";
@@ -30,6 +31,7 @@ export const getWidgetTitle = (key: THomeWidgetKeys, t: (key: string, params?: R
     attention: "Needs attention",
     project_overview: "Projects at a glance",
     upcoming_dates: "Next dates",
+    external_work: "External work",
     my_phase: "My phase",
   };
   const title = own[key];
@@ -47,6 +49,7 @@ export const HOME_WIDGETS_LIST: {
   attention: { component: AttentionWidget, fullWidth: false, title: "" },
   project_overview: { component: ProjectOverviewWidget, fullWidth: false, title: "" },
   upcoming_dates: { component: UpcomingDatesWidget, fullWidth: false, title: "" },
+  external_work: { component: ExternalWorkWidget, fullWidth: false, title: "" },
   my_phase: { component: MyPhaseWidget, fullWidth: false, title: "" },
   quick_links: {
     component: DashboardQuickLinks,
