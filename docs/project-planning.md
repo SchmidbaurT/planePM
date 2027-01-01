@@ -115,6 +115,25 @@ The numbers are not saved but worked out from the parents, phases and order (`pl
 
 `GET` and `PATCH /api/workspaces/<slug>/projects/<id>/issues/<id>/external/` read and save the details, `GET /api/workspaces/<slug>/suppliers/` lists the suppliers. `execution` itself is a field of the work item, also in the public API.
 
+## Schedule for the customer
+
+**Customer PDF** on the project plan creates a schedule that can be given to the customer. Members and admins of the project can do that, guests can not.
+
+It has a first page with the delivery date, the state of the project and its technical data, the plan as bars with calendar weeks, a list of all dates, and the changes from one revision to the next. The size is A4 or A3, the language German or English. In English only the names of the standard phases and of common milestones are translated, whatever someone has typed in stays as it is.
+
+- **Look at the draft** opens the document with a watermark. Nothing is saved.
+- **Release** saves the file as the next revision: A, B, ... Z, AA. It never changes afterwards, whatever happens to the project. Which dates are different from the last revision is found out and written into the document, the reason is entered by hand.
+- The next document starts with the options of the last one.
+- The dates of a phase come from its tasks, as on the project plan. The agreed period is only used while there are no tasks with dates.
+- A task that holds a whole phase and has its name is not listed again below the phase.
+- Names of milestones that do not fit above the bars are left out there, ordinary ones first. The list of dates always has all of them.
+
+Everything in the document is named one by one in `plane/utils/customer_plan.py`, and the live server refuses fields it does not know. Notes, buffers, suppliers, order numbers, warnings, the agreed periods next to the current ones and all people except the project lead are never in it. Who released a revision is only shown in the app.
+
+The line at the bottom of every page is the same for the whole workspace. Admins enter it in the same dialog.
+
+The API sends the data to the live server, which draws the pages. In the containers it has to know the address in there: set `LIVE_INTERNAL_URL`, for example `http://live:3000/live`. Without it `LIVE_BASE_URL` is used. Migration `schmidbaur.0010_customer_plans` adds two tables, and existing ones stay as they are. Removing it deletes all released schedules.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

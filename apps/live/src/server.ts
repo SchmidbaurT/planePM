@@ -21,6 +21,7 @@ import { CONTROLLERS } from "@/controllers";
 import { env } from "@/env";
 // hocuspocus server
 import { HocusPocusServerManager } from "@/hocuspocus";
+import { requireSecretKey } from "@/lib/auth-middleware";
 import { drainCollaborationServer, withinShutdownDeadline } from "@/lib/drain-server";
 import { WS_MAX_PAYLOAD_BYTES } from "@/lib/unauthenticated-socket-guard";
 // redis
@@ -66,7 +67,8 @@ export class Server {
     this.app.use(compression({ level: env.COMPRESSION_LEVEL, threshold: env.COMPRESSION_THRESHOLD }));
     // Logging middleware
     this.app.use(loggerMiddleware);
-    // Body parsing middleware
+    // Body parsing middleware. The plan of a project comes with the logo of the customer, and only from the API.
+    this.app.use(`${env.LIVE_BASE_PATH}/project-plan-pdf`, requireSecretKey, express.json({ limit: "5mb" }));
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
     // cors middleware

@@ -239,3 +239,46 @@ export type TPortfolioDetail = {
   }[];
   next_cursor: string | null;
 };
+
+export type TCustomerPlanOptions = {
+  language: "de" | "en";
+  page_size: "A3" | "A4";
+  detail: "phases" | "tasks" | "subtasks";
+  shows_progress: boolean;
+  hidden_phases: string[];
+  hidden_milestones: string[];
+};
+
+export type TCustomerPlanChange = {
+  name: string;
+  kind: "date" | "start" | "end" | "added" | "removed";
+  before: string | null;
+  after: string | null;
+};
+
+/** A schedule as it was given to the customer */
+export type TCustomerPlan = {
+  id: string;
+  revision: string;
+  document_id: string;
+  reason: string;
+  changes: TCustomerPlanChange[];
+  language: TCustomerPlanOptions["language"];
+  created_at: string;
+  created_by_name: string;
+  file_name: string;
+  size: number;
+};
+
+export type TCustomerPlanOverview = {
+  plans: TCustomerPlan[];
+  next_revision: string;
+  document_id: string;
+  company_line: string;
+  /** Those of the last one, or the usual ones */
+  options: TCustomerPlanOptions;
+  phases: { id: string; name: string; color: string }[];
+  milestones: { id: string; name: string; date: string }[];
+  /** Since the last one */
+  changes: TCustomerPlanChange[];
+};

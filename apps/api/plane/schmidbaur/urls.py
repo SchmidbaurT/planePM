@@ -4,6 +4,12 @@
 
 from django.urls import path
 
+from plane.schmidbaur.customer_plans import (
+    CustomerPlanFileEndpoint,
+    CustomerPlanPreviewEndpoint,
+    CustomerPlansEndpoint,
+    DocumentSettingsEndpoint,
+)
 from plane.schmidbaur.customers import (
     CustomerEndpoint,
     CustomerLogoEndpoint,
@@ -80,6 +86,22 @@ urlpatterns = [
         TemplatePreviewEndpoint.as_view(),
         name="template-preview",
     ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/customer-plans/",
+        CustomerPlansEndpoint.as_view(),
+        name="customer-plans",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/customer-plans/preview/",
+        CustomerPlanPreviewEndpoint.as_view(),
+        name="customer-plan-preview",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/customer-plans/<uuid:plan_id>/pdf/",
+        CustomerPlanFileEndpoint.as_view(),
+        name="customer-plan-file",
+    ),
+    path("workspaces/<str:slug>/document-settings/", DocumentSettingsEndpoint.as_view(), name="document-settings"),
     path("workspaces/<str:slug>/suppliers/", SuppliersEndpoint.as_view(), name="suppliers"),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/issues/<uuid:issue_id>/external/",

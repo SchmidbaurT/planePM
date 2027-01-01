@@ -292,3 +292,57 @@ class CalendarEntry(models.Model):
     class Meta:
         db_table = "schmidbaur_calendar_entries"
         ordering = ("start_date", "end_date", "name")
+
+
+class DocumentSettings(models.Model):
+    """What all documents of a workspace have in common. A workspace without a row has none of it."""
+
+    workspace = models.OneToOneField(
+        "db.Workspace",
+        on_delete=models.CASCADE,
+        primary_key=True,
+        related_name="document_settings",
+        db_constraint=False,
+    )
+    # At the bottom of every page: the company, its address and how to reach it
+    company_line = models.CharField(max_length=300, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_document_settings"
+
+
+class CustomerPlan(models.Model):
+    """A schedule as it was given to the customer. It is never changed afterwards, a new one gets the next revision."""
+
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    project = models.ForeignKey(
+        "db.Project", on_delete=models.CASCADE, related_name="customer_plans", db_constraint=False
+    )
+    # 1 is revision A
+    number = models.PositiveIntegerField()
+    document_id = models.CharField(max_length=60)
+    reason = models.CharField(max_length=300, blank=True)
+    # What was chosen for it, the next one begins with the same
+    options = models.JSONField()
+    # The dates it shows, to tell what has changed in the next one
+    content = models.JSONField()
+    changes = models.JSONField(default=list)
+    pdf = models.BinaryField()
+    checksum = models.CharField(max_length=64)
+    # The foreign key is created in the migration with ON DELETE SET NULL, the name stays
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_constraint=False,
+    )
+    created_by_name = models.CharField(max_length=255)
+    created_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "schmidbaur_customer_plans"
+        ordering = ("-number",)
+        constraints = [models.UniqueConstraint(fields=["project", "number"], name="schmidbaur_customer_plan_unique")]

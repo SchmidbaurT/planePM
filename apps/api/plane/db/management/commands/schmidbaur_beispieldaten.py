@@ -49,6 +49,7 @@ from plane.license.models import InstanceAdmin
 from plane.schmidbaur.models import (
     CalendarEntry,
     Customer,
+    DocumentSettings,
     IssueExtension,
     MilestoneExtension,
     ProjectExtension,
@@ -437,6 +438,10 @@ class Command(BaseCommand):
             name: WorkspaceResource.objects.create(workspace=self.bereich, name=name, category=kategorie, location=ort)
             for name, (kategorie, ort) in RESSOURCEN.items()
         }
+        DocumentSettings.objects.create(
+            workspace=self.bereich,
+            company_line="Musterfirma GmbH, Musterstraße 1, 12345 Musterstadt, Telefon 01234 5678, www.example.com",
+        )
         self.belegung = defaultdict(set)
         self.stufen = {stufe.name: stufe for stufe in create_default_phases(self.bereich)}
 
