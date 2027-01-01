@@ -12,12 +12,11 @@ import re
 from base64 import b64encode
 from zoneinfo import ZoneInfo
 
-import requests
-from django.conf import settings
 from django.db.models import Q
 
 from plane.db.models import Issue, ProjectMilestone
 from plane.schmidbaur.models import DocumentSettings, Phase, ProjectExtension, ProjectPhase
+from plane.utils.live_pdf import request_pdf
 from plane.utils.outline_numbers import outline_numbers
 from plane.utils.progress import phase_progress, project_progress, total_percent, with_own_fields
 
@@ -58,10 +57,6 @@ ENGLISH = {
 }
 
 
-class PlanUnavailable(Exception):
-    """The service that creates the PDF does not answer or could not do it"""
-
-
 def get_revision(number):
     """A, B, ... Z, AA, AB, ..."""
     letters = ""
@@ -96,7 +91,8 @@ def _read_tasks(project):
     """All tasks that count, in the order of their numbers, each in its phase or in that of what it belongs to"""
     numbers = outline_numbers([project.id])
     fields = ("id", "parent_id", "name", "start_date", "target_date", "state__group", "progress", "phase_id")
-    issues = Issue.issue_objects.filter(project=project).filter(
+    # What was decided in a meeting is a task for us, and not something a customer should read
+    issues = Issue.issue_objects.filter(project=project, meeting_decision__isnull=True).filter(
         Q(state__isnull=True) | ~Q(state__group__in=("cancelled", "triage"))
     )
     found = {item["id"]: item for item in with_own_fields(issues).values(*fields)}
@@ -313,17 +309,4 @@ def create_pdf(project, schedule, options, history, document_id, moment, revisio
         "milestones": translate(schedule["milestones"]),
         "revisions": [{**item, "changes": translate(item["changes"])} for item in history],
     }
-    if not settings.LIVE_INTERNAL_URL:
-        raise PlanUnavailable("LIVE_INTERNAL_URL is not set")
-    try:
-        response = requests.post(
-            f"{settings.LIVE_INTERNAL_URL.rstrip('/')}/project-plan-pdf/",
-            json=body,
-            headers={"live-server-secret-key": settings.LIVE_SERVER_SECRET_KEY},
-            timeout=60,
-        )
-    except requests.RequestException as error:
-        raise PlanUnavailable(str(error)) from error
-    if response.status_code != 200 or not response.content.startswith(b"%PDF"):
-        raise PlanUnavailable(f"The live server answered with {response.status_code}")
-    return response.content
+    return request_pdf("project-plan-pdf", body)

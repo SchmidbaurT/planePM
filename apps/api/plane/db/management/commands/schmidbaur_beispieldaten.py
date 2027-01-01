@@ -11,6 +11,7 @@ Kunden, Personen und Projekte sind frei erfunden.
 """
 
 # Python imports
+import json
 import os
 import struct
 import zlib
@@ -23,6 +24,7 @@ from zoneinfo import ZoneInfo
 from crum import impersonate
 
 # Django imports
+from django.core.serializers.json import DjangoJSONEncoder
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 from django.utils import timezone
@@ -51,11 +53,16 @@ from plane.schmidbaur.models import (
     Customer,
     DocumentSettings,
     IssueExtension,
+    Meeting,
+    MeetingDecision,
+    MeetingProject,
+    MeetingTopic,
     MilestoneExtension,
     ProjectExtension,
     RelationExtension,
     ProjectPhase,
 )
+from plane.utils.meeting import get_name, get_snapshot, read_meeting
 from plane.utils.phases import create_default_phases
 from plane.utils.issue_blocking import blocking_states, set_blockers
 from plane.utils.project_templates import capture_project_template
@@ -472,6 +479,62 @@ class Command(BaseCommand):
         capture_project_template(
             projekte[0], konto, "Container Standard", "Ablauf für Technikcontainer mit allen Stufen", is_shared=True
         )
+        self.besprechung({projekt.name: projekt for projekt in projekte})
+
+    def besprechung(self, projekte):
+        """Die Besprechung der letzten Woche mit ihren Beschlüssen und Themen für die nächste."""
+        west, hafen = projekte["Schaltanlagencontainer West"], projekte["Krankabine Hafen"]
+        gehalten = timezone.now() - timedelta(days=4)
+        letzte = Meeting.objects.create(
+            workspace=self.bereich, number=1, participants=", ".join(f"{p.first_name} {p.last_name}" for p in self.team)
+        )
+        for projekt, name, person, tage, ist_fertig in (
+            (west, "Klimagerät beim Lieferanten nachfragen", 1, 2, False),
+            (west, "Schwertransport reservieren", 3, -3, True),
+            (hafen, "Farbton schriftlich bestätigen lassen", 2, -1, False),
+        ):
+            status = State.objects.get(
+                project=projekt, group="completed" if ist_fertig else "unstarted", is_blocked=False
+            )
+            tag = arbeitstag(self.heute, tage)
+            aufgabe = Issue.objects.create(
+                project=projekt, workspace=self.bereich, name=name, state=status, start_date=tag, target_date=tag
+            )
+            IssueAssignee.objects.create(
+                issue=aufgabe, assignee=self.team[person], project=projekt, workspace=self.bereich
+            )
+            MeetingDecision.objects.create(issue=aufgabe, meeting=letzte)
+        MeetingProject.objects.create(
+            meeting=letzte,
+            project=west,
+            note="Lackierung läuft, die Farbe kam zwei Tage später. Der Liefertermin hält noch.",
+            is_discussed=True,
+            updated_by_name=get_name(self.team[1]),
+        )
+        inhalt = json.loads(json.dumps(read_meeting(self.bereich, self.konto_admin), cls=DjangoJSONEncoder))
+        stand = get_snapshot(self.bereich, inhalt)
+        # Seitdem ist etwas passiert
+        for projekt in stand.values():
+            if projekt["progress"] and projekt["progress"] < 100:
+                projekt["progress"] = max(0, projekt["progress"] - 12)
+        for meilenstein in stand[str(west.id)]["milestones"]:
+            if meilenstein["name"] == "Liefertermin":
+                meilenstein["date"] = (date.fromisoformat(meilenstein["date"]) - timedelta(days=7)).isoformat()
+        letzte.content, letzte.snapshot = inhalt, stand
+        letzte.closed_at, letzte.held_on = gehalten, gehalten.date()
+        letzte.closed_by, letzte.closed_by_name = self.konto_admin, self.konto_admin.display_name
+        letzte.save()
+        for projekt, text in (
+            (None, "Urlaubsplanung für den Sommer abstimmen"),
+            (west, "Kunde möchte zur Abnahme mit vier Personen kommen"),
+        ):
+            MeetingTopic.objects.create(
+                workspace=self.bereich,
+                project=projekt,
+                text=text,
+                created_by=self.team[0],
+                created_by_name=get_name(self.team[0]),
+            )
 
     def projekt(self, nummer, daten):
         leitung = self.team[nummer % len(self.team)]

@@ -122,7 +122,8 @@ def project_progress(issues):
     value = Func(F("pk"), function="schmidbaur_issue_progress", output_field=DecimalField())
     rows = (
         issues.filter(Q(parent__isnull=True) | ~Q(parent_id__in=issues.order_by().values("id")))
-        .filter(COUNTED)
+        # What is decided in a meeting is not part of the plan, and a new decision does not set the project back
+        .filter(COUNTED, meeting_decision__isnull=True)
         .order_by()
         .values("project_id")
         .annotate(

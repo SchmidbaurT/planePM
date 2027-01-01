@@ -14,7 +14,7 @@ import { registerController } from "@plane/decorators";
 import { getSamplePlan } from "./sample";
 
 vi.mock("@/env", () => ({ env: { LIVE_SERVER_SECRET_KEY: "secret" } }));
-const { ProjectPlanController } = await import("@/controllers/project-plan.controller");
+const { ProjectPlanController } = await import("@/controllers/documents.controller");
 
 let server: Server;
 let url: string;

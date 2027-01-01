@@ -67,8 +67,9 @@ export class Server {
     this.app.use(compression({ level: env.COMPRESSION_LEVEL, threshold: env.COMPRESSION_THRESHOLD }));
     // Logging middleware
     this.app.use(loggerMiddleware);
-    // Body parsing middleware. The plan of a project comes with the logo of the customer, and only from the API.
-    this.app.use(`${env.LIVE_BASE_PATH}/project-plan-pdf`, requireSecretKey, express.json({ limit: "5mb" }));
+    // Body parsing middleware. These two only come from the API, one with the logo of a customer and one with much text.
+    for (const path of ["project-plan-pdf", "meeting-pdf"])
+      this.app.use(`${env.LIVE_BASE_PATH}/${path}`, requireSecretKey, express.json({ limit: "5mb" }));
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
     // cors middleware

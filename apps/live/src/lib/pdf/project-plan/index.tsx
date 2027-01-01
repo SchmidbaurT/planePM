@@ -10,7 +10,7 @@ import { logger } from "@plane/logger";
 import { ProjectPlanDocument } from "./document";
 import { SCHMIDBAUR_LOGO } from "./logo";
 import type { TProjectPlan } from "./schema";
-import { toPrintable } from "./styles";
+import { clean } from "./styles";
 
 export { projectPlanSchema } from "./schema";
 export type { TProjectPlan } from "./schema";
@@ -28,15 +28,6 @@ const toPng = async (logo: string | null) => {
     logger.error("PROJECT_PLAN: the logo of the customer can not be read", error);
     return null;
   }
-};
-
-/** All that someone has typed in, with the signs the fonts have */
-const clean = <T,>(value: T): T => {
-  if (typeof value === "string") return toPrintable(value) as T;
-  if (Array.isArray(value)) return value.map(clean) as T;
-  if (value && typeof value === "object")
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clean(item)])) as T;
-  return value;
 };
 
 export const renderProjectPlan = async (plan: TProjectPlan): Promise<Buffer> => {

@@ -282,3 +282,123 @@ export type TCustomerPlanOverview = {
   /** Since the last one */
   changes: TCustomerPlanChange[];
 };
+
+export type TMeetingProblem = {
+  kind:
+    | "milestone_overdue"
+    | "milestone_at_risk"
+    | "buffer"
+    | "task_blocked"
+    | "task_overdue"
+    | "decision_overdue"
+    | "task_conflict"
+    | "external_overdue"
+    | "external_too_late";
+  /** One of the two */
+  issue_id?: string;
+  milestone_id?: string;
+  name: string;
+  people: string[];
+  date: string | null;
+  /** Since then, and below zero until then */
+  days: number | null;
+  is_red: boolean;
+  phase_id?: string | null;
+  supplier?: string;
+  follower?: { name: string; date: string | null };
+  waits_for?: { name: string; date: string | null };
+  buffer?: TDeliveryBuffer;
+  reason?: TMilestoneReason | null;
+};
+
+export type TMeetingEvent = {
+  kind: "milestone" | "task_starts" | "external_returns";
+  issue_id?: string;
+  milestone_id?: string;
+  milestone_kind?: TMilestoneKind;
+  name: string;
+  date: string;
+  end_date?: string | null;
+  people: string[];
+  phase_id?: string | null;
+  supplier?: string;
+};
+
+export type TMeetingDecision = {
+  issue_id: string;
+  name: string;
+  people: string[];
+  date: string | null;
+  is_done: boolean;
+  is_overdue: boolean;
+  /** Decided in the meeting that is not closed yet */
+  is_new: boolean;
+  decided_on: string | null;
+};
+
+export type TMeetingTopic = {
+  id: string;
+  project_id: string | null;
+  text: string;
+  created_by: string | null;
+  created_by_name: string;
+  created_at: string;
+  is_done: boolean;
+};
+
+export type TMeetingProject = {
+  id: string;
+  name: string;
+  identifier: string;
+  customer_name: string;
+  project_number: string;
+  phase_name: string;
+  lead_id: string | null;
+  lead_name: string;
+  health: TProjectHealth;
+  progress: number | null;
+  current_phase_id: string | null;
+  delivery: { id: string; name: string; date: string; buffer: TDeliveryBuffer | null } | null;
+  /** null before the first meeting */
+  changes: {
+    is_new: boolean;
+    dates: TCustomerPlanChange[];
+    reached: string[];
+    finished: string[];
+    progress_before: number | null;
+    level_before: TProjectHealth["level"];
+  } | null;
+  problems: TMeetingProblem[];
+  gaps: {
+    without_people: { issue_id: string; name: string }[];
+    without_dates: { issue_id: string; name: string }[];
+    is_delivery_missing: boolean;
+  };
+  upcoming: TMeetingEvent[];
+  decisions: TMeetingDecision[];
+  topics: TMeetingTopic[];
+  note: string;
+  note_by: string;
+  is_discussed: boolean;
+};
+
+export type TClosedMeeting = {
+  id: string;
+  number: number;
+  held_on: string;
+  closed_at: string;
+  closed_by_name: string;
+  participants: string;
+};
+
+export type TMeeting = {
+  number: number;
+  participants: string;
+  today: string;
+  last: TClosedMeeting | null;
+  projects: TMeetingProject[];
+  topics: TMeetingTopic[];
+  other_project_count: number;
+  /** Only in the minutes of a closed one */
+  meeting?: TClosedMeeting;
+};

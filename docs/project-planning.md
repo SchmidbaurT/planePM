@@ -56,6 +56,29 @@ Milestones are drawn in the row of their project. **Milestones** in the header o
 
 The overview needs the same number of database queries for any number of projects.
 
+## Meeting
+
+**Meeting** in the sidebar is for the weekly meeting about all projects. Members and admins of the workspace can use it, guests can not. Everyone only sees the projects they belong to.
+
+**At a glance** has all projects in one table, the most critical one first, and below it everything that has to be talked about. The traffic lights and what is overdue, blocked or too early come from the project overview. The meeting adds:
+
+- external work that is late or comes back after the next task is to start,
+- a buffer of which more than half is used,
+- decisions of earlier meetings that are overdue,
+- what is missing in the plan: no delivery date, tasks that start within 14 days and nobody is responsible for, tasks without any date.
+
+**Go through the projects** shows one after the other, with what has changed since the last meeting, the next 14 days, topics, decisions, and notes.
+
+- **Topics** can be entered at any time. They come up in every meeting until they are ticked off.
+- **Decisions** are tasks of the project with a person and a date. They are marked as decided in a meeting: they do not count for the progress of the project, are not copied into templates, and never appear in the schedule for the customer.
+- **Notes** can be written by the project lead before the meeting. They are saved by themselves.
+
+**Close** writes the minutes and keeps the dates and the progress of all projects to compare the next meeting with. The minutes never change afterwards. Nothing that is still open gets lost, it is there again in the next meeting. If it was closed by mistake, the last meeting can be opened again as long as nothing has been written down for the next one.
+
+**PDF** is a handout before the meeting, and the minutes afterwards. It is only meant for the company. Like the schedule for the customer it needs the live server.
+
+Migration `schmidbaur.0011_meetings` adds four tables. Removing it deletes all minutes, topics, and the marks of decisions, but not the tasks themselves.
+
 ## Customers
 
 **Customers** in the sidebar lists the customers of the workspace with their SAP number, contact person, logo, and projects. Members edit it, guests only ever get the name and logo of customers whose projects they can see. A customer with projects cannot be deleted, only set to inactive; it stays with its projects then but is not offered for new ones.

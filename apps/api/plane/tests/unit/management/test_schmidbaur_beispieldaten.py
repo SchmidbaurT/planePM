@@ -102,7 +102,8 @@ def test_beispiele_gelten_an_jedem_wochentag(testumgebung, blockier_regeln, crea
         "Endausbau",
     }
     # Alles aus dem Ablauf hat eine Stufe, nur die spontane Störung nicht.
-    assert Issue.objects.filter(extension__phase__isnull=True).count() == 1
+    # Die Störung und die drei Beschlüsse der letzten Besprechung
+    assert Issue.objects.filter(extension__phase__isnull=True).count() == 4
     assert not Issue.objects.filter(start_date__week_day__in=[1, 7]).exists()
     # Mit den erfundenen Personen kann sich niemand anmelden.
     assert not any(p.has_usable_password() for p in User.objects.filter(email__endswith=".invalid"))

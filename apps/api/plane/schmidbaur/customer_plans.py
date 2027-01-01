@@ -23,7 +23,6 @@ from plane.utils.customer_plan import (
     DETAILS,
     LANGUAGES,
     PAGE_SIZES,
-    PlanUnavailable,
     apply_options,
     create_pdf,
     get_changes,
@@ -35,6 +34,7 @@ from plane.utils.customer_plan import (
     read_schedule,
 )
 from plane.utils.exception_logger import log_exception
+from plane.utils.live_pdf import PdfUnavailable
 
 
 class HiddenField(serializers.ListField):
@@ -86,7 +86,7 @@ def _get_plans(project):
     return CustomerPlan.objects.filter(project=project).defer("pdf").annotate(size=Length("pdf"))
 
 
-def _send(pdf, file_name, is_download=False):
+def send_pdf(pdf, file_name, is_download=False):
     response = HttpResponse(pdf, content_type="application/pdf")
     # Only letters, digits and a few signs are in there, see get_file_name()
     response["Content-Disposition"] = f'{"attachment" if is_download else "inline"}; filename="{file_name}"'
@@ -95,9 +95,11 @@ def _send(pdf, file_name, is_download=False):
     return response
 
 
-class PlanEndpoint(BaseAPIView):
+class PdfEndpoint(BaseAPIView):
+    """Anything that needs the service for PDFs"""
+
     def handle_exception(self, exc):
-        if isinstance(exc, PlanUnavailable):
+        if isinstance(exc, PdfUnavailable):
             log_exception(exc)
             return Response({"code": "PDF_UNAVAILABLE"}, status=503)
         return super().handle_exception(exc)
@@ -126,7 +128,7 @@ class PlanEndpoint(BaseAPIView):
             project, schedule, options, history, document_id, moment, revision=revision if is_release else None
         )
         if not is_release:
-            return _send(pdf, get_file_name(document_id, options["language"]))
+            return send_pdf(pdf, get_file_name(document_id, options["language"]))
         user = request.user
         plan = CustomerPlan.objects.create(
             project=project,
@@ -146,7 +148,7 @@ class PlanEndpoint(BaseAPIView):
         return Response(_describe(plan), status=201)
 
 
-class CustomerPlansEndpoint(PlanEndpoint):
+class CustomerPlansEndpoint(PdfEndpoint):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def get(self, request, slug, project_id):
         project = get_object_or_404(Project, workspace__slug=slug, pk=project_id)
@@ -176,7 +178,7 @@ class CustomerPlansEndpoint(PlanEndpoint):
         return self.create(request, project, is_release=True)
 
 
-class CustomerPlanPreviewEndpoint(PlanEndpoint):
+class CustomerPlanPreviewEndpoint(PdfEndpoint):
     @allow_permission([ROLE.ADMIN, ROLE.MEMBER])
     def post(self, request, slug, project_id):
         project = get_object_or_404(Project, workspace__slug=slug, pk=project_id)
@@ -188,7 +190,7 @@ class CustomerPlanFileEndpoint(BaseAPIView):
     def get(self, request, slug, project_id, plan_id):
         plan = get_object_or_404(CustomerPlan, project__workspace__slug=slug, project_id=project_id, pk=plan_id)
         file_name = get_file_name(plan.document_id, plan.options["language"], get_revision(plan.number))
-        return _send(bytes(plan.pdf), file_name, is_download="download" in request.query_params)
+        return send_pdf(bytes(plan.pdf), file_name, is_download="download" in request.query_params)
 
 
 class DocumentSettingsEndpoint(BaseAPIView):

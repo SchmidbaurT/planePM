@@ -42,7 +42,7 @@ def live(monkeypatch, settings):
         calls.append(SimpleNamespace(url=url, body=json, headers=headers))
         return SimpleNamespace(status_code=200, content=PDF)
 
-    monkeypatch.setattr("plane.utils.customer_plan.requests.post", post)
+    monkeypatch.setattr("plane.utils.live_pdf.requests.post", post)
     return calls
 
 
@@ -287,7 +287,7 @@ class TestRevisions:
             raise requests.ConnectionError("no answer")
 
         for answer in (fail, lambda *args, **kwargs: SimpleNamespace(status_code=500, content=b"")):
-            monkeypatch.setattr("plane.utils.customer_plan.requests.post", answer)
+            monkeypatch.setattr("plane.utils.live_pdf.requests.post", answer)
             for address in (url, f"{url}preview/"):
                 response = session_client.post(address, {"options": {}}, format="json")
                 assert (response.status_code, response.json()) == (503, {"code": "PDF_UNAVAILABLE"})

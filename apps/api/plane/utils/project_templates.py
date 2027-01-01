@@ -200,7 +200,8 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         raise PermissionDenied()
     lock_resource_workspace(project.workspace_id)
     project = Project.objects.select_for_update().get(pk=project.id, archived_at__isnull=True)
-    issues = Issue.issue_objects.filter(project=project)
+    # What was decided in a meeting was about this one project
+    issues = Issue.issue_objects.filter(project=project, meeting_decision__isnull=True)
     if issues.count() > 5000:
         raise ValidationError("A template supports at most 5000 work items.")
     pages = Page.objects.filter(

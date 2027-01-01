@@ -286,6 +286,13 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS: Record<string, IWorkspac
     access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER, EUserWorkspaceRoles.GUEST],
     highlight: (pathname: string, url: string) => pathname.startsWith(url),
   },
+  meeting: {
+    key: "meeting",
+    labelTranslationKey: "planning.meeting",
+    href: `/meeting/`,
+    access: [EUserWorkspaceRoles.ADMIN, EUserWorkspaceRoles.MEMBER],
+    highlight: (pathname: string, url: string) => pathname.startsWith(url),
+  },
   customers: {
     key: "customers",
     labelTranslationKey: "planning.customers",
@@ -309,6 +316,7 @@ export const WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarN
 export const WORKSPACE_SIDEBAR_STATIC_PINNED_NAVIGATION_ITEMS_LINKS: IWorkspaceSidebarNavigationItem[] = [
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["projects"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["project-overview"],
+  WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["meeting"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["milestones"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["customers"],
   WORKSPACE_SIDEBAR_STATIC_NAVIGATION_ITEMS["resources"],

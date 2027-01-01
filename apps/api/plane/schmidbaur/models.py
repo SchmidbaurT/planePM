@@ -346,3 +346,102 @@ class CustomerPlan(models.Model):
         db_table = "schmidbaur_customer_plans"
         ordering = ("-number",)
         constraints = [models.UniqueConstraint(fields=["project", "number"], name="schmidbaur_customer_plan_unique")]
+
+
+class Meeting(models.Model):
+    """The weekly meeting about all projects. There is at most one that is not closed yet, and it is the next one."""
+
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    workspace = models.ForeignKey(
+        "db.Workspace", on_delete=models.CASCADE, related_name="meetings", db_constraint=False
+    )
+    number = models.PositiveIntegerField()
+    participants = models.CharField(max_length=500, blank=True)
+    # Both are set when it is closed
+    held_on = models.DateField(null=True, blank=True)
+    closed_at = models.DateTimeField(null=True, blank=True)
+    closed_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_constraint=False,
+    )
+    closed_by_name = models.CharField(max_length=255, blank=True)
+    # The dates and the progress of all projects by then, to tell in the next one what has changed
+    snapshot = models.JSONField(default=dict)
+    # What was on the screen, as the minutes
+    content = models.JSONField(default=dict)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "schmidbaur_meetings"
+        ordering = ("-number",)
+        constraints = [
+            models.UniqueConstraint(fields=["workspace", "number"], name="schmidbaur_meeting_number_unique"),
+            models.UniqueConstraint(
+                fields=["workspace"], condition=models.Q(closed_at__isnull=True), name="schmidbaur_meeting_one_open"
+            ),
+        ]
+
+
+class MeetingProject(models.Model):
+    """What was written down about a project in one meeting, and whether it had its turn"""
+
+    id = models.BigAutoField(primary_key=True)
+    meeting = models.ForeignKey(Meeting, on_delete=models.CASCADE, related_name="projects", db_constraint=False)
+    project = models.ForeignKey("db.Project", on_delete=models.CASCADE, related_name="+", db_constraint=False)
+    note = models.TextField(max_length=4000, blank=True)
+    is_discussed = models.BooleanField(default=False)
+    updated_by_name = models.CharField(max_length=255, blank=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "schmidbaur_meeting_projects"
+        constraints = [models.UniqueConstraint(fields=["meeting", "project"], name="schmidbaur_meeting_project_unique")]
+
+
+class MeetingTopic(models.Model):
+    """Something to talk about, entered at any time before. It comes up in every meeting until it is ticked off."""
+
+    id = models.UUIDField(default=uuid.uuid4, primary_key=True, editable=False)
+    workspace = models.ForeignKey(
+        "db.Workspace", on_delete=models.CASCADE, related_name="meeting_topics", db_constraint=False
+    )
+    # Without one it is about the company as a whole
+    project = models.ForeignKey(
+        "db.Project", on_delete=models.CASCADE, null=True, blank=True, related_name="+", db_constraint=False
+    )
+    text = models.CharField(max_length=500)
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="+",
+        db_constraint=False,
+    )
+    created_by_name = models.CharField(max_length=255)
+    created_at = models.DateTimeField(auto_now_add=True)
+    # The meeting in which it was settled
+    done_in = models.ForeignKey(
+        Meeting, on_delete=models.SET_NULL, null=True, blank=True, related_name="topics", db_constraint=False
+    )
+
+    class Meta:
+        db_table = "schmidbaur_meeting_topics"
+        ordering = ("created_at",)
+
+
+class MeetingDecision(models.Model):
+    """A task that was decided in a meeting. Everything else about it is in the task itself."""
+
+    issue = models.OneToOneField(
+        "db.Issue", on_delete=models.CASCADE, primary_key=True, related_name="meeting_decision", db_constraint=False
+    )
+    meeting = models.ForeignKey(Meeting, on_delete=models.CASCADE, related_name="decisions", db_constraint=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        db_table = "schmidbaur_meeting_decisions"

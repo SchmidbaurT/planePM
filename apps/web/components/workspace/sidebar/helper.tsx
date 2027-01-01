@@ -18,7 +18,7 @@ import {
   YourWorkOutline,
 } from "@makeplane/propel/icons";
 import { cn } from "@plane/utils";
-import { Building2, Diamond, Wrench } from "lucide-react";
+import { Building2, ClipboardList, Diamond, Wrench } from "lucide-react";
 
 export const getSidebarNavigationItemIcon = (key: string, className: string = "") => {
   switch (key) {
@@ -32,6 +32,8 @@ export const getSidebarNavigationItemIcon = (key: string, className: string = ""
       return <TimelineOutline className={cn("size-4 flex-shrink-0", className)} />;
     case "milestones":
       return <Diamond className={cn("size-4 flex-shrink-0", className)} />;
+    case "meeting":
+      return <ClipboardList className={cn("size-4 flex-shrink-0", className)} />;
     case "customers":
       return <Building2 className={cn("size-4 flex-shrink-0", className)} />;
     case "resources":

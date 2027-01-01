@@ -39,7 +39,7 @@ const UNKNOWN =
   /[^\n\u0020-\u007e\u00a0-\u017f\u0370-\u03ff\u0400-\u045f\u2013\u2014\u2018-\u201e\u2022\u2026\u20ac\u2122]/gu;
 
 /** Leaves out what would only be a random sign in the document, such as an emoji in the name of a task */
-export const toPrintable = (text: string) =>
+const toPrintable = (text: string) =>
   text
     .normalize("NFC")
     .replace(/[→⇒≤≥≈⌀]/g, (sign) => REPLACED[sign] ?? "")
@@ -48,6 +48,15 @@ export const toPrintable = (text: string) =>
     .replace(UNKNOWN, "")
     .replace(/ {2,}/g, " ")
     .trim();
+
+/** All that someone has typed in, with the signs the fonts have */
+export const clean = <T>(value: T): T => {
+  if (typeof value === "string") return toPrintable(value) as T;
+  if (Array.isArray(value)) return value.map(clean) as T;
+  if (value && typeof value === "object")
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, clean(item)])) as T;
+  return value;
+};
 
 /** The colours of the Schmidbaur design system */
 export const COLOR = {

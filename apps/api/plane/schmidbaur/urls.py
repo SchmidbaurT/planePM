@@ -16,6 +16,19 @@ from plane.schmidbaur.customers import (
     CustomersEndpoint,
 )
 from plane.schmidbaur.external import ExternalWorkEndpoint, SuppliersEndpoint
+from plane.schmidbaur.meetings import (
+    CloseMeetingEndpoint,
+    CurrentMeetingEndpoint,
+    CurrentMeetingPdfEndpoint,
+    MeetingDecisionsEndpoint,
+    MeetingEndpoint,
+    MeetingPdfEndpoint,
+    MeetingProjectEndpoint,
+    MeetingsEndpoint,
+    MeetingTopicEndpoint,
+    MeetingTopicsEndpoint,
+    ReopenMeetingEndpoint,
+)
 from plane.schmidbaur.outline import OutlineNumbersEndpoint
 from plane.schmidbaur.project_profiles import (
     ProjectChangesEndpoint,
@@ -100,6 +113,29 @@ urlpatterns = [
         "workspaces/<str:slug>/projects/<uuid:project_id>/customer-plans/<uuid:plan_id>/pdf/",
         CustomerPlanFileEndpoint.as_view(),
         name="customer-plan-file",
+    ),
+    path("workspaces/<str:slug>/meetings/", MeetingsEndpoint.as_view(), name="meetings"),
+    path("workspaces/<str:slug>/meetings/current/", CurrentMeetingEndpoint.as_view(), name="current-meeting"),
+    path(
+        "workspaces/<str:slug>/meetings/current/pdf/", CurrentMeetingPdfEndpoint.as_view(), name="current-meeting-pdf"
+    ),
+    path("workspaces/<str:slug>/meetings/current/close/", CloseMeetingEndpoint.as_view(), name="close-meeting"),
+    path(
+        "workspaces/<str:slug>/meetings/current/projects/<uuid:project_id>/",
+        MeetingProjectEndpoint.as_view(),
+        name="meeting-project",
+    ),
+    path("workspaces/<str:slug>/meetings/topics/", MeetingTopicsEndpoint.as_view(), name="meeting-topics"),
+    path(
+        "workspaces/<str:slug>/meetings/topics/<uuid:topic_id>/", MeetingTopicEndpoint.as_view(), name="meeting-topic"
+    ),
+    path("workspaces/<str:slug>/meetings/decisions/", MeetingDecisionsEndpoint.as_view(), name="meeting-decisions"),
+    path("workspaces/<str:slug>/meetings/<uuid:meeting_id>/", MeetingEndpoint.as_view(), name="meeting"),
+    path("workspaces/<str:slug>/meetings/<uuid:meeting_id>/pdf/", MeetingPdfEndpoint.as_view(), name="meeting-pdf"),
+    path(
+        "workspaces/<str:slug>/meetings/<uuid:meeting_id>/reopen/",
+        ReopenMeetingEndpoint.as_view(),
+        name="reopen-meeting",
     ),
     path("workspaces/<str:slug>/document-settings/", DocumentSettingsEndpoint.as_view(), name="document-settings"),
     path("workspaces/<str:slug>/suppliers/", SuppliersEndpoint.as_view(), name="suppliers"),

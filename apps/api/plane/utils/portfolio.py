@@ -178,7 +178,8 @@ def _project_health(row, tasks):
     return {"level": level if row["total"] or reasons else None, "reasons": reasons[:5]}
 
 
-def build_portfolio(workspace, user, params):
+def build_portfolio(workspace, user, params, with_problems=False):
+    """The projects someone may see. With problems each also has the tasks its traffic light is about, all of them."""
     from plane.db.models import IssueAssignee, IssueRelation, IssueResourceRequirement, Module, ProjectMember
     from plane.schmidbaur.milestones import broken_dependencies, milestone_rows
     from plane.schmidbaur.models import Phase
@@ -410,6 +411,11 @@ def build_portfolio(workspace, user, params):
             (item for item in row["milestones"] if item["kind"] == "delivery" and item["state"] != "reached"), None
         )
         row["health"] = _project_health(row, tasks[row["id"]])
+        if with_problems:
+            row["problems"] = {
+                **tasks[row["id"]],
+                "waits_for": {issue["id"]: conflicts[issue["id"]] for issue in tasks[row["id"]]["tasks_conflict"]},
+            }
         dates = endpoints[row["id"]]
         row.update(
             start_date=min(dates) if dates else None,

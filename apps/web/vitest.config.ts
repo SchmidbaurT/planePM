@@ -22,6 +22,7 @@ export default defineConfig({
       "helpers/issue-progress.test.ts",
       "helpers/logo-image.test.ts",
       "helpers/external-work.test.ts",
+      "helpers/meeting.test.ts",
       "helpers/milestone-axis.test.ts",
       "helpers/portfolio.test.ts",
       "helpers/phase-plan.test.ts",
