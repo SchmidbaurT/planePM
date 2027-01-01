@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow, jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- unchanged from Plane */
+
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
 import {
@@ -25,7 +27,6 @@ import { ControlLink } from "@plane/blocks/layout";
 import { cn, generateWorkItemLink } from "@plane/utils";
 // helpers
 import { useSubIssueOperations } from "@/components/issues/issue-detail-widgets/sub-issues/helper";
-import { WithDisplayPropertiesHOC } from "@/components/issues/issue-layouts/properties/with-display-properties-HOC";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
@@ -159,20 +160,22 @@ export const SubIssuesListItem = observer(function SubIssuesListItem(props: Prop
             </div>
 
             <div className="flex w-full cursor-pointer items-center gap-3">
-              <WithDisplayPropertiesHOC displayProperties={displayProperties || {}} displayPropertyKey="key">
+              {(displayProperties?.key || displayProperties?.outline_number) && (
                 <div className="flex-shrink-0">
                   {projectDetail && (
                     <IssueIdentifier
                       projectId={projectDetail.id}
                       issueTypeId={issue.type_id}
                       projectIdentifier={projectDetail.identifier}
+                      numberOf={issue.id}
                       issueSequenceId={issue.sequence_id}
                       size="xs"
                       variant="secondary"
+                      displayProperties={displayProperties}
                     />
                   )}
                 </div>
-              </WithDisplayPropertiesHOC>
+              )}
               <Tooltip label={issue.name} layout="stacked" disabled={isMobile}>
                 <span className="w-0 min-w-24 flex-1 truncate text-body-xs-regular text-primary">{issue.name}</span>
               </Tooltip>

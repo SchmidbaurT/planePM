@@ -5,9 +5,12 @@
  */
 
 import { observer } from "mobx-react";
+import { localText } from "@plane/i18n";
 import { cn, renderFormattedDate } from "@plane/utils";
-import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
+import { BUFFER_COLORS, MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
 import {
+  describeDeliveryBuffer,
+  getBufferLevel,
   getCountdown,
   getNextDeadlines,
   getShortCountdown,
@@ -33,10 +36,11 @@ export const DeadlineCountdown = observer(function DeadlineCountdown({
   if (deadlines.length === 0) return null;
   return (
     <div className="hidden min-w-0 items-center gap-1.5 md:flex">
-      {deadlines.map((milestone, index) => {
+      {deadlines.flatMap((milestone, index) => {
         const urgency = getUrgency(milestone, today);
         const text = getCountdown(milestone, today);
-        return (
+        const { buffer } = milestone;
+        return [
           <button
             key={milestone.id}
             type="button"
@@ -56,8 +60,23 @@ export const DeadlineCountdown = observer(function DeadlineCountdown({
             <span className="min-[1400px]:hidden">{getShortCountdown(milestone, today)}</span>
             <span className="hidden min-[1400px]:inline">{text}</span>
             {urgency !== "overdue" && <span className="hidden 2xl:inline">{getWeekLabel(milestone)}</span>}
-          </button>
-        );
+          </button>,
+          buffer && buffer.used !== null && (
+            <button
+              key={`buffer:${milestone.id}`}
+              type="button"
+              className={cn(
+                "hidden rounded-sm px-1 py-1 text-12 whitespace-nowrap min-[1400px]:block",
+                BUFFER_COLORS[getBufferLevel(buffer)]
+              )}
+              title={describeDeliveryBuffer(buffer)}
+              disabled={!onOpen}
+              onClick={() => onOpen?.(milestone.id)}
+            >
+              {localText("Buffer {free}/{days}", { free: buffer.days - buffer.used, days: buffer.days })}
+            </button>
+          ),
+        ];
       })}
     </div>
   );

@@ -107,7 +107,12 @@ export const getDaysBetween = (from: string, to: string) =>
 
 /** Says in one sentence what does not fit, e.g. "Starts 5 days before the end of “Painting”." */
 export const describeConflict = (
-  { relation_type, source_name, days }: Pick<TScheduleConflict, "relation_type" | "source_name" | "days">,
+  {
+    relation_type,
+    source_name,
+    days,
+    buffer_days,
+  }: Pick<TScheduleConflict, "relation_type" | "source_name" | "days" | "buffer_days">,
   target?: string
 ) => {
   const params = {
@@ -116,6 +121,19 @@ export const describeConflict = (
     successor: target ?? "",
   };
   const sentence = (alone: string, named: string) => localText(target ? named : alone, params);
+  // In the right order, but closer together than planned
+  if (buffer_days > 0 && days < (relation_type === "start_before" || relation_type === "finish_before" ? 1 : 0))
+    return buffer_days === 1
+      ? sentence(
+          "There is less than the planned buffer of one day after “{predecessor}”.",
+          "Between “{predecessor}” and “{successor}” there is less than the planned buffer of one day."
+        )
+      : localText(
+          target
+            ? "Between “{predecessor}” and “{successor}” there are fewer than the {count} planned buffer days."
+            : "There are fewer than the {count} planned buffer days after “{predecessor}”.",
+          { ...params, count: buffer_days }
+        );
   if (relation_type === "start_before")
     return days === 1
       ? sentence(
@@ -157,6 +175,7 @@ export const describeRelationConflict = (relation: TTimelineRelation, isTargetNa
     {
       relation_type: relation.relation_type,
       source_name: relation.source_name,
+      buffer_days: relation.buffer_days,
       days:
         relation.source_date && relation.target_date ? getDaysBetween(relation.target_date, relation.source_date) : 0,
     },

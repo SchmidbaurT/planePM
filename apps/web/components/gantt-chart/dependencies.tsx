@@ -13,10 +13,12 @@ import { localText, useTranslation } from "@plane/i18n";
 import type { TTimelineRelation } from "@plane/types";
 import {
   describeRelationConflict,
+  getDaysBetween,
   getDependencyPath,
   getRelationGroup,
   isOrderRelation,
 } from "@/helpers/timeline-dependencies";
+import { describeBuffer } from "@/helpers/deadline";
 import type { TBarPosition, TRelationGroup } from "@/helpers/timeline-dependencies";
 import { useProjectRelations } from "@/hooks/use-project-relations";
 import { useTimeLineChartStore } from "@/hooks/use-timeline-chart";
@@ -102,12 +104,16 @@ export const TimelineDependencies = observer(function TimelineDependencies(props
     let group = getRelationGroup(edge);
     // The bars already show the new dates while one is being dragged, the server does not know them yet
     if (group !== "blocked" && edge.is_active && edge.is_assessable && !source.isInsideOther && !target.isInsideOther) {
+      const wait =
+        edge.source_date && edge.source_date_with_buffer
+          ? getDaysBetween(edge.source_date, edge.source_date_with_buffer) * dayWidth
+          : 0;
       const isConflict =
         edge.relation_type === "start_before"
-          ? target.left < source.left
+          ? target.left < source.left + wait
           : edge.relation_type === "finish_before"
-            ? target.right < source.right
-            : target.left < source.right;
+            ? target.right < source.right + wait
+            : target.left < source.right + wait;
       group = isConflict ? "conflict" : "planned";
     }
     // A work item that ends together with its parent leaves the bar at its end, like any other
@@ -233,7 +239,9 @@ export const TimelineDependencies = observer(function TimelineDependencies(props
           const title =
             group === "conflict" && edge.date_conflict
               ? describeRelationConflict(edge, true)
-              : `${edge.source_name} → ${edge.target_name}`;
+              : [`${edge.source_name} → ${edge.target_name}`, describeBuffer(edge.buffer_days)]
+                  .filter(Boolean)
+                  .join(" · ");
           return (
             <g
               key={edge.id}

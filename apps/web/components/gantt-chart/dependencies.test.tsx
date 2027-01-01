@@ -62,6 +62,8 @@ const relation: TTimelineRelation = {
   date_conflict: true,
   is_assessable: true,
   is_blocking: false,
+  buffer_days: 0,
+  source_date_with_buffer: null,
   is_active: true,
 };
 const planned: TTimelineRelation = { ...relation, target_date: "2026-10-11", date_conflict: false };

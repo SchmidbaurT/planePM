@@ -496,6 +496,8 @@ if LIVE_BASE_URL and not is_valid_url(LIVE_BASE_URL):
 LIVE_BASE_PATH = os.environ.get("LIVE_BASE_PATH", "/live/")
 
 LIVE_URL = urljoin(LIVE_BASE_URL, LIVE_BASE_PATH) if LIVE_BASE_URL else None
+# Where this server itself reaches the live server. Its public address is often not reachable from in here.
+LIVE_INTERNAL_URL = os.environ.get("LIVE_INTERNAL_URL") or LIVE_URL
 # Shared secret for server-to-server calls to the live server
 LIVE_SERVER_SECRET_KEY = os.environ.get("LIVE_SERVER_SECRET_KEY")
 

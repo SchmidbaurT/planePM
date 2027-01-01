@@ -7,12 +7,14 @@
 import { useState } from "react";
 import { observer } from "mobx-react";
 import { useParams } from "next/navigation";
-import { CheckCircle2, Circle, Pencil } from "lucide-react";
+import { CheckCircle2, Circle, FileText, Pencil } from "lucide-react";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { localText } from "@plane/i18n";
 import { cn, renderFormattedDate } from "@plane/utils";
+import { CustomerPlanDialog } from "@/components/customer-plan/dialog";
 import { CustomerLogo } from "@/components/customers/customer-logo";
 import { getDetailLabel, getProjectKindLabel, getRalColor } from "@/helpers/project-details";
+import { getKindIcon } from "@/helpers/project-symbol";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { useUserPermissions } from "@/hooks/store/user";
 import { ProjectDetailsDialog } from "./details-dialog";
@@ -25,6 +27,7 @@ export const ProjectHead = observer(function ProjectHead() {
   const { getProfile, getCustomerOf, isLoaded } = useProjectProfile();
   const { allowPermissions } = useUserPermissions();
   const [isOpen, setIsOpen] = useState(false);
+  const [isPlanOpen, setIsPlanOpen] = useState(false);
   if (!isLoaded || !id) return null;
   const profile = getProfile(id);
   const customer = getCustomerOf(id);
@@ -35,6 +38,7 @@ export const ProjectHead = observer(function ProjectHead() {
     id
   );
   const color = getRalColor(profile.color_ral);
+  const KindIcon = getKindIcon(profile.kind);
   const facts = [
     { field: "number_switchgear", label: localText("Switchgear"), value: profile.number_switchgear },
     { field: "number_systems", label: localText("Systems engineering"), value: profile.number_systems },
@@ -45,17 +49,32 @@ export const ProjectHead = observer(function ProjectHead() {
   const isEmpty = !customer && facts.length === 0 && !profile.approved_at;
   if (isEmpty && !isEditable) return null;
 
+  const planButton = isEditable && (
+    <button
+      type="button"
+      className="flex shrink-0 items-center gap-1.5 rounded-sm border border-subtle px-2 py-1 font-medium whitespace-nowrap hover:bg-layer-1"
+      title={localText("Schedule for the customer")}
+      onClick={() => setIsPlanOpen(true)}
+    >
+      <FileText size={13} className="text-tertiary" />
+      {localText("PDF for the customer")}
+    </button>
+  );
+
   return (
     <>
       <div className="hidden shrink-0 items-center gap-4 border-b border-subtle bg-surface-1 px-5 py-1.5 text-12 md:flex">
         {isEmpty ? (
-          <button
-            type="button"
-            className="py-1 text-tertiary hover:text-accent-primary"
-            onClick={() => setIsOpen(true)}
-          >
-            {localText("+ Add customer, project numbers and colour")}
-          </button>
+          <>
+            <button
+              type="button"
+              className="flex-1 py-1 text-left text-tertiary hover:text-accent-primary"
+              onClick={() => setIsOpen(true)}
+            >
+              {localText("+ Add customer, project numbers and colour")}
+            </button>
+            {planButton}
+          </>
         ) : (
           <>
             <div className="flex min-w-0 flex-1 items-center gap-x-4 overflow-hidden">
@@ -71,7 +90,8 @@ export const ProjectHead = observer(function ProjectHead() {
                   className="flex shrink-0 items-center gap-1.5 whitespace-nowrap"
                   title={[getDetailLabel(field), value, note].filter(Boolean).join(" · ")}
                 >
-                  {label && <span className="hidden text-tertiary xl:inline">{label}</span>}
+                  {label && <span className="hidden text-tertiary min-[1400px]:inline">{label}</span>}
+                  {field === "kind" && KindIcon && <KindIcon className="size-4 text-tertiary" aria-hidden="true" />}
                   {field === "color_ral" && color && (
                     <span className="size-3 rounded-xs border border-strong" style={{ backgroundColor: color }} />
                   )}
@@ -91,6 +111,7 @@ export const ProjectHead = observer(function ProjectHead() {
                 ? localText("Approved on {date}", { date: renderFormattedDate(profile.approved_at) ?? "" })
                 : localText("Approval open")}
             </span>
+            {planButton}
             <button
               type="button"
               className="flex size-7 shrink-0 items-center justify-center rounded-sm text-tertiary hover:bg-layer-1 hover:text-primary"
@@ -103,6 +124,7 @@ export const ProjectHead = observer(function ProjectHead() {
           </>
         )}
       </div>
+      {isPlanOpen && <CustomerPlanDialog workspaceSlug={slug} projectId={id} onClose={() => setIsPlanOpen(false)} />}
       {isOpen && (
         <ProjectDetailsDialog
           workspaceSlug={slug}

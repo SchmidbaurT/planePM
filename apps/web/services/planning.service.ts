@@ -8,6 +8,7 @@ import { API_BASE_URL } from "@plane/constants";
 import { sortBy } from "lodash-es";
 import type {
   TDateChangeMode,
+  TExternalWork,
   TPortfolioDetail,
   TPortfolioResponse,
   TProjectOverviewPreferences,
@@ -72,6 +73,24 @@ class PlanningService extends APIService {
       })
     ).data;
   }
+  async externalWork(workspace: string, projectId: string, issueId: string): Promise<TExternalWork> {
+    return (await this.get(`${this.root(workspace)}/projects/${projectId}/issues/${issueId}/external/`)).data;
+  }
+  async saveExternalWork(
+    workspace: string,
+    projectId: string,
+    issueId: string,
+    data: Partial<TExternalWork>
+  ): Promise<TExternalWork> {
+    return (await this.patch(`${this.root(workspace)}/projects/${projectId}/issues/${issueId}/external/`, data)).data;
+  }
+  /** The number of every work item of the project, by id */
+  async outlineNumbers(workspace: string, projectId: string): Promise<Record<string, string>> {
+    return (await this.get(`${this.root(workspace)}/projects/${projectId}/outline-numbers/`)).data;
+  }
+  async suppliers(workspace: string): Promise<string[]> {
+    return (await this.get(`${this.root(workspace)}/suppliers/`)).data;
+  }
   async portfolio(workspace: string, filters: Record<string, string>): Promise<TPortfolioResponse> {
     return (await this.get(`${this.root(workspace)}/portfolio/`, { params: filters })).data;
   }
@@ -97,6 +116,9 @@ class PlanningService extends APIService {
       } while (cursor !== null);
     }
     return [...result.values()];
+  }
+  async saveBuffer(workspace: string, relationId: string, buffer_days: number): Promise<void> {
+    await this.patch(`${this.root(workspace)}/relations/${relationId}/buffer/`, { buffer_days });
   }
   async settings(workspace: string, projectId: string): Promise<{ date_change: TDateChangeMode }> {
     return (await this.get(`${this.root(workspace)}/projects/${projectId}/planning-settings/`)).data;

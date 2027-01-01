@@ -10,7 +10,7 @@ import { AlertTriangle, Check } from "lucide-react";
 import { localText } from "@plane/i18n";
 import type { TPortfolioMilestone } from "@plane/types";
 import { cn, renderFormattedDate } from "@plane/utils";
-import { getCountdown, getKindLabel, getWeekLabel, toLocalISODate } from "@/helpers/deadline";
+import { describeDeliveryBuffer, getCountdown, getKindLabel, getWeekLabel, toLocalISODate } from "@/helpers/deadline";
 import { getMonths, getPosition, getWeeks } from "@/helpers/milestone-axis";
 import type { TAxis } from "@/helpers/milestone-axis";
 import type { TMilestoneReason, TMilestoneState } from "@/services/project/milestone.service";
@@ -78,7 +78,7 @@ export const getPeriodLabel = ({ target_date, end_date }: Pick<TPortfolioMilesto
 export const getSummary = (
   milestone: Pick<
     TPortfolioMilestone,
-    "name" | "kind" | "target_date" | "end_date" | "completed_at" | "state" | "reasons"
+    "name" | "kind" | "target_date" | "end_date" | "completed_at" | "buffer" | "state" | "reasons"
   >
 ) =>
   [
@@ -87,6 +87,7 @@ export const getSummary = (
     milestone.state === "reached"
       ? getStateLabel("reached")
       : `${getStateLabel(milestone.state)} · ${getCountdown(milestone, toLocalISODate(new Date()))}`,
+    ...(milestone.buffer ? [describeDeliveryBuffer(milestone.buffer)] : []),
     ...milestone.reasons.map(describeReason),
   ].join("\n");
 

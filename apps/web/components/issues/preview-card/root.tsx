@@ -51,6 +51,7 @@ export const WorkItemPreviewCard = observer(function WorkItemPreviewCard(props: 
           variant="secondary"
           projectId={projectId}
           projectIdentifier={projectIdentifier}
+          numberOf={workItem.id}
           issueSequenceId={workItem.sequence_id}
           issueTypeId={workItem.type_id}
         />

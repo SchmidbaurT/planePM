@@ -65,8 +65,9 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   state: "state_id",
   "state_detail.group": "state_group" as keyof IIssue, // state_detail.group is only being used for state_group display,
   priority: "priority",
-  // phases are not shown on published boards
+  // phases and who does the work are not shown on published boards
   phase: "phase_id" as keyof IIssue,
+  execution: "execution" as keyof IIssue,
   labels: "label_ids",
   created_by: "created_by",
   assignees: "assignee_ids",

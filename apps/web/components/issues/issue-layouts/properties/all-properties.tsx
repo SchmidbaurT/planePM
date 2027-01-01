@@ -8,6 +8,7 @@ import type { ComponentProps, ReactNode, SyntheticEvent } from "react";
 import { useCallback, useMemo } from "react";
 import { xor } from "lodash-es";
 import { observer } from "mobx-react";
+import { Truck } from "lucide-react";
 import { useParams } from "next/navigation";
 // icons
 import {
@@ -24,7 +25,7 @@ import {
   TrendUpOutline,
 } from "@makeplane/propel/icons";
 // i18n
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { Icon } from "@makeplane/propel/components/icon";
 import { LabelPropertyIcon, PriorityIcon, StateGroupIcon } from "@plane/blocks/icons";
 import type { DateRangeValue } from "@plane/blocks/property-select";
@@ -53,6 +54,7 @@ import { MemberSelect } from "@/components/dropdowns/member/member-select";
 import { ModuleSelect } from "@/components/dropdowns/module/module-select";
 import { PrioritySelect } from "@/components/dropdowns/priority/priority-select";
 import { StateSelect } from "@/components/dropdowns/state/state-select";
+import { ExecutionSelect } from "@/components/external-work/execution-select";
 import { PhaseSelect } from "@/components/phases/phase-select";
 import { ProgressSelect } from "@/components/issues/progress/progress-select";
 import { formatProgress, getShownProgress } from "@/helpers/issue-progress";
@@ -331,6 +333,26 @@ export const IssueProperties = observer(function IssueProperties(props: IIssuePr
         preview: phase?.name ?? none,
         disabled: isReadOnly,
         editor: ({ onEditorClose }) => renderPhase(getPropertyEditorProps(onEditorClose)),
+      },
+    });
+  }
+
+  // who does the work, only shown where it is not done in the own company
+  if (isShown("execution") && !isEpic && issue.execution === "external") {
+    const renderExecution = (extra: TPropertyEditorProps) => (
+      <ExecutionSelect issue={issue} onChange={handleProgress} disabled={isReadOnly} variant="pill-md" {...extra} />
+    );
+    entries.push({
+      key: "execution",
+      hidePriority: getWorkItemPropertyHidePriority("execution"),
+      measureKey: issue.supplier || localText("External"),
+      chip: chipShell(renderExecution({ tooltip: true })),
+      menuRow: {
+        icon: <Icon icon={Truck} />,
+        label: t("planning.execution"),
+        preview: issue.supplier || localText("External"),
+        disabled: isReadOnly,
+        editor: ({ onEditorClose }) => renderExecution(getPropertyEditorProps(onEditorClose)),
       },
     });
   }

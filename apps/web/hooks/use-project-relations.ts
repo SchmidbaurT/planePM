@@ -30,3 +30,18 @@ export const useDateConflicts = (projectId: string | null | undefined): TTimelin
   const { data } = useProjectRelations(workspaceSlug?.toString(), projectId ? [projectId] : []);
   return data?.filter((relation) => getRelationGroup(relation) === "conflict") ?? NONE;
 };
+
+/** The order of two work items, if there is one */
+export const usePlannedRelation = (
+  workspaceSlug: string,
+  projectId: string | null | undefined,
+  issueId: string,
+  otherId: string
+) => {
+  const { data } = useProjectRelations(workspaceSlug, projectId ? [projectId] : []);
+  return data?.find(
+    ({ source_id, target_id, relation_type }) =>
+      ["finish_to_start", "start_before", "finish_before"].includes(relation_type) &&
+      ((source_id === issueId && target_id === otherId) || (source_id === otherId && target_id === issueId))
+  );
+};

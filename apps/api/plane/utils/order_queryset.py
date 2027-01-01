@@ -4,6 +4,7 @@
 
 from django.db.models import Case, CharField, Min, Value, When
 
+from plane.utils.outline_numbers import with_outline_position
 from plane.utils.progress import with_own_fields
 
 # Custom ordering for priority and state
@@ -34,6 +35,8 @@ ISSUE_ORDER_BY_ALLOWLIST = frozenset({
     "issue_module__module__name",
     "progress",
     "phase_order",
+    "outline_number",
+    "execution",
 })
 
 # IntakeIssue queryset — fields are prefixed with `issue__` for the join.
@@ -109,6 +112,7 @@ ISSUE_GROUP_BY_ALLOWLIST = frozenset({
     "issue_module__module_id",
     "cycle_id",
     "phase_id",
+    "execution",
     "project_id",
     "created_by",
     "target_date",
@@ -202,8 +206,11 @@ def order_issue_queryset(issue_queryset, order_by_param="-created_at"):
             "-created_at",
         )
         order_by_param = "-min_values" if order_by_param.startswith("-") else "min_values"
+    elif order_by_param.lstrip("-") == "outline_number":
+        order_by_param = order_by_param.replace("outline_number", "outline_position")
+        issue_queryset = with_outline_position(issue_queryset).order_by(order_by_param, "-created_at")
     else:
-        if order_by_param.lstrip("-") in ("progress", "phase_order"):
+        if order_by_param.lstrip("-") in ("progress", "phase_order", "execution"):
             issue_queryset = with_own_fields(issue_queryset)
         # If the order_by_param is created_at, then don't add the -created_at
         if "created_at" in order_by_param:

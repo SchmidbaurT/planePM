@@ -12,7 +12,7 @@ import useSWR, { useSWRConfig } from "swr";
 import { Pencil, Plus, Trash2, Wrench } from "lucide-react";
 import { Button } from "@makeplane/propel/components/button";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TIssue, TResourceRequirement, TWorkspaceResource } from "@plane/types";
 import { planningInputClass } from "@/components/project/view-controls";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
@@ -208,6 +208,7 @@ export const IssueResources = observer(function IssueResources({
   startDate,
   endDate,
   stateGroup,
+  isExternal = false,
   disabled,
 }: {
   workspace: string;
@@ -216,6 +217,7 @@ export const IssueResources = observer(function IssueResources({
   startDate: string | null;
   endDate: string | null;
   stateGroup?: string;
+  isExternal?: boolean;
   disabled: boolean;
 }) {
   const { t } = useTranslation();
@@ -245,12 +247,12 @@ export const IssueResources = observer(function IssueResources({
   const [draft, setDraft] = useState<TResourceRequirement[] | null>(null);
   const [writeError, setWriteError] = useState<unknown>();
   const [busy, setBusy] = useState(false);
-  const submit = async () => {
-    if (draft === null) return;
+  const submit = async (requirements = draft) => {
+    if (requirements === null) return;
     setBusy(true);
     setWriteError(undefined);
     try {
-      const saved = await planningService.saveRequirements(workspace, projectId, issueId, draft);
+      const saved = await planningService.saveRequirements(workspace, projectId, issueId, requirements);
       await mutate(saved, { revalidate: false });
       await invalidate(
         (key) => Array.isArray(key) && key[1] === workspace && ["portfolio", "resource-availability"].includes(key[0])
@@ -288,6 +290,21 @@ export const IssueResources = observer(function IssueResources({
         )}
       </div>
       <PlanningError error={error || writeError} />
+      {isExternal && !!data?.length && draft === null && (
+        <p className="mb-2 text-12 text-warning-primary">
+          {localText("A supplier does this work, but it still takes up our own resources.")}
+          {editable && (
+            <button
+              type="button"
+              className="ml-1 text-accent-primary hover:underline"
+              disabled={busy}
+              onClick={() => void submit([])}
+            >
+              {localText("Release")}
+            </button>
+          )}
+        </p>
+      )}
       {draft !== null ? (
         <form
           onSubmit={(event) => {

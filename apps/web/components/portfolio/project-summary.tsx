@@ -14,6 +14,8 @@ import { MilestoneKindIcon } from "@/components/gantt-chart/deadlines";
 import { describeReason } from "@/components/milestones/axis";
 import { PhaseBadge } from "@/components/phases/phase-badge";
 import { getCountdown, getShortCountdown, getUrgency, toLocalISODate } from "@/helpers/deadline";
+import { getProjectKindLabel } from "@/helpers/project-details";
+import { getKindIcon, isKindLogo } from "@/helpers/project-symbol";
 import { usePhase } from "@/hooks/store/use-phase";
 import { useProject } from "@/hooks/store/use-project";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
@@ -30,15 +32,20 @@ export const describeTaskReason = ({ kind, count }: TTaskReason): string => {
   return count === 1 ? localText("1 task is blocked") : localText("{count} tasks are blocked", { count });
 };
 
+type TMilestoneProblem = Extract<TProjectHealth["reasons"][number], { name: string }>;
+
+export const describeMilestoneReason = ({ kind, name, reason }: TMilestoneProblem): string => {
+  if (kind === "milestone_overdue") return localText("“{name}” is overdue", { name });
+  if (kind === "buffer_used") return localText("The buffer before “{name}” is used up.", { name });
+  return [localText("“{name}” is at risk", { name }), reason && describeReason(reason)].filter(Boolean).join(": ");
+};
+
 const describeHealth = ({ level, reasons }: TProjectHealth): string => {
   if (level === "done") return localText("Everything is done");
   if (level === "green") return localText("Everything is on schedule");
   return reasons
     .map((item) => {
-      if ("name" in item)
-        return item.kind === "milestone_overdue"
-          ? localText("“{name}” is overdue", { name: item.name })
-          : `${localText("“{name}” is at risk", { name: item.name })}: ${item.reason ? describeReason(item.reason) : ""}`;
+      if ("name" in item) return describeMilestoneReason(item);
       return describeTaskReason(item);
     })
     .join("\n");
@@ -78,7 +85,8 @@ export const ProjectSummary = observer(function ProjectSummary({
   const today = toLocalISODate(new Date());
   // The logo of the customer comes with the project from the store
   const logo = getProjectById(project.id)?.logo_props;
-  const { number_switchgear, number_systems, approved_at } = getProfile(project.id);
+  const { number_switchgear, number_systems, approved_at, kind } = getProfile(project.id);
+  const KindIcon = getKindIcon(kind);
   const phase = getPhaseById(project.current_phase_id);
   const delivery = project.next_delivery;
   const numbers = [number_switchgear, number_systems].filter(Boolean);
@@ -89,6 +97,7 @@ export const ProjectSummary = observer(function ProjectSummary({
       aria-label={project.name}
       title={[
         project.name,
+        kind && getProjectKindLabel(kind),
         getCustomerOf(project.id)?.name,
         ...numbers,
         phase && localText("Current phase: {name}", { name: phase.name }),
@@ -105,6 +114,9 @@ export const ProjectSummary = observer(function ProjectSummary({
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate font-medium">{project.name}</span>
+          {KindIcon && !isKindLogo(logo) && (
+            <KindIcon className="size-3.5 shrink-0 text-tertiary" aria-label={getProjectKindLabel(kind)} />
+          )}
           {approved_at && <CheckCircle2 size={12} className="shrink-0 text-success-primary" />}
         </span>
         <span className="flex items-center gap-1.5 text-11 text-tertiary">

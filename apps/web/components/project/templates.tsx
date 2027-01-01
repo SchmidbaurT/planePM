@@ -19,10 +19,11 @@ import {
   DialogTitle,
 } from "@makeplane/propel/components/dialog";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import type { TProject, TProjectTemplate } from "@plane/types";
 import { useUser, useUserPermissions } from "@/hooks/store/user";
 import { projectTemplateService } from "@/services/project/project-template.service";
+import { TemplatePreview } from "./template-preview";
 import { planningInputClass } from "./view-controls";
 import { PlanningError } from "@/components/resources/error";
 import { getResourceConflict } from "@/helpers/planning";
@@ -339,6 +340,10 @@ export const ProjectTemplatePicker = observer(function ProjectTemplatePicker({ w
   const selectedId = watch("template_id");
   const selected = data?.find((template) => template.id === selectedId);
   const [manage, setManage] = useState(false);
+  const [dateField, setDateField] = useState<"template_start_date" | "template_delivery_date">("template_start_date");
+  const isBackwards = dateField === "template_delivery_date";
+  const chosenDate = watch(dateField);
+  const copiesResources = watch("template_copy_resources") ?? true;
   const choose = (id: string) => {
     const template = data?.find((item) => item.id === id);
     setValue("template_id", id || null, { shouldDirty: true });
@@ -407,28 +412,84 @@ export const ProjectTemplatePicker = observer(function ProjectTemplatePicker({ w
               </div>
             ))}
           </dl>
-          <Controller
-            name="template_start_date"
-            control={control}
-            rules={{ required: selected.base_date ? t("planning.template_start_required") : false }}
-            render={({ field }) => (
-              <label className="flex max-w-56 flex-col gap-2 text-13">
-                {t("planning.start")}
-                <input
-                  className={planningInputClass}
-                  type="date"
-                  required={!!selected.base_date}
-                  value={field.value ?? ""}
-                  onChange={field.onChange}
-                  ref={field.ref}
-                  disabled={isSubmitting}
-                />
-                {errors.template_start_date && (
-                  <span className="text-12 text-danger-primary">{errors.template_start_date.message}</span>
+          {selected.base_date && (
+            <fieldset className="space-y-3">
+              <legend className="sr-only">{localText("Dates of the new project")}</legend>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 text-13">
+                {(
+                  [
+                    ["template_start_date", localText("From the start date")],
+                    ["template_delivery_date", localText("Backwards from the delivery date")],
+                  ] as const
+                ).map(([name, label]) => (
+                  <label key={name} className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="template-direction"
+                      checked={dateField === name}
+                      disabled={isSubmitting}
+                      onChange={() => {
+                        setValue(dateField, null);
+                        setDateField(name);
+                      }}
+                    />
+                    {label}
+                  </label>
+                ))}
+              </div>
+              <Controller
+                key={dateField}
+                name={dateField}
+                control={control}
+                rules={{
+                  required: isBackwards ? localText("Enter the delivery date.") : t("planning.template_start_required"),
+                }}
+                render={({ field }) => (
+                  <label className="flex max-w-56 flex-col gap-2 text-13">
+                    {isBackwards ? localText("Delivery date") : t("planning.start")}
+                    <input
+                      className={planningInputClass}
+                      type="date"
+                      required
+                      value={field.value ?? ""}
+                      onChange={field.onChange}
+                      ref={field.ref}
+                      disabled={isSubmitting}
+                    />
+                    {errors[dateField] && (
+                      <span className="text-12 text-danger-primary">{errors[dateField]?.message}</span>
+                    )}
+                  </label>
                 )}
-              </label>
-            )}
-          />
+              />
+              {/* While a year is typed in the first digits are a date as well */}
+              {chosenDate && chosenDate >= "2000" && (
+                <TemplatePreview
+                  workspace={workspace}
+                  templateId={selected.id}
+                  dates={isBackwards ? { template_delivery_date: chosenDate } : { template_start_date: chosenDate }}
+                  hasResources={copiesResources}
+                />
+              )}
+            </fieldset>
+          )}
+          {selected.counts.requirements > 0 && (
+            <Controller
+              name="template_copy_resources"
+              control={control}
+              render={({ field }) => (
+                <label className="flex items-center gap-2 text-13">
+                  <input
+                    type="checkbox"
+                    checked={field.value ?? true}
+                    disabled={isSubmitting}
+                    onChange={field.onChange}
+                  />
+                  {localText("Book the resources of the template")}
+                </label>
+              )}
+            />
+          )}
           <Controller
             name="template_copy_assignees"
             control={control}

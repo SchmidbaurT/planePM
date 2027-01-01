@@ -8,6 +8,7 @@ import { action, makeObservable, observable, runInAction } from "mobx";
 import { setToast } from "@plane/blocks/toast";
 import { localText } from "@plane/i18n";
 import type { TDateUpdate, TScheduleItem, TScheduleRequest, TScheduleResult } from "@plane/types";
+import { describeUsedBuffer } from "@/helpers/deadline";
 import { describeConflict } from "@/helpers/timeline-dependencies";
 import { IssueService } from "@/services/issue";
 import type { RootStore } from "./root.store";
@@ -126,13 +127,18 @@ export class ScheduleStore {
         : result.deliveries.map(({ name, days }) =>
             localText("The end is now {count} days after “{name}”.", { count: days, name })
           );
+      const buffers = decision
+        ? []
+        : result.buffers
+            .filter(({ name }) => !result.deliveries.some((delivery) => delivery.name === name))
+            .map(describeUsedBuffer);
       setToast({
         type: deliveries.length > 0 ? "warning" : "success",
         title:
           count === 1
             ? localText("One dependent task moved as well")
             : localText("{count} dependent tasks moved as well", { count }),
-        message: deliveries.join(" "),
+        message: [...deliveries, ...buffers].join(" "),
         actionItems: [{ label: localText("Undo"), onClick: () => void this.undo(workspaceSlug, projectId, moved) }],
       });
       return;
@@ -150,7 +156,12 @@ export class ScheduleStore {
     const conflicts = result.conflicts.filter(({ source_id, target_id }) =>
       updates.some(({ id }) => id === source_id || id === target_id)
     );
-    if (conflicts.length === 0) return;
+    if (conflicts.length === 0) {
+      // Late is said by the milestone itself, the buffer is easily overlooked
+      const buffer = result.deliveries.length === 0 && result.buffers.at(0);
+      if (buffer) setToast({ type: "info", title: localText("Buffer used"), message: describeUsedBuffer(buffer) });
+      return;
+    }
     setToast({
       type: "warning",
       title: localText("Date conflict"),

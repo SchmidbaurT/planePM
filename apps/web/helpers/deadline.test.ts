@@ -5,7 +5,15 @@
  */
 
 import { describe, expect, it, vi } from "vitest";
-import { getCountdown, getNextDeadlines, getShortCountdown, getUrgency, getWeekLabel } from "./deadline";
+import {
+  describeDeliveryBuffer,
+  getBufferLevel,
+  getCountdown,
+  getNextDeadlines,
+  getShortCountdown,
+  getUrgency,
+  getWeekLabel,
+} from "./deadline";
 
 vi.mock("@plane/i18n", () => ({
   localText: (text: string, params: Record<string, string | number> = {}) =>
@@ -51,5 +59,18 @@ describe("time until a deadline", () => {
     expect(
       getNextDeadlines([later, commissioning, reached, delivery, { ...delivery, kind: "visit" as const }])
     ).toEqual([delivery, commissioning]);
+  });
+});
+
+describe("buffer before a delivery", () => {
+  it.each([
+    [null, "enough", "Buffer: 10 days, no linked tasks"],
+    [0, "enough", "Buffer: 10 days, all free"],
+    [5, "enough", "Buffer: 10 days, 5 used"],
+    [6, "low", "Buffer: 10 days, 6 used"],
+    [10, "empty", "Buffer: 10 days, used up"],
+  ])("with %s days used", (used, level, text) => {
+    expect(getBufferLevel({ days: 10, used })).toBe(level);
+    expect(describeDeliveryBuffer({ days: 10, used })).toBe(text);
   });
 });

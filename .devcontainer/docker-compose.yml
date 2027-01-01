@@ -32,6 +32,8 @@ x-api: &api
     ADMIN_BASE_URL: ${ADRESSE}
     SPACE_BASE_URL: ${ADRESSE}
     LIVE_BASE_URL: ${ADRESSE}
+    # Die Adresse oben ist aus dem Container heraus nicht erreichbar.
+    LIVE_INTERNAL_URL: http://live:3100/live
     # GitHub leitet Anfragen im Codespace als "localhost" weiter. Ohne diese
     # beiden Einträge scheitert die Anmeldung mit "CSRF Verification Failed".
     CORS_ALLOWED_ORIGINS: ${ADRESSE},https://localhost:8080,http://localhost:8080

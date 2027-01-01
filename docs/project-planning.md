@@ -56,6 +56,29 @@ Milestones are drawn in the row of their project. **Milestones** in the header o
 
 The overview needs the same number of database queries for any number of projects.
 
+## Meeting
+
+**Meeting** in the sidebar is for the weekly meeting about all projects. Members and admins of the workspace can use it, guests can not. Everyone only sees the projects they belong to.
+
+**At a glance** has all projects in one table, the most critical one first, and below it everything that has to be talked about. The traffic lights and what is overdue, blocked or too early come from the project overview. The meeting adds:
+
+- external work that is late or comes back after the next task is to start,
+- a buffer of which more than half is used,
+- decisions of earlier meetings that are overdue,
+- what is missing in the plan: no delivery date, tasks that start within 14 days and nobody is responsible for, tasks without any date.
+
+**Go through the projects** shows one after the other, with what has changed since the last meeting, the next 14 days, topics, decisions, and notes.
+
+- **Topics** can be entered at any time. They come up in every meeting until they are ticked off.
+- **Decisions** are tasks of the project with a person and a date. They are marked as decided in a meeting: they do not count for the progress of the project, are not copied into templates, and never appear in the schedule for the customer.
+- **Notes** can be written by the project lead before the meeting. They are saved by themselves.
+
+**Close** writes the minutes and keeps the dates and the progress of all projects to compare the next meeting with. The minutes never change afterwards. Nothing that is still open gets lost, it is there again in the next meeting. If it was closed by mistake, the last meeting can be opened again as long as nothing has been written down for the next one.
+
+**PDF** is a handout before the meeting, and the minutes afterwards. It is only meant for the company. Like the schedule for the customer it needs the live server.
+
+Migration `schmidbaur.0011_meetings` adds four tables. Removing it deletes all minutes, topics, and the marks of decisions, but not the tasks themselves.
+
 ## Customers
 
 **Customers** in the sidebar lists the customers of the workspace with their SAP number, contact person, logo, and projects. Members edit it, guests only ever get the name and logo of customers whose projects they can see. A customer with projects cannot be deleted, only set to inactive; it stays with its projects then but is not offered for new ones.
@@ -71,6 +94,68 @@ A line below the header of **Work items** and **Project plan** shows the custome
 Numbers are texts, so leading zeros stay. Each of the two number fields is unique within the workspace, whatever the case. When a number is taken, the message names the other project only to those who can see it. The search for projects finds numbers and customers as well.
 
 An approval gets its time and person from the server, never from the browser. Taking it back removes both. Every change to the details is kept with its time and person in the history of the dialog, where it cannot be edited.
+
+## Buffers
+
+There are two kinds, both in working days of the work calendar:
+
+- **Between two work items.** A planned order (finish to start, start to start, finish to finish) can have a buffer, for paint to dry for example. It is set at the relation, on the page of a work item or in the overview of the dependencies. The successor may only begin when the buffer has passed. When it is raised, the same question about the work items after it comes up as for any other change of dates. "Blocked by" has no buffer, as it says what is in the way right now.
+- **Before a delivery.** A milestone of the kind _delivery_ can keep days free before its date. The timelines show them striped, and shaded as far as the work already takes them. The last day of the open work items that are linked to the delivery, or are below one that is, decides how much is used. Without linked work items nobody can know, and the page says so.
+
+With less than half of it left the buffer is shown in orange, used up in red. A used up buffer makes the traffic light of the project yellow, only a work item that ends after the delivery makes it red. Moving a work item says how much is left when it takes from the buffer.
+
+## Numbers
+
+- Every work item has a number that says where it stands in the project: 1, 2, 3 for the main tasks in the order of their phases, 1.1 and 1.2 for the parts of the first one, 1.2.1 below that.
+- The number is shown in front of the ID. Both can be hidden with the displayed properties of a list. Where there is little room, as in the timeline, only the number is shown and the ID is in its tooltip.
+- Numbers change when work items are moved, added, deleted or archived, there are never gaps. For something that has to stay the same, like a link or a reference in a letter, the ID is there. It never changes.
+- The search finds both: `1.2` finds the work items with this number, `12` those with this number or ID.
+- Lists can be sorted by number, 1.10 comes after 1.9.
+
+The numbers are not saved but worked out from the parents, phases and order (`plane/utils/outline_numbers.py`), so nothing can get out of step. `GET /api/workspaces/<slug>/projects/<id>/outline-numbers/` returns those of a project.
+
+## Templates and symbols
+
+- A project can be saved as a template with its plan: phases, work items with their parts, dependencies and buffers, milestones with their kind, resources, which work is external, and the kind of project. Progress, customer, approval, project numbers, suppliers and order numbers are left out, and so is what is blocked at the moment.
+- A new project is planned from its start date or backwards from the delivery date. Every work item keeps its duration and its distance to the others in working days of the calendar, so nothing falls on a weekend or a holiday. The delivery stays on the day that was entered.
+- Before anything is created the dialog shows the phases and milestones with their new dates, whether the project would have had to start already, and which resources are booked at that time. The resources of the template can be left out.
+- The target dates of the phases are those of the new plan, not of the old project.
+- Changing or deleting a template changes no project. Templates that were saved before all this can still be used.
+- Cycles are switched off in new projects, as before. They can be switched on for each project, and nothing changes where they are in use.
+- There are symbols for containers, crane cabins and control cabinets in the list of icons, found by these words. A new project gets the one of its kind until someone chooses another symbol. Where the logo of the customer is shown, the kind is a small symbol next to the name.
+
+`GET /api/workspaces/<slug>/project-templates/<id>/preview/?template_start_date=…` or `?template_delivery_date=…` returns the preview.
+
+## External work
+
+- Every work item is either internal (the default, also for everything from before) or external, which means that a supplier does it. This is set on the page of the work item, in the form for new ones, in the table, or by moving it in a board grouped by execution. It can be filtered, grouped and sorted by.
+- For external work the supplier, the order number, the day it is sent and the day it is expected back can be entered. All of them are optional. Suppliers that have been used before are suggested.
+- In lists and boards external work shows the name of the supplier, in timelines its bar has thin stripes and a lorry.
+- External work does not need the own machines. When a work item with booked resources becomes external, a question comes up whether to release them. If they are kept, the page of the work item says so. Work that is taken back in-house has to be booked again, with the usual check of the capacity.
+- When it is expected back later than a dependent work item starts (including the buffer between the two), the page of the work item names the ones that have to wait.
+- The details stay when a work item becomes internal again and are back when it goes to a supplier once more.
+- The home page has a list of the external work from all projects: overdue is what is past its due date or should have been back.
+
+`GET` and `PATCH /api/workspaces/<slug>/projects/<id>/issues/<id>/external/` read and save the details, `GET /api/workspaces/<slug>/suppliers/` lists the suppliers. `execution` itself is a field of the work item, also in the public API.
+
+## Schedule for the customer
+
+**Customer PDF** in the line with the project details creates a schedule that can be given to the customer. Members and admins of the project can do that, guests can not.
+
+It has a first page with the delivery date, the state of the project and its technical data, the plan as bars with calendar weeks, a list of all dates, and the changes from one revision to the next. The size is A4 or A3, the language German or English. In English only the names of the standard phases and of common milestones are translated, whatever someone has typed in stays as it is.
+
+- **Look at the draft** opens the document with a watermark. Nothing is saved.
+- **Release** saves the file as the next revision: A, B, ... Z, AA. It never changes afterwards, whatever happens to the project. Which dates are different from the last revision is found out and written into the document, the reason is entered by hand.
+- The next document starts with the options of the last one.
+- The dates of a phase come from its tasks, as on the project plan. The agreed period is only used while there are no tasks with dates.
+- A task that holds a whole phase and has its name is not listed again below the phase.
+- Names of milestones that do not fit above the bars are left out there, ordinary ones first. The list of dates always has all of them.
+
+Everything in the document is named one by one in `plane/utils/customer_plan.py`, and the live server refuses fields it does not know. Notes, buffers, suppliers, order numbers, warnings, the agreed periods next to the current ones and all people except the project lead are never in it. Who released a revision is only shown in the app.
+
+The line at the bottom of every page is the same for the whole workspace. Admins enter it in the same dialog.
+
+The API sends the data to the live server, which draws the pages. In the containers it has to know the address in there: set `LIVE_INTERNAL_URL`, for example `http://live:3000/live`. Without it `LIVE_BASE_URL` is used. Migration `schmidbaur.0010_customer_plans` adds two tables, and existing ones stay as they are. Removing it deletes all released schedules.
 
 ## Pages of the phases
 

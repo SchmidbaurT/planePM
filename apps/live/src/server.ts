@@ -21,6 +21,7 @@ import { CONTROLLERS } from "@/controllers";
 import { env } from "@/env";
 // hocuspocus server
 import { HocusPocusServerManager } from "@/hocuspocus";
+import { requireSecretKey } from "@/lib/auth-middleware";
 import { drainCollaborationServer, withinShutdownDeadline } from "@/lib/drain-server";
 import { WS_MAX_PAYLOAD_BYTES } from "@/lib/unauthenticated-socket-guard";
 // redis
@@ -66,7 +67,9 @@ export class Server {
     this.app.use(compression({ level: env.COMPRESSION_LEVEL, threshold: env.COMPRESSION_THRESHOLD }));
     // Logging middleware
     this.app.use(loggerMiddleware);
-    // Body parsing middleware
+    // Body parsing middleware. These two only come from the API, one with the logo of a customer and one with much text.
+    for (const path of ["project-plan-pdf", "meeting-pdf"])
+      this.app.use(`${env.LIVE_BASE_PATH}/${path}`, requireSecretKey, express.json({ limit: "5mb" }));
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
     // cors middleware
