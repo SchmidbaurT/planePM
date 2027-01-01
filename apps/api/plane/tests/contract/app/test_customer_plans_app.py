@@ -255,6 +255,14 @@ class TestRevisions:
             {"name": "a", "kind": "removed", "before": None, "after": None},
         ]
 
+    def test_milestone_of_several_days(self):
+        def schedule(first, last):
+            return {"phases": [], "milestones": [{"id": "m", "name": "m", "date": first, "end_date": last}]}
+
+        before = schedule("2027-03-01", "2027-03-03")
+        assert [item["kind"] for item in get_changes(before, schedule("2027-03-08", "2027-03-10"))] == ["date"]
+        assert [item["kind"] for item in get_changes(before, schedule("2027-03-01", "2027-03-05"))] == ["end"]
+
     def test_draft_leaves_nothing_behind(self, session_client, url, live):
         response = session_client.post(f"{url}preview/", {"options": {}, "reason": "x"}, format="json")
         assert response.status_code == 200

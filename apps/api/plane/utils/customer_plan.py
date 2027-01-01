@@ -239,9 +239,12 @@ def get_changes(before, after):
             if old is None:
                 add(item, "added", new=item["end"] if group == "phases" else item["date"])
                 continue
-            for field, kind in ((first, "start" if group == "phases" else "date"), (last, "end")):
-                if old[field] != item[field]:
-                    add(item, kind, old[field], item[field])
+            has_moved = old[first] != item[first]
+            if has_moved:
+                add(item, "start" if group == "phases" else "date", old[first], item[first])
+            # A milestone of several days has one date for the customer, its end is only worth a line on its own
+            if old[last] != item[last] and not (has_moved and group == "milestones"):
+                add(item, "end", old[last], item[last])
         for item in known.values():
             add(item, "removed")
     return changes

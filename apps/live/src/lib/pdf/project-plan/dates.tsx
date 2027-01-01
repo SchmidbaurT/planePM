@@ -21,7 +21,7 @@ function Row({ cells, isHead }: { cells: TCell[]; isHead?: boolean }) {
       style={{
         flexDirection: "row",
         alignItems: "center",
-        paddingVertical: isHead ? 4 : 3.5,
+        paddingVertical: isHead ? 3.5 : 2.75,
         borderBottomWidth: isHead ? 1 : 0.5,
         borderBottomColor: isHead ? COLOR.ink : COLOR.line,
       }}
@@ -61,7 +61,7 @@ export function Dates({ plan }: { plan: TProjectPlan }) {
     <View>
       <Text style={styles.heading}>{t.dates}</Text>
       {milestones.length > 0 && (
-        <View style={{ marginBottom: 18 }}>
+        <View style={{ marginBottom: 14 }}>
           <Row
             isHead
             cells={[

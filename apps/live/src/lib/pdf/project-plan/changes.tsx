@@ -26,9 +26,11 @@ export function Changes({ plan }: { plan: TProjectPlan }) {
   if (revisions.length === 0) return null;
   const t = getLabels(document.language);
   const format = getFormat(document.language);
+  // A short table stays on one page, a long one needs several
+  const isShort = revisions.length + revisions.flatMap(({ changes }) => changes).length <= 15;
   const columns = { revision: 60, date: 82, reason: 220 };
   return (
-    <View style={{ marginTop: 24 }}>
+    <View style={{ marginTop: 18 }} wrap={!isShort}>
       <Text style={styles.heading} minPresenceAhead={60}>
         {t.history}
       </Text>
