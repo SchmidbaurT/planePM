@@ -170,7 +170,7 @@ export const GanttChartMainContent = observer(function GanttChartMainContent(pro
         entities={{
           [GANTT_SELECT_GROUP]: blockIds ?? [],
         }}
-        disabled={!isBulkOperationsEnabled || isEpic}
+        disabled={!isBulkOperationsEnabled || !enableSelection || isEpic}
       >
         {(helpers) => (
           <>

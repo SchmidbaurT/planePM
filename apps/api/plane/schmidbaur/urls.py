@@ -4,6 +4,7 @@
 
 from django.urls import path
 
+from plane.schmidbaur.bulk_change import BulkChangeEndpoint
 from plane.schmidbaur.customer_plans import (
     CustomerPlanFileEndpoint,
     CustomerPlanPreviewEndpoint,
@@ -88,6 +89,11 @@ urlpatterns = [
         "workspaces/<str:slug>/relations/<uuid:relation_id>/buffer/",
         RelationBufferEndpoint.as_view(),
         name="relation-buffer",
+    ),
+    path(
+        "workspaces/<str:slug>/projects/<uuid:project_id>/bulk-change/",
+        BulkChangeEndpoint.as_view(),
+        name="bulk-change",
     ),
     path(
         "workspaces/<str:slug>/projects/<uuid:project_id>/outline-numbers/",

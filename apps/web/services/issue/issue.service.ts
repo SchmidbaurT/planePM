@@ -5,13 +5,15 @@
  */
 
 // plane imports
-import type { AxiosRequestConfig } from "axios";
+import type { AxiosError, AxiosRequestConfig } from "axios";
 import { mutate } from "swr";
 import { API_BASE_URL } from "@plane/constants";
 import { EIssueServiceType } from "@plane/types";
 import type {
   TIssueParams,
   IIssueDisplayProperties,
+  TBulkChangeRequest,
+  TBulkChangeResult,
   TBulkOperationsPayload,
   TIssue,
   TIssueActivity,
@@ -409,6 +411,16 @@ export class IssueService extends APIService {
       .catch((error) => {
         throw error?.response?.data;
       });
+  }
+
+  /** All of them or none. Not the address above, which only exists in the paid edition of Plane. */
+  async changeSelected(workspaceSlug: string, projectId: string, data: TBulkChangeRequest): Promise<TBulkChangeResult> {
+    try {
+      const response = await this.post(`/api/workspaces/${workspaceSlug}/projects/${projectId}/bulk-change/`, data);
+      return response.data;
+    } catch (error) {
+      throw (error as AxiosError | undefined)?.response?.data;
+    }
   }
 
   async bulkDeleteIssues(

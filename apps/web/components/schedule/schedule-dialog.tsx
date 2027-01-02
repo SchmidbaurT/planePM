@@ -49,8 +49,13 @@ const useResourceName = (workspaceSlug: string, id: string | undefined) => {
   return data?.find((resource) => resource.id === id)?.name;
 };
 
-const describeBooking = (resource: string, day: string | undefined, isOnlyAlone: boolean) => {
+const describeBooking = (resource: string, day: string | undefined, isOnlyAlone: boolean, count: number) => {
   const date = renderFormattedDate(day) ?? "";
+  if (isOnlyAlone && count > 1)
+    return localText("Moving only the selected ones is not possible, {resource} would be booked twice on {date}.", {
+      resource,
+      date,
+    });
   if (isOnlyAlone)
     return localText("“Only this task” is not possible, {resource} would be booked twice on {date}.", {
       resource,
@@ -63,10 +68,12 @@ function Warnings({
   workspaceSlug,
   preview,
   isOwnChange,
+  count,
 }: {
   workspaceSlug: string;
   preview: TScheduleResult;
   isOwnChange: boolean;
+  count: number;
 }) {
   const { deliveries, buffers, conflicts } = preview;
   const conflict = preview.resource_conflict ?? (isOwnChange ? preview.resource_conflict_alone : undefined);
@@ -89,7 +96,7 @@ function Warnings({
       {conflict && (
         <p role="alert" className="flex gap-2 rounded-md bg-danger-subtle p-3 text-13 text-danger-primary">
           <TriangleAlert size={16} className="mt-0.5 shrink-0" />
-          {describeBooking(resource, conflict.date, isOnlyAlone)}
+          {describeBooking(resource, conflict.date, isOnlyAlone, count)}
         </p>
       )}
       {lines.length > 0 && (
@@ -173,7 +180,12 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                   </tbody>
                 </table>
               </div>
-              <Warnings workspaceSlug={workspaceSlug} preview={preview} isOwnChange={isOwnChange} />
+              <Warnings
+                workspaceSlug={workspaceSlug}
+                preview={preview}
+                isOwnChange={isOwnChange}
+                count={question.count}
+              />
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   variant="secondary"
@@ -188,7 +200,11 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label={localText("Only this task")}
+                    label={
+                      question.count > 1
+                        ? localText("Only the {count} selected", { count: question.count })
+                        : localText("Only this task")
+                    }
                     disabled={isBusy || !!preview.resource_conflict_alone}
                     onClick={() => decide("none")}
                   />

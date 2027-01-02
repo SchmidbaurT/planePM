@@ -10,7 +10,7 @@ import { usePathname } from "next/navigation";
 import { Link } from "react-router";
 import useSWR from "swr";
 import { ConfirmDialog } from "@plane/blocks/dialog";
-import { setToast } from "@plane/blocks/toast";
+import { setToast, UNDO_TIMEOUT } from "@plane/blocks/toast";
 import { EUserPermissions, EUserPermissionsLevel } from "@plane/constants";
 import { localText, useTranslation } from "@plane/i18n";
 import type { IBlockUpdateData, IBlockUpdateDependencyData, TIssue } from "@plane/types";
@@ -197,6 +197,7 @@ export const PhasePlanRoot = observer(function PhasePlanRoot({ workspaceSlug, pr
           phase: getPhaseById(phaseId)?.name ?? localText("No phase"),
         }),
         actionItems: [{ label: localText("Undo"), onClick: () => void assign(before).catch(reportError) }],
+        timeout: UNDO_TIMEOUT,
       });
     } catch (failure) {
       reportError(failure);

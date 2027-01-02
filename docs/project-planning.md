@@ -157,6 +157,18 @@ The line at the bottom of every page is the same for the whole workspace. Admins
 
 The API sends the data to the live server, which draws the pages. In the containers it has to know the address in there: set `LIVE_INTERNAL_URL`, for example `http://live:3000/live`. Without it `LIVE_BASE_URL` is used. Migration `schmidbaur.0010_customer_plans` adds two tables, and existing ones stay as they are. Removing it deletes all released schedules.
 
+## Changing several work items
+
+In the list, the table, and the timeline of a project, and in its cycles, modules, and views, a checkbox appears in front of a work item under the mouse. Shift selects everything in between, the checkbox of a heading the whole group. Only what is loaded and shown is selected; the bar at the bottom always says how many that are. Subtasks belong to the selection only if they are opened and ticked themselves, and leave it when they are folded away.
+
+The bar changes state, phase, assignees, dates, and priority. Each choice is saved at once by the rules for a single work item, for all of them or for none: if one cannot be changed, for example because it is blocked, nothing is changed and the message names it. Up to 500 work items can be changed at a time. What is the same already is not saved again, everything else has its own entry in the history.
+
+**Dates** moves by working days, past weekends and days off, or sets a date. What is done or cancelled keeps its dates. What follows from new dates is worked out and asked about like for a single one, see [When dates change](#when-dates-change).
+
+Every change can be undone for 20 seconds, as long as nobody has changed the same again. The exception is finishing a work item that blocked others: they are released for good, so **Undo** is not offered.
+
+Members and administrators of the project can do this, guests cannot. It does not work across projects, as each has states of its own.
+
 ## Pages of the phases
 
 Below **Phases** in the sidebar every active phase has a page of its own with what is still to do in it, from all projects the user is a member of. The pages are derived from the phases, so a new or renamed one shows up by itself and one that is switched off disappears.

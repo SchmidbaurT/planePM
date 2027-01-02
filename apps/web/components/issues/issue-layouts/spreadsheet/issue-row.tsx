@@ -245,6 +245,7 @@ const IssueRowDetails = observer(function IssueRowDetails(props: IssueRowDetails
     if (nestingLevel >= 3) {
       handleIssuePeekOverview(issueDetail);
     } else {
+      if (isExpanded) selectionHelpers.handleCollapse(issueDetail.id);
       setExpanded((prevState) => {
         if (!prevState && workspaceSlug && issueDetail && issueDetail.project_id)
           subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issueDetail.project_id, issueDetail.id);

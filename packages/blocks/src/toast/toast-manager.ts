@@ -52,7 +52,12 @@ export type SetToastProps =
        * cannot be rendered inside Propel's toast and is dropped.
        */
       actionItems?: ReactNode | ToastActionItem[];
+      /** Milliseconds until it closes by itself. Propel decides when it is left out. */
+      timeout?: number;
     };
+
+/** A few seconds are not enough to see what a change has done and to decide to take it back. */
+export const UNDO_TIMEOUT = 20_000;
 
 type PromiseToastCallback<TData> = (data: TData) => string | undefined;
 type ActionItemsPromiseToastCallback<TData> = (data: TData) => ReactNode | ToastActionItem[];
@@ -176,6 +181,8 @@ export const setToast = (props: SetToastProps): string => {
     title: props.title,
     description: props.message,
     ...timeoutFor(props.type),
+    // Left out entirely when it is not given, see timeoutFor()
+    ...(props.timeout !== undefined && { timeout: props.timeout }),
     data: toastDataFor(props.type, props.actionItems),
   });
 };

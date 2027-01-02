@@ -171,6 +171,21 @@ export type TBulkOperationsPayload = {
   properties: Partial<TBulkIssueProperties>;
 };
 
+type TChangeable = Partial<Pick<TIssue, "state_id" | "priority" | "phase_id" | "assignee_ids">>;
+
+/** New values for several work items, saved together. People are either replaced or added to the others. */
+export type TBulkChangeRequest = {
+  updates: ({ id: string; add_assignee_ids?: string[] } & TChangeable)[];
+  /** Values that must still be in place, so that undoing does not overwrite the change of someone else */
+  current?: ({ id: string } & TChangeable)[];
+};
+
+export type TBulkChangeResult = {
+  /** What is different now, and what it was before */
+  items: ({ id: string; old: TChangeable } & TChangeable)[];
+  can_undo: boolean;
+};
+
 export type TWorkItemWidgets = "sub-work-items" | "relations" | "links" | "attachments";
 
 export type TIssueServiceType = EIssueServiceType.ISSUES | EIssueServiceType.EPICS | EIssueServiceType.WORK_ITEMS;

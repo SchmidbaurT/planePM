@@ -14,15 +14,17 @@ type Props = {
   containerRef: React.MutableRefObject<HTMLElement | null>;
   disabled?: boolean;
   entities: Record<string, string[]>; // { groupID: entityIds[] }
+  getParentId?: (entityID: string) => string | null | undefined;
 };
 
 export const MultipleSelectGroup = observer(function MultipleSelectGroup(props: Props) {
-  const { children, containerRef, disabled = false, entities } = props;
+  const { children, containerRef, disabled = false, entities, getParentId } = props;
 
   const helpers = useMultipleSelect({
     containerRef,
     disabled,
     entities,
+    getParentId,
   });
 
   return <>{children(helpers)}</>;

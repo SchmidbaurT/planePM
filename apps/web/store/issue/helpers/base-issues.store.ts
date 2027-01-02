@@ -23,6 +23,8 @@ import type {
   TIssuePaginationData,
   TGroupedIssueCount,
   TPaginationData,
+  TBulkChangeRequest,
+  TBulkChangeResult,
   TBulkOperationsPayload,
   IBlockUpdateDependencyData,
 } from "@plane/types";
@@ -113,7 +115,13 @@ export interface IBaseIssuesStore {
     addModuleIds: string[],
     removeModuleIds: string[]
   ): Promise<void>;
-  updateIssueDates(workspaceSlug: string, updates: IBlockUpdateDependencyData[], projectId?: string): Promise<void>;
+  updateIssueDates(
+    workspaceSlug: string,
+    updates: IBlockUpdateDependencyData[],
+    projectId?: string,
+    isSelection?: boolean
+  ): Promise<void>;
+  changeSelected(workspaceSlug: string, projectId: string, data: TBulkChangeRequest): Promise<TBulkChangeResult>;
 }
 
 // This constant maps the group by keys to the respective issue property that the key relies on
@@ -861,10 +869,37 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     });
   };
 
+  /**
+   * Changes several work items at once, all of them or none. The server says what is different now, which can be
+   * more than what was asked for: work items below take over the phase, and finished ones release others.
+   */
+  changeSelected = async (workspaceSlug: string, projectId: string, data: TBulkChangeRequest) => {
+    const result = await this.issueService.changeSelected(workspaceSlug, projectId, data);
+    const { getIssueById, updateIssue, refreshProgress } = this.rootIssueStore.issues;
+    runInAction(() => {
+      result.items.forEach(({ id, old: _old, ...properties }) => {
+        const issueBeforeUpdate = clone(getIssueById(id));
+        if (!issueBeforeUpdate) return;
+        updateIssue(id, properties);
+        this.updateIssueList(getIssueById(id), issueBeforeUpdate);
+      });
+    });
+    if (result.items.some(isProgressAffected))
+      refreshProgress(
+        workspaceSlug,
+        projectId,
+        result.items.map(({ id }) => id)
+      );
+    if (result.items.length > 0) this.fetchParentStats(workspaceSlug, projectId);
+    return result;
+  };
+
   async updateIssueDates(
     workspaceSlug: string,
     updates: { id: string; start_date?: string; target_date?: string }[],
-    projectId?: string
+    projectId?: string,
+    /** Chosen by hand, so they are reported as what was changed */
+    isSelection = false
   ) {
     if (!projectId) return;
     const issueDatesBeforeChange: { id: string; start_date: string | null; target_date: string | null }[] = [];
@@ -896,7 +931,12 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         }
       });
 
-      const outcome = await this.rootIssueStore.rootStore.schedule.change(workspaceSlug, projectId, updates);
+      const outcome = await this.rootIssueStore.rootStore.schedule.change(
+        workspaceSlug,
+        projectId,
+        updates,
+        isSelection
+      );
       if (outcome === "cancelled") restore();
     } catch (e) {
       restore();

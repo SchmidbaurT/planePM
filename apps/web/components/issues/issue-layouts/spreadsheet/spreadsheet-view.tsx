@@ -16,6 +16,7 @@ import { MultipleSelectGroup } from "@/components/core/multiple-select";
 import { IssueBulkOperationsRoot } from "@/components/issues/bulk-operations";
 // hooks
 import { usePhase } from "@/hooks/store/use-phase";
+import { useIssueDetail } from "@/hooks/store/use-issue-detail";
 import { useProject } from "@/hooks/store/use-project";
 import { useBulkOperationStatus } from "@/hooks/use-bulk-operation-status";
 // local imports
@@ -66,6 +67,9 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
   // store hooks
   const { currentProjectDetails } = useProject();
   const { phases } = usePhase();
+  const {
+    issue: { getIssueById },
+  } = useIssueDetail();
   // plane web hooks
   const isBulkOperationsEnabled = useBulkOperationStatus();
 
@@ -89,7 +93,8 @@ export const SpreadsheetView = observer(function SpreadsheetView(props: Props) {
         entities={{
           [SPREADSHEET_SELECT_GROUP]: issueIds,
         }}
-        disabled={!isBulkOperationsEnabled || isEpic}
+        getParentId={(issueId) => getIssueById(issueId)?.parent_id}
+        disabled={!isBulkOperationsEnabled || !canEditProperties(currentProjectDetails?.id) || isEpic}
       >
         {(helpers) => (
           <>

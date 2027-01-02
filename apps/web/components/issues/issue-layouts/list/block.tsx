@@ -180,6 +180,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         requestedSubIssues.add(issue.id);
         subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issue.project_id, issue.id);
       }
+      if (!nextState) selectionHelpers.handleCollapse(issue.id);
       persistIssueBlockExpandedState(getExpandedBlockKey(issue.id, groupId, nestingLevel), nextState);
       setExpanded(nextState);
     }
