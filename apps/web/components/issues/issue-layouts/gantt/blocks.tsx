@@ -5,9 +5,9 @@
  */
 
 import { createContext, useContext } from "react";
-import { ChevronDown, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronRight, Truck } from "lucide-react";
 import { observer } from "mobx-react";
-import { useTranslation } from "@plane/i18n";
+import { localText, useTranslation } from "@plane/i18n";
 import { useParams } from "next/navigation";
 // plane imports
 import { Popover, PopoverContent, PopoverTrigger } from "@makeplane/propel/components/popover";
@@ -19,6 +19,7 @@ import { SIDEBAR_WIDTH } from "@/components/gantt-chart/constants";
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
 import { PhaseBadge } from "@/components/phases/phase-badge";
 import { DateConflictSign } from "@/components/schedule/date-conflict";
+import { EXTERNAL_STRIPES } from "@/helpers/external-work";
 import { getShownProgress } from "@/helpers/issue-progress";
 // hooks
 import { useIssueDetail } from "@/hooks/store/use-issue-detail";
@@ -100,6 +101,13 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
             onClick={handleIssuePeekOverview}
           >
             <div className="absolute top-0 left-0 h-full w-full bg-surface-1/50" />
+            {issueDetails?.execution === "external" && (
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-sm"
+                style={{ background: EXTERNAL_STRIPES }}
+              />
+            )}
             {isProgressShown && progress > 0 && (
               <div
                 className={`absolute top-0 left-0 h-full rounded-l-sm ${progress === 100 ? "rounded-r-sm" : ""} ${stateDetails?.is_blocked ? "bg-danger-primary" : ""}`}
@@ -114,6 +122,9 @@ export const IssueGanttBlock = observer(function IssueGanttBlock(props: Props) {
               className="sticky w-auto flex-1 truncate overflow-hidden px-2.5 py-1 text-body-xs-regular text-primary"
               style={{ left: `min(${SIDEBAR_WIDTH}px, 45vw)` }}
             >
+              {issueDetails?.execution === "external" && (
+                <Truck size={13} className="mr-1 inline-block" aria-label={localText("External")} />
+              )}
               {issueDetails?.name}
             </div>
           </div>
@@ -210,6 +221,7 @@ export const IssueGanttSidebarBlock = observer(function IssueGanttSidebarBlock(p
               projectId={issueDetails.project_id}
               size="xs"
               variant="tertiary"
+              isCompact
               displayProperties={issuesFilter?.issueFilters?.displayProperties}
             />
           )}

@@ -6,7 +6,8 @@
 
 from decimal import Decimal
 
-from django.db.models import DecimalField, Exists, ExpressionWrapper, F, Func, IntegerField, OuterRef, Q, Sum
+from django.db.models import DecimalField, Exists, ExpressionWrapper, F, Func, IntegerField, OuterRef, Q, Sum, Value
+from django.db.models.functions import Coalesce
 from rest_framework import serializers
 
 from plane.db.models import Issue, State
@@ -29,13 +30,17 @@ def progress_percent():
 def with_own_fields(queryset):
     """Adds our own values to work items without a query per row.
 
-    That is the shown progress, whether it comes from the sub-work items, and the phase.
+    That is the shown progress, whether it comes from the sub-work items, the phase, and who does the work.
     """
     return queryset.annotate(
         progress=progress_percent(),
         is_progress_calculated=Exists(counted_sub_issues(OuterRef("pk"))),
         phase_id=F("extension__phase_id"),
         phase_order=F("extension__phase__sort_order"),
+        # Work items without a row of our own are internal
+        execution=Coalesce(F("extension__execution"), Value("internal")),
+        supplier=Coalesce(F("extension__supplier"), Value("")),
+        returns_on=F("extension__returns_on"),
     )
 
 
@@ -117,7 +122,8 @@ def project_progress(issues):
     value = Func(F("pk"), function="schmidbaur_issue_progress", output_field=DecimalField())
     rows = (
         issues.filter(Q(parent__isnull=True) | ~Q(parent_id__in=issues.order_by().values("id")))
-        .filter(COUNTED)
+        # What is decided in a meeting is not part of the plan, and a new decision does not set the project back
+        .filter(COUNTED, meeting_decision__isnull=True)
         .order_by()
         .values("project_id")
         .annotate(

@@ -9,6 +9,7 @@ import { observer } from "mobx-react";
 import { Checkbox } from "@makeplane/propel/components/checkbox";
 import { cn } from "@plane/utils";
 // hooks
+import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
 import type { TSelectionHelper } from "@/hooks/use-multiple-select";
 
 type Props = {
@@ -21,13 +22,18 @@ type Props = {
 
 export const MultipleSelectEntityAction = observer(function MultipleSelectEntityAction(props: Props) {
   const { className, disabled = false, groupId, id, selectionHelpers } = props;
+  const { isSelectionActive } = useMultipleSelectStore();
   // derived values
   const isSelected = selectionHelpers.getIsEntitySelected(id);
 
   if (selectionHelpers.isSelectionDisabled) return null;
 
   return (
-    <span className={cn("inline-flex", className)} data-entity-group-id={groupId} data-entity-id={id}>
+    <span
+      className={cn("inline-flex", className, { "pointer-events-auto opacity-100": isSelectionActive })}
+      data-entity-group-id={groupId}
+      data-entity-id={id}
+    >
       <Checkbox
         checked={isSelected}
         disabled={disabled}

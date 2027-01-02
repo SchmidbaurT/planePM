@@ -3,6 +3,7 @@
 # See the LICENSE file for details.
 
 import json
+from collections import defaultdict
 from datetime import date, datetime, timedelta
 from urllib.parse import urlsplit, urlunsplit
 from uuid import uuid4
@@ -11,7 +12,8 @@ from zoneinfo import ZoneInfo
 from bs4 import BeautifulSoup
 from django.core.serializers.json import DjangoJSONEncoder
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Value
+from django.db.models.functions import Coalesce
 from django.utils import timezone
 from rest_framework.exceptions import PermissionDenied, ValidationError
 
@@ -45,9 +47,21 @@ from plane.db.models import (
     IssueType,
 )
 from plane.db.models.issue_type import ProjectIssueType
-from plane.schmidbaur.models import IssueExtension, MilestoneExtension, Phase, ProjectExtension, ProjectPhase
+from plane.schmidbaur.models import (
+    IssueExtension,
+    MilestoneExtension,
+    Phase,
+    ProjectExtension,
+    ProjectPhase,
+    RelationExtension,
+)
+from plane.utils.execution import EXTERNAL, INTERNAL
 from plane.utils.resource_booking import lock_resource_workspace, validate_resource_workspace
 from plane.utils.html_processor import strip_tags
+from plane.utils.template_plan import move_milestone, plan_template
+
+# 2: working days, who does the work, buffers and the kind of project. Templates with 1 can still be used.
+SCHEMA_VERSION = 2
 
 
 PROJECT_FIELDS = [
@@ -186,7 +200,8 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         raise PermissionDenied()
     lock_resource_workspace(project.workspace_id)
     project = Project.objects.select_for_update().get(pk=project.id, archived_at__isnull=True)
-    issues = Issue.issue_objects.filter(project=project)
+    # What was decided in a meeting was about this one project
+    issues = Issue.issue_objects.filter(project=project, meeting_decision__isnull=True)
     if issues.count() > 5000:
         raise ValidationError("A template supports at most 5000 work items.")
     pages = Page.objects.filter(
@@ -206,6 +221,7 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         "modules": _rows(Module.objects.filter(project=project, archived_at__isnull=True), SNAPSHOT_FIELDS["modules"]),
         "cycles": _rows(Cycle.objects.filter(project=project, archived_at__isnull=True), SNAPSHOT_FIELDS["cycles"]),
         "pages": _rows(Page.objects.filter(pk__in=page_ids), SNAPSHOT_FIELDS["pages"]),
+        "kind": ProjectExtension.objects.filter(project=project).values_list("kind", flat=True).first() or "",
         "date_change": ProjectExtension.objects.filter(project=project).values_list("date_change", flat=True).first(),
         "planned_phases": _rows(
             ProjectPhase.objects.filter(project=project), ["phase_id", "start_date", "end_date", "is_needed"]
@@ -218,6 +234,7 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
                 "target_date": item.target_date,
                 "kind": item.extension.kind if hasattr(item, "extension") else "standard",
                 "end_date": item.extension.end_date if hasattr(item, "extension") else None,
+                "buffer_days": item.extension.buffer_days if hasattr(item, "extension") else 0,
                 "owner_id": str(item.owner_id),
                 "issue_ids": [
                     str(value) for value in item.issues.filter(id__in=issues.values("id")).values_list("id", flat=True)
@@ -244,10 +261,20 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
                 "module_id", "member_id"
             )
         ),
+        # What is blocked is a problem of this project, not part of its plan
         "relations": list(
-            IssueRelation.objects.filter(issue__in=issues, related_issue__in=issues).values(
-                "issue_id", "related_issue_id", "relation_type"
+            IssueRelation.objects.filter(issue__in=issues, related_issue__in=issues)
+            .exclude(relation_type="blocked_by")
+            .values(
+                "issue_id",
+                "related_issue_id",
+                "relation_type",
+                buffer_days=Coalesce("extension__buffer_days", Value(0)),
             )
+        ),
+        # Only that a supplier does it. Which one is decided anew, and so are the order and its dates.
+        "external": list(
+            IssueExtension.objects.filter(issue__in=issues, execution=EXTERNAL).values_list("issue_id", flat=True)
         ),
         "requirements": list(
             IssueResourceRequirement.objects.filter(issue__in=issues).values(
@@ -301,6 +328,7 @@ def capture_project_template(project, user, name, description="", is_shared=Fals
         source_project_id=project.id,
         source_project_name=project.name,
         is_shared=is_shared,
+        schema_version=SCHEMA_VERSION,
         snapshot=snapshot,
     )
     template.save(created_by_id=user.id)
@@ -334,11 +362,18 @@ def _remap_html(value, id_map):
 
 @transaction.atomic
 def instantiate_project_template(
-    template, user, project_data, start_date, copy_assignees=False, milestone_owner_id=None
+    template,
+    user,
+    project_data,
+    start_date,
+    copy_assignees=False,
+    milestone_owner_id=None,
+    delivery_date=None,
+    copy_resources=True,
 ):
     if not available_templates(template.workspace, user).filter(id=template.id).exists():
         raise PermissionDenied()
-    if template.schema_version != 1:
+    if template.schema_version not in range(1, SCHEMA_VERSION + 1):
         raise ValidationError({"template_id": "Unsupported template version."})
     lock_resource_workspace(template.workspace_id)
     snapshot = template.snapshot
@@ -354,14 +389,13 @@ def instantiate_project_template(
         ).exists()
     ):
         raise ValidationError({"template_milestone_owner_id": "An active workspace member is required."})
-    if snapshot["base_date"] and start_date is None:
-        raise ValidationError({"template_start_date": "A new start date is required."})
-    offset = (
-        (start_date - date.fromisoformat(snapshot["base_date"]))
-        if start_date and snapshot["base_date"]
-        else timedelta()
-    )
-    resource_ids = {item["resource_id"] for item in snapshot["requirements"]}
+    try:
+        plan = plan_template(template, start_date, delivery_date)
+    except (ValueError, OverflowError):
+        raise ValidationError({"template_start_date": "The shifted template dates are invalid."})
+    offset = plan.start - plan.first if plan else timedelta()
+    requirements = snapshot["requirements"] if copy_resources else []
+    resource_ids = {item["resource_id"] for item in requirements}
     if WorkspaceResource.objects.filter(
         workspace_id=template.workspace_id, id__in=resource_ids, archived_at__isnull=True
     ).count() != len(resource_ids):
@@ -414,16 +448,22 @@ def instantiate_project_template(
     audit = {"workspace_id": project.workspace_id, "created_by_id": user.id, "updated_by_id": user.id}
     project_audit = {**audit, "project_id": project.id}
 
-    def shifted(value, calendar_timezone=None):
+    def shifted(value, calendar_timezone=None, is_end=False):
         if value is None:
             return None
         try:
-            parsed = datetime.fromisoformat(value) if "T" in value else date.fromisoformat(value)
-            if isinstance(parsed, datetime):
-                parsed = parsed.astimezone(ZoneInfo(calendar_timezone or project.timezone))
-            return parsed + offset
+            if "T" in value:
+                # Cycles are not part of the plan, they keep their length in days
+                return (
+                    datetime.fromisoformat(value).astimezone(ZoneInfo(calendar_timezone or project.timezone)) + offset
+                )
+            return plan.move(date.fromisoformat(value), is_end) if plan else date.fromisoformat(value)
         except (ValueError, OverflowError):
             raise ValidationError({"template_start_date": "The shifted template dates are invalid."})
+
+    def shifted_span(item):
+        start, end = shifted(item["start_date"]), shifted(item["target_date"], is_end=True)
+        return start, max(start, end) if start and end else end
 
     def clone_section(key, model):
         instances = []
@@ -432,8 +472,10 @@ def instantiate_project_template(
             for field in ("parent_id", "estimate_id"):
                 if field in values:
                     values[field] = id_map.get(values[field])
-            for field in ("start_date", "target_date", "end_date"):
-                if field in values:
+            if "target_date" in values:
+                values["start_date"], values["target_date"] = shifted_span(values)
+            elif "start_date" in values:
+                for field in ("start_date", "end_date"):
                     values[field] = shifted(values[field], values.get("timezone"))
             for field in ("description_json", "description_text"):
                 if field in values:
@@ -479,6 +521,7 @@ def instantiate_project_template(
     )
     issues = []
     for index, item in enumerate(sorted(snapshot["issues"], key=lambda item: item["sequence_id"]), 1):
+        new_start, new_end = shifted_span(item)
         values = {
             **item,
             "id": id_map[item["id"]],
@@ -486,8 +529,8 @@ def instantiate_project_template(
             "sequence_id": index,
             "parent_id": id_map.get(item["parent_id"]),
             "estimate_point_id": id_map.get(item["estimate_point_id"]),
-            "start_date": shifted(item["start_date"]),
-            "target_date": shifted(item["target_date"]),
+            "start_date": new_start,
+            "target_date": new_end,
             "description_json": _remap_content(item["description_json"], id_map),
             "description_html": _remap_html(item["description_html"], id_map),
         }
@@ -500,22 +543,40 @@ def instantiate_project_template(
     # Templates from before there were phases have none, and a phase may have been switched off since
     phases = Phase.objects.filter(workspace_id=project.workspace_id, is_active=True)
     phase_ids = {str(phase_id) for phase_id in phases.values_list("id", flat=True)}
+    phase_of = {
+        item["issue_id"]: item["phase_id"] for item in snapshot.get("phases", []) if item["phase_id"] in phase_ids
+    }
+    external = set(snapshot.get("external", []))
     IssueExtension.objects.bulk_create(
         [
-            IssueExtension(issue_id=id_map[item["issue_id"]], phase_id=item["phase_id"])
-            for item in snapshot.get("phases", [])
-            if item["phase_id"] in phase_ids
+            IssueExtension(
+                issue_id=id_map[issue_id],
+                phase_id=phase_of.get(issue_id),
+                execution=EXTERNAL if issue_id in external else INTERNAL,
+            )
+            for issue_id in sorted({*phase_of, *external})
         ],
         batch_size=500,
     )
+    # What was planned in the old project is not the target of the new one, its own work items are. A phase without
+    # any keeps its place in the plan.
+    days_of_phase = defaultdict(list)
+    new_dates = {issue.id: (issue.start_date, issue.target_date) for issue in issues}
+    for issue_id, phase_id in phase_of.items():
+        days_of_phase[phase_id] += [day for day in new_dates[id_map[issue_id]] if day]
+
+    def planned(item, field, choose):
+        days = days_of_phase[item["phase_id"]]
+        return choose(days) if item[field] and days else shifted(item[field], is_end=field == "end_date")
+
     # Who is responsible is decided anew in every project
     ProjectPhase.objects.bulk_create(
         [
             ProjectPhase(
                 project=project,
                 phase_id=item["phase_id"],
-                start_date=shifted(item["start_date"]),
-                end_date=shifted(item["end_date"]),
+                start_date=planned(item, "start_date", min),
+                end_date=planned(item, "end_date", max),
                 is_needed=item["is_needed"],
             )
             for item in snapshot.get("planned_phases", [])
@@ -542,10 +603,12 @@ def instantiate_project_template(
         "issue_types": (ProjectIssueType, ()),
         "page_labels": (PageLabel, ("page_id",)),
     }
+    buffers = []
     for key, (model, remap_fields) in relation_sections.items():
         instances = []
-        for item in snapshot[key]:
+        for item in requirements if key == "requirements" else snapshot[key]:
             values = {**item}
+            buffer_days = values.pop("buffer_days", 0)
             if key == "relations" and item["relation_type"] == "blocked_by":
                 continue
             for field in remap_fields:
@@ -555,7 +618,10 @@ def instantiate_project_template(
             if key == "links":
                 values["url"] = _remap_content(values["url"], id_map)
             instances.append(model(**values, **(audit if key == "page_labels" else project_audit)))
+            if buffer_days:
+                buffers.append(RelationExtension(relation=instances[-1], buffer_days=buffer_days))
         model.objects.bulk_create(instances, batch_size=500)
+    RelationExtension.objects.bulk_create(buffers, batch_size=500)
     ProjectPage.objects.bulk_create([ProjectPage(page=page, **project_audit) for page in pages], batch_size=500)
     if active_people:
         for person_id in active_people - {str(user.id), str(project.project_lead_id)}:
@@ -583,10 +649,13 @@ def instantiate_project_template(
             member_id=person_id,
             defaults={"workspace_id": project.workspace_id, "role": 20 if person_id == str(user.id) else 15},
         )
-    if snapshot.get("date_change"):
-        ProjectExtension.objects.create(project=project, date_change=snapshot["date_change"])
+    settings = {key: snapshot[key] for key in ("date_change", "kind") if snapshot.get(key)}
+    if settings:
+        ProjectExtension.objects.create(project=project, **settings)
     for item in snapshot.get("milestones", []):
-        deadline = shifted(item["target_date"])
+        deadline = (
+            move_milestone(plan, item, delivery_date, snapshot) if plan else date.fromisoformat(item["target_date"])
+        )
         milestone = ProjectMilestone.objects.create(
             id=id_map[item["id"]],
             name=item["name"],
@@ -602,7 +671,8 @@ def instantiate_project_template(
             MilestoneExtension.objects.create(
                 milestone=milestone,
                 kind=item["kind"],
-                end_date=shifted(item["end_date"]) if item.get("end_date") else None,
+                end_date=max(deadline, shifted(item["end_date"], is_end=True)) if item.get("end_date") else None,
+                buffer_days=item.get("buffer_days", 0),
             )
     validate_resource_workspace(project.workspace_id)
     return project

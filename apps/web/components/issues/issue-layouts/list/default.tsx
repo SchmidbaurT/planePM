@@ -111,7 +111,7 @@ export const List = observer(function List(props: IList) {
 
   const getGroupIndex = (groupId: string | undefined) => groups.findIndex(({ id }) => id === groupId);
 
-  const is_list = group_by === null ? true : false;
+  const is_list = group_by === null;
 
   // create groupIds array and entities object for bulk ops
   const groupIds = groups.map((g) => g.id);
@@ -134,7 +134,8 @@ export const List = observer(function List(props: IList) {
         <MultipleSelectGroup
           containerRef={containerRef}
           entities={entities}
-          disabled={!isBulkOperationsEnabled || isEpic}
+          getParentId={(issueId) => issuesMap[issueId]?.parent_id}
+          disabled={!isBulkOperationsEnabled || isCompletedCycle || isEpic}
         >
           {(helpers) => (
             <>

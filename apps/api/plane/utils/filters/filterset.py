@@ -164,6 +164,9 @@ class IssueFilterSet(BaseFilterSet):
     phase_id = filters.UUIDFilter(field_name="extension__phase_id")
     phase_id__in = UUIDInFilter(field_name="extension__phase_id", lookup_expr="in")
 
+    execution = filters.CharFilter(method="filter_execution")
+    execution__in = CharInFilter(method="filter_execution", lookup_expr="in")
+
     progress_group = filters.CharFilter(method="filter_progress_group")
     progress_group__in = CharInFilter(method="filter_progress_group", lookup_expr="in")
 
@@ -217,6 +220,17 @@ class IssueFilterSet(BaseFilterSet):
         if value in (False, "false", "False", 0, "0"):
             return Q(archived_at__isnull=True)
         return Q()  # No filter
+
+    def filter_execution(self, queryset, name, value):
+        """Work items without a row of our own are internal"""
+        values = {value} if isinstance(value, str) else set(value)
+        external = Q(extension__execution="external")
+        result = Q(pk__in=[])
+        if "external" in values:
+            result |= external
+        if "internal" in values:
+            result |= Q(extension__isnull=True) | Q(extension__execution="internal")
+        return result
 
     def filter_progress_group(self, queryset, name, value):
         """Filter by not_started (0 %), in_progress (in between) or completed (100 %)"""

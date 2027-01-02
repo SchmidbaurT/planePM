@@ -53,6 +53,7 @@ export const POWER_K_SEARCH_RESULTS_GROUPS_MAP: Record<TPowerKSearchResultsKeys,
         projectId={workItem.project_id}
         issueTypeId={workItem.type_id}
         projectIdentifier={workItem.project__identifier}
+        numberOf={workItem.id}
         issueSequenceId={workItem.sequence_id}
         size="xs"
       />

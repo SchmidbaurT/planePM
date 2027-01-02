@@ -40,6 +40,9 @@ import type { TRenderQuickActions } from "./list-view-types";
 // parents whose sub-work items were requested since the page loaded, by an expand click or by a restored row
 const requestedSubIssues = new Set<string>();
 
+/** Room for numbers up to 10.10, so that the names stand below each other */
+const NUMBER_WIDTH = 40;
+
 interface IssueBlockProps {
   issueId: string;
   issuesMap: TIssueMap;
@@ -177,6 +180,7 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
         requestedSubIssues.add(issue.id);
         subIssuesStore.fetchSubIssues(workspaceSlug.toString(), issue.project_id, issue.id);
       }
+      if (!nextState) selectionHelpers.handleCollapse(issue.id);
       persistIssueBlockExpandedState(getExpandedBlockKey(issue.id, groupId, nestingLevel), nextState);
       setExpanded(nextState);
     }
@@ -185,9 +189,9 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
   // Calculate width for: projectIdentifier + "-" + dynamic sequence number digits
   // Use next_work_item_sequence from backend (static value from project endpoint)
   const maxSequenceId = currentProjectNextSequenceId ?? 1;
-  const keyMinWidth = displayProperties?.key
-    ? calculateIdentifierWidth(projectIdentifier?.length ?? 0, maxSequenceId)
-    : 0;
+  const keyMinWidth =
+    (displayProperties?.key ? calculateIdentifierWidth(projectIdentifier?.length ?? 0, maxSequenceId) : 0) +
+    (displayProperties?.outline_number ? NUMBER_WIDTH : 0);
 
   const workItemLink = generateWorkItemLink({
     workspaceSlug,
@@ -261,19 +265,20 @@ export const IssueBlock = observer(function IssueBlock(props: IssueBlockProps) {
                   </div>
                 </Tooltip>
               )}
-              {displayProperties && (displayProperties.key || displayProperties.issue_type) && (
-                <div className="flex-shrink-0" style={{ minWidth: `${keyMinWidth}px` }}>
-                  {issue.project_id && (
-                    <IssueIdentifier
-                      issueId={issueId}
-                      projectId={issue.project_id}
-                      size="xs"
-                      variant="tertiary"
-                      displayProperties={displayProperties}
-                    />
-                  )}
-                </div>
-              )}
+              {displayProperties &&
+                (displayProperties.key || displayProperties.outline_number || displayProperties.issue_type) && (
+                  <div className="flex-shrink-0" style={{ minWidth: `${keyMinWidth}px` }}>
+                    {issue.project_id && (
+                      <IssueIdentifier
+                        issueId={issueId}
+                        projectId={issue.project_id}
+                        size="xs"
+                        variant="tertiary"
+                        displayProperties={displayProperties}
+                      />
+                    )}
+                  </div>
+                )}
 
               {/* sub-issues chevron */}
               <div className="grid size-4 flex-shrink-0 place-items-center">

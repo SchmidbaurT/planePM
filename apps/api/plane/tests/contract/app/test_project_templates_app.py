@@ -78,12 +78,12 @@ def test_save_apply_and_delete_template(session_client, workspace, template_sour
     assert project.id != template_source.id
     template_source.refresh_from_db()
     assert template_source.name == "API template source"
-    assert Issue.objects.get(project=project).start_date == date(2026, 11, 1)
+    assert Issue.objects.get(project=project).start_date == date(2026, 11, 2)
     # A new project starts at 0 %
     assert read_progress(Issue.objects.get(project=project)) == 0
     assert State.objects.filter(project=project).count() == 1
     copied = ProjectMilestone.objects.get(project=project)
-    assert copied.target_date == date(2026, 11, 5)
+    assert copied.target_date == date(2026, 11, 4)
     assert copied.original_target_date == copied.target_date
     assert copied.owner == create_user
     assert copied.completed_at is None

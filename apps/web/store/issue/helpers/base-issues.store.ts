@@ -23,6 +23,8 @@ import type {
   TIssuePaginationData,
   TGroupedIssueCount,
   TPaginationData,
+  TBulkChangeRequest,
+  TBulkChangeResult,
   TBulkOperationsPayload,
   IBlockUpdateDependencyData,
 } from "@plane/types";
@@ -113,7 +115,13 @@ export interface IBaseIssuesStore {
     addModuleIds: string[],
     removeModuleIds: string[]
   ): Promise<void>;
-  updateIssueDates(workspaceSlug: string, updates: IBlockUpdateDependencyData[], projectId?: string): Promise<void>;
+  updateIssueDates(
+    workspaceSlug: string,
+    updates: IBlockUpdateDependencyData[],
+    projectId?: string,
+    isSelection?: boolean
+  ): Promise<void>;
+  changeSelected(workspaceSlug: string, projectId: string, data: TBulkChangeRequest): Promise<TBulkChangeResult>;
 }
 
 // This constant maps the group by keys to the respective issue property that the key relies on
@@ -129,6 +137,7 @@ export const ISSUE_GROUP_BY_KEY: Record<TIssueDisplayFilterOptions, keyof TIssue
   cycle: "cycle_id",
   module: "module_ids",
   phase: "phase_id",
+  execution: "execution",
   team_project: "project_id",
 };
 
@@ -137,6 +146,7 @@ export const ISSUE_FILTER_DEFAULT_DATA: Record<TIssueDisplayFilterOptions, keyof
   cycle: "cycle_id",
   module: "module_ids",
   phase: "phase_id",
+  execution: "execution",
   state: "state_id",
   "state_detail.group": "state__group", // state_detail.group is only being used for state_group display,
   priority: "priority",
@@ -182,6 +192,10 @@ const ISSUE_ORDERBY_KEY: Record<TIssueOrderByOptions, keyof TIssue> = {
   "-progress": "progress",
   phase_order: "phase_id",
   "-phase_order": "phase_id",
+  outline_number: "sort_order",
+  "-outline_number": "sort_order",
+  execution: "execution",
+  "-execution": "execution",
 };
 
 export abstract class BaseIssuesStore implements IBaseIssuesStore {
@@ -355,9 +369,13 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     )
       return ids;
 
-    const visibleIds = Object.values(this.groupedIssueIds).flatMap((group) =>
-      Array.isArray(group) ? group : Object.values(group).flat()
-    );
+    // A supplier mostly does a part of something internal. That part has to be found in the group of the external work.
+    const visibleIds =
+      this.groupBy === "execution"
+        ? ids
+        : Object.values(this.groupedIssueIds).flatMap((group) =>
+            Array.isArray(group) ? group : Object.values(group).flat()
+          );
     const issueMap = Object.fromEntries(visibleIds.map((id) => [id, this.rootIssueStore.issues.getIssueById(id)]));
     const roots = new Set(getHierarchyRootIds(visibleIds, issueMap));
     return ids.filter((id) => roots.has(id));
@@ -851,10 +869,37 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     });
   };
 
+  /**
+   * Changes several work items at once, all of them or none. The server says what is different now, which can be
+   * more than what was asked for: work items below take over the phase, and finished ones release others.
+   */
+  changeSelected = async (workspaceSlug: string, projectId: string, data: TBulkChangeRequest) => {
+    const result = await this.issueService.changeSelected(workspaceSlug, projectId, data);
+    const { getIssueById, updateIssue, refreshProgress } = this.rootIssueStore.issues;
+    runInAction(() => {
+      result.items.forEach(({ id, old: _old, ...properties }) => {
+        const issueBeforeUpdate = clone(getIssueById(id));
+        if (!issueBeforeUpdate) return;
+        updateIssue(id, properties);
+        this.updateIssueList(getIssueById(id), issueBeforeUpdate);
+      });
+    });
+    if (result.items.some(isProgressAffected))
+      refreshProgress(
+        workspaceSlug,
+        projectId,
+        result.items.map(({ id }) => id)
+      );
+    if (result.items.length > 0) this.fetchParentStats(workspaceSlug, projectId);
+    return result;
+  };
+
   async updateIssueDates(
     workspaceSlug: string,
     updates: { id: string; start_date?: string; target_date?: string }[],
-    projectId?: string
+    projectId?: string,
+    /** Chosen by hand, so they are reported as what was changed */
+    isSelection = false
   ) {
     if (!projectId) return;
     const issueDatesBeforeChange: { id: string; start_date: string | null; target_date: string | null }[] = [];
@@ -886,7 +931,12 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         }
       });
 
-      const outcome = await this.rootIssueStore.rootStore.schedule.change(workspaceSlug, projectId, updates);
+      const outcome = await this.rootIssueStore.rootStore.schedule.change(
+        workspaceSlug,
+        projectId,
+        updates,
+        isSelection
+      );
       if (outcome === "cancelled") restore();
     } catch (e) {
       restore();
@@ -1917,6 +1967,10 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
     const array = orderBy(issues, (issue) => convertToISODateString(issue["created_at"]), ["desc"]);
 
     switch (key) {
+      // Only the server knows the numbers. What is there keeps its place, what is new goes to the end.
+      case "outline_number":
+      case "-outline_number":
+        return getIssueIds(issues);
       case "sort_order":
         return getIssueIds(orderBy(array, "sort_order"));
       case "state__name":
@@ -2017,6 +2071,11 @@ export abstract class BaseIssuesStore implements IBaseIssuesStore {
         return getIssueIds(orderBy(array, "progress"));
       case "-progress":
         return getIssueIds(orderBy(array, "progress", ["desc"]));
+
+      case "execution":
+        return getIssueIds(orderBy(array, "execution"));
+      case "-execution":
+        return getIssueIds(orderBy(array, "execution", ["desc"]));
 
       case "phase_order":
       case "-phase_order": {

@@ -28,6 +28,7 @@ class TestIssueGroupByAllowlist:
             "issue_module__module_id",
             "cycle_id",
             "phase_id",
+            "execution",
             "project_id",
             "created_by",
             "target_date",

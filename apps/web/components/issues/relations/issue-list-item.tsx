@@ -4,6 +4,8 @@
  * See the LICENSE file for details.
  */
 
+/* oxlint-disable no-shadow -- unchanged from Plane */
+
 import React from "react";
 import { observer } from "mobx-react";
 import { useTranslation } from "@plane/i18n";
@@ -25,6 +27,8 @@ import useIssuePeekOverviewRedirection from "@/hooks/use-issue-peek-overview-red
 import { usePlatformOS } from "@/hooks/use-platform-os";
 // components
 import { IssueIdentifier } from "@/components/issues/issue-detail/issue-identifier";
+import { RelationBuffer } from "@/components/schedule/relation-buffer";
+import { usePlannedRelation } from "@/hooks/use-project-relations";
 // local imports
 import { useRelationOperations } from "../issue-detail-widgets/relations/helper";
 import { RelationIssueProperty } from "./properties";
@@ -73,6 +77,9 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
   const issueOperations = useRelationOperations(issue?.is_epic ? EIssueServiceType.EPICS : EIssueServiceType.ISSUES);
   const projectDetail = (issue && issue.project_id && project.getProjectById(issue.project_id)) || undefined;
   const projectId = issue?.project_id;
+
+  // Only an order can have a buffer, "blocked by" cannot
+  const relation = usePlannedRelation(workspaceSlug, getIssueById(issueId)?.project_id, issueId, relationIssueId);
 
   if (!issue || !projectId) return <></>;
 
@@ -140,6 +147,7 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
                     projectId={projectDetail.id}
                     issueTypeId={issue.type_id}
                     projectIdentifier={projectDetail.identifier}
+                    numberOf={issue.id}
                     issueSequenceId={issue.sequence_id}
                     size="xs"
                     variant="secondary"
@@ -151,6 +159,19 @@ export const RelationIssueListItem = observer(function RelationIssueListItem(pro
                 <span className="w-0 flex-1 truncate text-body-xs-regular text-primary">{issue.name}</span>
               </Tooltip>
             </div>
+            {relation && (
+              <div
+                role="presentation"
+                className="flex-shrink-0 pr-2"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+                onKeyDown={(e) => e.stopPropagation()}
+              >
+                <RelationBuffer workspaceSlug={workspaceSlug} relation={relation} />
+              </div>
+            )}
             {/* The row's ControlLink activates on click and on Enter/Space, so a property picker's
                 own activation must not reach it. */}
             <div

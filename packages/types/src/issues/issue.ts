@@ -43,6 +43,8 @@ export enum EIssuesStoreType {
   TEAM_PROJECT_WORK_ITEMS = "TEAM_PROJECT_WORK_ITEMS",
 }
 
+export type TExecution = "internal" | "external";
+
 export type TBaseIssue = {
   blocker_issue_ids?: string[];
   expected_updated_at?: string;
@@ -63,6 +65,11 @@ export type TBaseIssue = {
   progress?: number;
   is_progress_calculated?: boolean;
   phase_id?: string | null;
+  /** Whether it is done in the own company or by a supplier */
+  execution?: TExecution;
+  supplier?: string;
+  /** When a supplier is expected to be done with it */
+  returns_on?: string | null;
   attachment_count: number;
   link_count: number;
 
@@ -162,6 +169,21 @@ export type TBulkIssueProperties = Pick<
 export type TBulkOperationsPayload = {
   issue_ids: string[];
   properties: Partial<TBulkIssueProperties>;
+};
+
+type TChangeable = Partial<Pick<TIssue, "state_id" | "priority" | "phase_id" | "assignee_ids">>;
+
+/** New values for several work items, saved together. People are either replaced or added to the others. */
+export type TBulkChangeRequest = {
+  updates: ({ id: string; add_assignee_ids?: string[] } & TChangeable)[];
+  /** Values that must still be in place, so that undoing does not overwrite the change of someone else */
+  current?: ({ id: string } & TChangeable)[];
+};
+
+export type TBulkChangeResult = {
+  /** What is different now, and what it was before */
+  items: ({ id: string; old: TChangeable } & TChangeable)[];
+  can_undo: boolean;
 };
 
 export type TWorkItemWidgets = "sub-work-items" | "relations" | "links" | "attachments";

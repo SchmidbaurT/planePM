@@ -329,6 +329,38 @@ def track_phase(
         )
 
 
+# Track who does the work, and what is known about a supplier
+def track_execution(field):
+    def track(
+        requested_data,
+        current_instance,
+        issue_id,
+        project_id,
+        workspace_id,
+        actor_id,
+        issue_activities,
+        epoch,
+    ):
+        current, requested = current_instance.get(field) or "", requested_data.get(field) or ""
+        if current != requested:
+            issue_activities.append(
+                IssueActivity(
+                    issue_id=issue_id,
+                    actor_id=actor_id,
+                    verb="updated",
+                    old_value=current,
+                    new_value=requested,
+                    field=field,
+                    project_id=project_id,
+                    workspace_id=workspace_id,
+                    comment=f"updated the {field.replace('_', ' ')} to",
+                    epoch=epoch,
+                )
+            )
+
+    return track
+
+
 # Track which work item was the reason for new dates
 def track_moved_by(
     requested_data,
@@ -735,6 +767,11 @@ def update_issue_activity(
         "start_date": track_start_date,
         "progress": track_progress,
         "phase_id": track_phase,
+        "execution": track_execution("execution"),
+        "supplier": track_execution("supplier"),
+        "order_number": track_execution("order_number"),
+        "sent_on": track_execution("sent_on"),
+        "returns_on": track_execution("returns_on"),
         "moved_by": track_moved_by,
         "label_ids": track_labels,
         "assignee_ids": track_assignees,

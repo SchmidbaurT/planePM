@@ -35,6 +35,7 @@ import { useFavorite } from "@/hooks/store/use-favorite";
 import { useMember } from "@/hooks/store/use-member";
 import { useProject } from "@/hooks/store/use-project";
 import { usePhase } from "@/hooks/store/use-phase";
+import { useFreshOutlineNumbers } from "@/hooks/use-outline-number";
 import { useProjectProfile } from "@/hooks/store/use-project-profile";
 import { useProjectState } from "@/hooks/store/use-project-state";
 import { useWorkspace } from "@/hooks/store/use-workspace";
@@ -108,6 +109,7 @@ export const WorkspaceAuthWrapper = observer(function WorkspaceAuthWrapper(props
       : null,
     { revalidateIfStale: false, revalidateOnFocus: false }
   );
+  useFreshOutlineNumbers();
   // fetch workspace phases
   useSWR(
     workspaceSlug && currentWorkspace ? `WORKSPACE_PHASES_${workspaceSlug.toString()}` : null,

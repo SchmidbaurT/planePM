@@ -7,8 +7,6 @@
 import { useCallback, useEffect, useMemo } from "react";
 // hooks
 import { useMultipleSelectStore } from "@/hooks/store/use-multiple-select-store";
-//
-import useReloadConfirmations from "./use-reload-confirmation";
 
 export type TEntityDetails = {
   entityID: string;
@@ -19,7 +17,17 @@ type Props = {
   containerRef: React.MutableRefObject<HTMLElement | null>;
   disabled: boolean;
   entities: Record<string, string[]>; // { groupID: entityIds[] }
+  /** For lists that show entities below others, which are not part of `entities` themselves */
+  getParentId?: (entityID: string) => string | null | undefined;
 };
+
+/** Whether typing, or a menu or dialog that is open, needs the arrow keys itself */
+const isBusyElsewhere = (event: KeyboardEvent) =>
+  event.defaultPrevented ||
+  (event.target instanceof Element &&
+    !!event.target.closest(
+      "input:not([type=checkbox]), textarea, select, [contenteditable=true], [role=dialog], [role=menu], [role=listbox], [role=combobox]"
+    ));
 
 export type TSelectionSnapshot = {
   isSelectionActive: boolean;
@@ -33,11 +41,13 @@ export type TSelectionHelper = {
   getIsEntityActive: (entityID: string) => boolean;
   handleGroupClick: (groupID: string) => void;
   isGroupSelected: (groupID: string) => "empty" | "partial" | "complete";
+  /** To be called when the ones below an entity are hidden, so that nothing is changed that cannot be seen */
+  handleCollapse: (entityID: string) => void;
   isSelectionDisabled: boolean;
 };
 
 export const useMultipleSelect = (props: Props) => {
-  const { containerRef, disabled, entities } = props;
+  const { containerRef, disabled, entities, getParentId } = props;
   // router
   // const router = useAppRouter();
   // store hooks
@@ -58,14 +68,8 @@ export const useMultipleSelect = (props: Props) => {
     getEntityDetailsFromEntityID,
   } = useMultipleSelectStore();
 
-  useReloadConfirmations(
-    selectedEntityIds && selectedEntityIds.length > 0,
-    "Are you sure you want to leave? Your current bulk operation selections will be lost.",
-    true,
-    () => {
-      clearSelection();
-    }
-  );
+  // A selection belongs to the list it was made in, and is nothing that would be worth a question when leaving
+  useEffect(() => clearSelection, [clearSelection]);
 
   const groups = useMemo(() => Object.keys(entities), [entities]);
 
@@ -221,18 +225,23 @@ export const useMultipleSelect = (props: Props) => {
         const lastEntityIndex = entitiesList.findIndex(
           (entity) => entity?.entityID === lastSelectedEntityDetails.entityID
         );
+        // Ones that are shown below others have no place in the list, so there is no range to them
+        if (currentEntityIndex === -1 || lastEntityIndex === -1) {
+          handleEntitySelection({ entityID, groupID }, false);
+          return;
+        }
         if (lastEntityIndex < currentEntityIndex) {
           for (let i = lastEntityIndex + 1; i <= currentEntityIndex; i++) {
             const entityDetails = entitiesList[i];
             if (entityDetails) {
-              handleEntitySelection(entityDetails, false);
+              handleEntitySelection(entityDetails, false, "force-add");
             }
           }
         } else if (lastEntityIndex > currentEntityIndex) {
           for (let i = currentEntityIndex; i <= lastEntityIndex - 1; i++) {
             const entityDetails = entitiesList[i];
             if (entityDetails) {
-              handleEntitySelection(entityDetails, false);
+              handleEntitySelection(entityDetails, false, "force-add");
             }
           }
         } else {
@@ -241,7 +250,7 @@ export const useMultipleSelect = (props: Props) => {
           for (let i = startIndex; i <= endIndex; i++) {
             const entityDetails = entitiesList[i];
             if (entityDetails) {
-              handleEntitySelection(entityDetails, false);
+              handleEntitySelection(entityDetails, false, "force-add");
             }
           }
         }
@@ -289,7 +298,7 @@ export const useMultipleSelect = (props: Props) => {
     if (disabled) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!e.shiftKey) return;
+      if (!e.shiftKey || isBusyElsewhere(e)) return;
 
       const activeEntityDetails = getActiveEntityDetails();
       const nextActiveEntity = getNextActiveEntity();
@@ -322,14 +331,9 @@ export const useMultipleSelect = (props: Props) => {
     if (disabled) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.shiftKey) return;
+      // Without a selection the arrow keys go on scrolling the page
+      if (e.shiftKey || selectedEntityIds.length === 0 || isBusyElsewhere(e)) return;
       const activeEntityDetails = getActiveEntityDetails();
-      // set active entity id to the first entity
-      if (["ArrowUp", "ArrowDown"].includes(e.key) && !activeEntityDetails) {
-        const firstElementDetails = entitiesList[0];
-        if (!firstElementDetails) return;
-        handleActiveEntityChange(firstElementDetails);
-      }
 
       if (e.key === "ArrowDown" && activeEntityDetails) {
         if (!activeEntityDetails) return;
@@ -353,32 +357,50 @@ export const useMultipleSelect = (props: Props) => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [disabled, getActiveEntityDetails, entitiesList, groups, getPreviousAndNextEntities, handleActiveEntityChange]);
+  }, [
+    disabled,
+    getActiveEntityDetails,
+    entitiesList,
+    groups,
+    getPreviousAndNextEntities,
+    handleActiveEntityChange,
+    selectedEntityIds.length,
+  ]);
 
-  // clear selection on route change
-  // useEffect(() => {
-  //   const handleRouteChange = () => clearSelection();
+  /** Whether the check is true for the entity or for one of those above it */
+  const isSelfOrAbove = useCallback(
+    (entityID: string, check: (id: string) => boolean) => {
+      const seen = new Set<string>();
+      for (let id: string | null | undefined = entityID; id && !seen.has(id); id = getParentId?.(id)) {
+        if (check(id)) return true;
+        seen.add(id);
+      }
+      return false;
+    },
+    [getParentId]
+  );
 
-  //   router.events.on("routeChangeComplete", handleRouteChange);
-
-  //   return () => {
-  //     router.events.off("routeChangeComplete", handleRouteChange);
-  //   };
-  // }, [clearSelection, router.events]);
+  const handleCollapse = useCallback(
+    (collapsedID: string) => {
+      const listed = new Set(entitiesList.map((entity) => entity?.entityID));
+      const hidden = selectedEntityIds.filter(
+        (id) => id !== collapsedID && !listed.has(id) && isSelfOrAbove(id, (above) => above === collapsedID)
+      );
+      hidden.forEach((entityID) => updateSelectedEntityDetails({ entityID, groupID: "" }, "remove"));
+    },
+    [entitiesList, isSelfOrAbove, selectedEntityIds, updateSelectedEntityDetails]
+  );
 
   // when entities list change, remove entityIds from the selected entities array, which are not present in the new list
   useEffect(() => {
     if (disabled) return;
-    selectedEntityIds.map((entityID) => {
-      const isEntityPresent = entitiesList.find((en) => en?.entityID === entityID);
-      if (!isEntityPresent) {
-        const entityDetails = getEntityDetailsFromEntityID(entityID);
-        if (entityDetails) {
-          handleEntitySelection(entityDetails);
-        }
-      }
+    const listed = new Set(entitiesList.map((entity) => entity?.entityID));
+    selectedEntityIds.forEach((entityID) => {
+      if (isSelfOrAbove(entityID, (id) => listed.has(id))) return;
+      const entityDetails = getEntityDetailsFromEntityID(entityID);
+      if (entityDetails) handleEntitySelection(entityDetails, false, "force-remove");
     });
-  }, [disabled, entitiesList, getEntityDetailsFromEntityID, handleEntitySelection, selectedEntityIds]);
+  }, [disabled, entitiesList, getEntityDetailsFromEntityID, handleEntitySelection, isSelfOrAbove, selectedEntityIds]);
 
   /**
    * @description helper functions for selection
@@ -391,11 +413,13 @@ export const useMultipleSelect = (props: Props) => {
       getIsEntityActive,
       handleGroupClick,
       isGroupSelected,
+      handleCollapse,
       isSelectionDisabled: disabled,
     }),
     [
       clearSelection,
       disabled,
+      handleCollapse,
       getIsEntityActive,
       getIsEntitySelected,
       handleEntityClick,

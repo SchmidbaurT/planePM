@@ -19,6 +19,7 @@ import {
   IssueAssigneeActivity,
   IssuePriorityActivity,
   IssueMovedByActivity,
+  IssueExecutionActivity,
   IssuePhaseActivity,
   IssueProgressActivity,
   IssueEstimateActivity,
@@ -67,6 +68,12 @@ export const IssueActivityItem = observer(function IssueActivityItem(props: TIss
       return <IssueAssigneeActivity {...componentDefaultProps} showIssue={false} />;
     case "moved_by":
       return <IssueMovedByActivity {...componentDefaultProps} />;
+    case "execution":
+    case "supplier":
+    case "order_number":
+    case "sent_on":
+    case "returns_on":
+      return <IssueExecutionActivity {...componentDefaultProps} />;
     case "phase":
       return <IssuePhaseActivity {...componentDefaultProps} />;
     case "progress":

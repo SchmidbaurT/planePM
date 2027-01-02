@@ -30,6 +30,7 @@ from rest_framework.response import Response
 # Module imports
 from plane.app.views.base import BaseAPIView
 from plane.app.permissions import ROLE, WorkspaceUserPermission
+from plane.utils.outline_numbers import find_by_number, get_sequence_ids
 from plane.db.models import (
     Workspace,
     Project,
@@ -95,7 +96,7 @@ class GlobalSearchEndpoint(BaseAPIView):
             for field in fields:
                 if field == "sequence_id":
                     # Match whole integers only (exclude decimal numbers)
-                    sequences = re.findall(r"\b\d+\b", query)
+                    sequences = get_sequence_ids(query)
                     for sequence_id in sequences:
                         q |= Q(**{"sequence_id": sequence_id})
                 else:
@@ -103,7 +104,6 @@ class GlobalSearchEndpoint(BaseAPIView):
 
         # Guests only see issues they created unless guest_view_all_features
         issues = Issue.issue_objects.filter(
-            q,
             Q(project__project_projectmember__role__gt=ROLE.GUEST.value)
             | Q(project__guest_view_all_features=True)
             | Q(created_by=self.request.user),
@@ -117,14 +117,22 @@ class GlobalSearchEndpoint(BaseAPIView):
         if workspace_search == "false" and project_id:
             issues = issues.filter(project_id=project_id)
 
-        return issues.distinct().values(
-            "name",
-            "id",
-            "sequence_id",
-            "project__identifier",
-            "project_id",
-            "workspace__slug",
-        )[:100]
+        numbered = find_by_number(query, issues)
+        if numbered:
+            q |= Q(id__in=numbered)
+
+        return (
+            issues.filter(q)
+            .distinct()
+            .values(
+                "name",
+                "id",
+                "sequence_id",
+                "project__identifier",
+                "project_id",
+                "workspace__slug",
+            )[:100]
+        )
 
     def filter_cycles(self, query, slug, project_id, workspace_search):
         fields = ["name"]

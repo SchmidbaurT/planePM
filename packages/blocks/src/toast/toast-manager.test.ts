@@ -112,6 +112,11 @@ describe("setToast", () => {
     }
   });
 
+  it("passes on a timeout that is given", () => {
+    setToast({ type: "success", title: "Title", timeout: 20_000 });
+    expect(add.mock.calls[0][0]).toMatchObject({ timeout: 20_000 });
+  });
+
   it("falls back to a default title for a bare loading toast", () => {
     setToast({ type: "loading" });
     expect(add.mock.calls[0][0]).toMatchObject({ title: "Loading..." });

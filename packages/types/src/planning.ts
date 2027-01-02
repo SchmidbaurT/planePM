@@ -27,6 +27,15 @@ export type TWorkspaceResource = {
   location: string;
   archived_at: string | null;
 };
+/** What is known about work that a supplier does */
+export type TExternalWork = {
+  supplier: string;
+  order_number: string;
+  sent_on: string | null;
+  returns_on: string | null;
+  /** Work items that are planned to start before it is back */
+  too_late_for: { id: string; project_id: string; name: string; start_date: string | null }[];
+};
 export type TResourceRequirement = { resource_id: string; allocation_percent: number };
 export type TResourceOverview = {
   from: string;
@@ -93,7 +102,12 @@ export type TProjectHealth = {
   /** null while there is nothing to judge */
   level: "red" | "yellow" | "green" | "done" | null;
   reasons: (
-    | { kind: "milestone_overdue" | "milestone_at_risk"; id: string; name: string; reason: TMilestoneReason | null }
+    | {
+        kind: "milestone_overdue" | "milestone_at_risk" | "buffer_used";
+        id: string;
+        name: string;
+        reason: TMilestoneReason | null;
+      }
     | {
         kind: "tasks_overdue" | "tasks_conflict" | "tasks_blocked";
         count: number;
@@ -101,6 +115,13 @@ export type TProjectHealth = {
         issues: { id: string; name: string }[];
       }
   )[];
+};
+/** Working days that are kept free before a delivery */
+export type TDeliveryBuffer = {
+  days: number;
+  start_date: string;
+  /** How many of them the open work takes, null when no work items are linked */
+  used: number | null;
 };
 export type TMilestoneKind = "standard" | "delivery" | "commissioning" | "visit";
 /** At risk: open and in time, but its work items do not fit any more */
@@ -127,6 +148,7 @@ export type TPortfolioMilestone = {
   target_date: string;
   /** Last day when it takes more than one */
   end_date: string | null;
+  buffer: TDeliveryBuffer | null;
   original_target_date: string;
   completed_at: string | null;
   owner_name: string;
@@ -148,6 +170,10 @@ export type TTimelineRelation = {
   target_project_id: string;
   source_date: string | null;
   target_date: string | null;
+  /** Working days that have to pass in between */
+  buffer_days: number;
+  /** Until when the second one has to wait, the same as source_date without a buffer */
+  source_date_with_buffer: string | null;
   date_conflict: boolean;
   is_assessable: boolean;
   is_blocking: boolean;
@@ -212,4 +238,167 @@ export type TPortfolioDetail = {
     phase_id?: string | null;
   }[];
   next_cursor: string | null;
+};
+
+export type TCustomerPlanOptions = {
+  language: "de" | "en";
+  page_size: "A3" | "A4";
+  detail: "phases" | "tasks" | "subtasks";
+  shows_progress: boolean;
+  hidden_phases: string[];
+  hidden_milestones: string[];
+};
+
+export type TCustomerPlanChange = {
+  name: string;
+  kind: "date" | "start" | "end" | "added" | "removed";
+  before: string | null;
+  after: string | null;
+};
+
+/** A schedule as it was given to the customer */
+export type TCustomerPlan = {
+  id: string;
+  revision: string;
+  document_id: string;
+  reason: string;
+  changes: TCustomerPlanChange[];
+  language: TCustomerPlanOptions["language"];
+  created_at: string;
+  created_by_name: string;
+  file_name: string;
+  size: number;
+};
+
+export type TCustomerPlanOverview = {
+  plans: TCustomerPlan[];
+  next_revision: string;
+  document_id: string;
+  company_line: string;
+  /** Those of the last one, or the usual ones */
+  options: TCustomerPlanOptions;
+  phases: { id: string; name: string; color: string }[];
+  milestones: { id: string; name: string; date: string }[];
+  /** Since the last one */
+  changes: TCustomerPlanChange[];
+};
+
+export type TMeetingProblem = {
+  kind:
+    | "milestone_overdue"
+    | "milestone_at_risk"
+    | "buffer"
+    | "task_blocked"
+    | "task_overdue"
+    | "decision_overdue"
+    | "task_conflict"
+    | "external_overdue"
+    | "external_too_late";
+  /** One of the two */
+  issue_id?: string;
+  milestone_id?: string;
+  name: string;
+  people: string[];
+  date: string | null;
+  /** Since then, and below zero until then */
+  days: number | null;
+  is_red: boolean;
+  phase_id?: string | null;
+  supplier?: string;
+  follower?: { name: string; date: string | null };
+  waits_for?: { name: string; date: string | null };
+  buffer?: TDeliveryBuffer;
+  reason?: TMilestoneReason | null;
+};
+
+export type TMeetingEvent = {
+  kind: "milestone" | "task_starts" | "external_returns";
+  issue_id?: string;
+  milestone_id?: string;
+  milestone_kind?: TMilestoneKind;
+  name: string;
+  date: string;
+  end_date?: string | null;
+  people: string[];
+  phase_id?: string | null;
+  supplier?: string;
+};
+
+export type TMeetingDecision = {
+  issue_id: string;
+  name: string;
+  people: string[];
+  date: string | null;
+  is_done: boolean;
+  is_overdue: boolean;
+  /** Decided in the meeting that is not closed yet */
+  is_new: boolean;
+  decided_on: string | null;
+};
+
+export type TMeetingTopic = {
+  id: string;
+  project_id: string | null;
+  text: string;
+  created_by: string | null;
+  created_by_name: string;
+  created_at: string;
+  is_done: boolean;
+};
+
+export type TMeetingProject = {
+  id: string;
+  name: string;
+  identifier: string;
+  customer_name: string;
+  project_number: string;
+  phase_name: string;
+  lead_id: string | null;
+  lead_name: string;
+  health: TProjectHealth;
+  progress: number | null;
+  current_phase_id: string | null;
+  delivery: { id: string; name: string; date: string; buffer: TDeliveryBuffer | null } | null;
+  /** null before the first meeting */
+  changes: {
+    is_new: boolean;
+    dates: TCustomerPlanChange[];
+    reached: string[];
+    finished: string[];
+    progress_before: number | null;
+    level_before: TProjectHealth["level"];
+  } | null;
+  problems: TMeetingProblem[];
+  gaps: {
+    without_people: { issue_id: string; name: string }[];
+    without_dates: { issue_id: string; name: string }[];
+    is_delivery_missing: boolean;
+  };
+  upcoming: TMeetingEvent[];
+  decisions: TMeetingDecision[];
+  topics: TMeetingTopic[];
+  note: string;
+  note_by: string;
+  is_discussed: boolean;
+};
+
+export type TClosedMeeting = {
+  id: string;
+  number: number;
+  held_on: string;
+  closed_at: string;
+  closed_by_name: string;
+  participants: string;
+};
+
+export type TMeeting = {
+  number: number;
+  participants: string;
+  today: string;
+  last: TClosedMeeting | null;
+  projects: TMeetingProject[];
+  topics: TMeetingTopic[];
+  other_project_count: number;
+  /** Only in the minutes of a closed one */
+  meeting?: TClosedMeeting;
 };

@@ -20,6 +20,7 @@ import {
 import { localText, useTranslation } from "@plane/i18n";
 import type { TScheduleChange, TScheduleResult } from "@plane/types";
 import { renderFormattedDate } from "@plane/utils";
+import { describeUsedBuffer } from "@/helpers/deadline";
 import { describeConflict } from "@/helpers/timeline-dependencies";
 import { getEntriesWithin } from "@/helpers/work-calendar";
 import { useSchedule } from "@/hooks/store/use-schedule";
@@ -48,8 +49,13 @@ const useResourceName = (workspaceSlug: string, id: string | undefined) => {
   return data?.find((resource) => resource.id === id)?.name;
 };
 
-const describeBooking = (resource: string, day: string | undefined, isOnlyAlone: boolean) => {
+const describeBooking = (resource: string, day: string | undefined, isOnlyAlone: boolean, count: number) => {
   const date = renderFormattedDate(day) ?? "";
+  if (isOnlyAlone && count > 1)
+    return localText("Moving only the selected ones is not possible, {resource} would be booked twice on {date}.", {
+      resource,
+      date,
+    });
   if (isOnlyAlone)
     return localText("“Only this task” is not possible, {resource} would be booked twice on {date}.", {
       resource,
@@ -62,12 +68,14 @@ function Warnings({
   workspaceSlug,
   preview,
   isOwnChange,
+  count,
 }: {
   workspaceSlug: string;
   preview: TScheduleResult;
   isOwnChange: boolean;
+  count: number;
 }) {
-  const { deliveries, conflicts } = preview;
+  const { deliveries, buffers, conflicts } = preview;
   const conflict = preview.resource_conflict ?? (isOwnChange ? preview.resource_conflict_alone : undefined);
   const isOnlyAlone = !preview.resource_conflict;
   const resource = useResourceName(workspaceSlug, conflict?.resource_id) ?? localText("A resource");
@@ -77,6 +85,8 @@ function Warnings({
         ? localText("The end is one day after “{name}”.", { name })
         : localText("The end is {count} days after “{name}”.", { count: days, name })
     ),
+    // Whoever is late anyway does not need to hear about the buffer as well
+    ...buffers.filter(({ name }) => !deliveries.some((delivery) => delivery.name === name)).map(describeUsedBuffer),
     ...conflicts
       .slice(0, 3)
       .map((item) => describeConflict(item, item.target_name ?? localText("a work item in another project"))),
@@ -86,7 +96,7 @@ function Warnings({
       {conflict && (
         <p role="alert" className="flex gap-2 rounded-md bg-danger-subtle p-3 text-13 text-danger-primary">
           <TriangleAlert size={16} className="mt-0.5 shrink-0" />
-          {describeBooking(resource, conflict.date, isOnlyAlone)}
+          {describeBooking(resource, conflict.date, isOnlyAlone, count)}
         </p>
       )}
       {lines.length > 0 && (
@@ -170,7 +180,12 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                   </tbody>
                 </table>
               </div>
-              <Warnings workspaceSlug={workspaceSlug} preview={preview} isOwnChange={isOwnChange} />
+              <Warnings
+                workspaceSlug={workspaceSlug}
+                preview={preview}
+                isOwnChange={isOwnChange}
+                count={question.count}
+              />
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   variant="secondary"
@@ -185,7 +200,11 @@ export const ScheduleDialog = observer(function ScheduleDialog() {
                     variant="secondary"
                     size="md"
                     stretch="auto"
-                    label={localText("Only this task")}
+                    label={
+                      question.count > 1
+                        ? localText("Only the {count} selected", { count: question.count })
+                        : localText("Only this task")
+                    }
                     disabled={isBusy || !!preview.resource_conflict_alone}
                     onClick={() => decide("none")}
                   />

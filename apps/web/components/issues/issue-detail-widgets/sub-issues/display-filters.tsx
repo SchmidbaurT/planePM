@@ -92,7 +92,7 @@ export const SubIssueDisplayFilters = observer(function SubIssueDisplayFilters(p
           {/* order by */}
           {!isEmpty(layoutDisplayFiltersOptions?.display_filters?.order_by) && (
             <FilterOrderBy
-              selectedOrderBy={displayFilters?.order_by}
+              selectedOrderBy={displayFilters?.order_by ?? "outline_number"}
               handleUpdate={(val) =>
                 handleDisplayFiltersUpdate({
                   order_by: val,

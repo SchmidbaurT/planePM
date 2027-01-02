@@ -97,7 +97,8 @@ def test_instantiation_remaps_relationships_and_resets_progress(source_project, 
         template, create_user, {"name": "Series 1", "identifier": "SERIES1"}, date(2026, 11, 1)
     )
     copied = {issue.name: issue for issue in Issue.objects.filter(project=project).select_related("state")}
-    assert copied["Parent"].start_date == date(2026, 11, 4)
+    # The fourth working day from Monday on, as the 1st of November is a Sunday
+    assert copied["Parent"].start_date == date(2026, 11, 5)
     assert copied["Child"].parent_id == copied["Parent"].id
     assert copied["Child"].completed_at is None
     assert copied["Child"].state.group == "backlog"

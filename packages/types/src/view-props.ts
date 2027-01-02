@@ -22,6 +22,7 @@ export type TIssueGroupByOptions =
   | "cycle"
   | "module"
   | "phase"
+  | "execution"
   | "target_date"
   | "team_project"
   | null;
@@ -58,6 +59,10 @@ export type TIssueOrderByOptions =
   | "-sub_issues_count"
   | "progress"
   | "-progress"
+  | "execution"
+  | "-execution"
+  | "outline_number"
+  | "-outline_number"
   | "phase_order"
   | "-phase_order";
 
@@ -68,6 +73,7 @@ export type TIssueExtraOptions = "show_empty_groups" | "sub_issue";
 export type TIssueParams =
   | "priority"
   | "phase"
+  | "execution"
   | "state_group"
   | "state"
   | "assignees"
@@ -103,6 +109,7 @@ export const WORK_ITEM_FILTER_PROPERTY_KEYS = [
   "state_group",
   "progress_group",
   "phase_id",
+  "execution",
   "priority",
   "start_date",
   "target_date",
@@ -172,11 +179,13 @@ export interface IIssueDisplayProperties {
   due_date?: boolean;
   labels?: boolean;
   key?: boolean;
+  outline_number?: boolean;
   priority?: boolean;
   state?: boolean;
   sub_issue_count?: boolean;
   progress?: boolean;
   phase?: boolean;
+  execution?: boolean;
   link?: boolean;
   attachment_count?: boolean;
   estimate?: boolean;

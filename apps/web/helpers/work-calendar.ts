@@ -23,7 +23,7 @@ const toTime = (date: string) => Date.parse(`${date}T00:00:00Z`);
 
 export const addDays = (date: string, count: number) => new Date(toTime(date) + count * DAY).toISOString().slice(0, 10);
 
-const isWeekend = (date: string) => [0, 6].includes(new Date(toTime(date)).getUTCDay());
+export const isWeekend = (date: string) => [0, 6].includes(new Date(toTime(date)).getUTCDay());
 
 export const getCalendarDays = ({ holidays, entries }: TWorkCalendar): TCalendarDays => {
   const names = new Map(
@@ -35,6 +35,16 @@ export const getCalendarDays = ({ holidays, entries }: TWorkCalendar): TCalendar
   for (const { start_date, end_date, is_day_off } of entries)
     if (is_day_off) for (let date = start_date; date <= end_date; date = addDays(date, 1)) daysOff.add(date);
   return { holidays: names, entries, daysOff };
+};
+
+/** The day after which so many working days have passed, or before it if the count is negative */
+export const addWorkdays = (date: string, count: number, daysOff: Set<string> = EMPTY_CALENDAR.daysOff): string => {
+  let day = date;
+  for (let left = Math.abs(count); left > 0; ) {
+    day = addDays(day, Math.sign(count));
+    if (!isWeekend(day) && !daysOff.has(day)) left -= 1;
+  }
+  return day;
 };
 
 /** Working days from one date to another. Negative when the second one is earlier. */
